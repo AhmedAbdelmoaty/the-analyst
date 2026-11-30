@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { GAME_CATALOG, type CatalogGame } from '@/features/discovery/catalog';
 import GameCoverCard from './GameCoverCard';
+import { useAuth } from '@/contexts/AuthContext';
 import { platformAudio } from '@/features/platform-audio/mixer';
 import { usePlatformAudio } from '@/features/platform-audio/PlatformAudio';
 
 export default function GameShowcase({ onChoose }: { onChoose: (game: CatalogGame) => void }) {
+  const { isAdmin } = useAuth();
   const strip = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; scroll: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -64,7 +66,7 @@ export default function GameShowcase({ onChoose }: { onChoose: (game: CatalogGam
       onPointerUp={event => { drag.current = null; touching.current = false; lastManualAt.current = Date.now(); delete event.currentTarget.dataset.dragging; if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }}
       onPointerCancel={event => { drag.current = null; touching.current = false; delete event.currentTarget.dataset.dragging; }}
       onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}>
-      {GAME_CATALOG.map(game => <GameCoverCard key={game.id} game={game} teaser onChoose={() => { if (!game.locked) onChoose(game); }} />)}
+      {GAME_CATALOG.map(game => <GameCoverCard key={game.id} game={game} teaser onChoose={() => { if (!game.locked || isAdmin) onChoose(game); }} />)}
     </div><button className="platform-icon showcase-nav" disabled={edges.end} aria-label="الألعاب التالية" onClick={() => scroll(1)}><ArrowLeft /></button></div>
   </div>;
 }

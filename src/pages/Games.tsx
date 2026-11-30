@@ -15,7 +15,7 @@ import PlayerCenter from '@/features/platform-shell/PlayerCenter';
 import { cardAccess } from '@/features/platform-shell/accessPresentation';
 
 export default function Games() {
-  const { user, profile, updateProfile } = useAuth();
+  const { user, profile, updateProfile, isAdmin } = useAuth();
   const { snapshot, refresh } = useGameAccess();
   const navigate = useNavigate();
   const [, rerender] = useState(0);
@@ -33,7 +33,7 @@ export default function Games() {
     <PlatformHeader><Link className="platform-button hub-plans-link" to="/plans">الخطط</Link><PlayerCenter snapshot={snapshot} /></PlatformHeader>
     <main>
       <div className="hub-intro platform-heading"><div><p className="platform-kicker">مغامراتك</p><h1>اختار مغامرتك</h1></div><span className="hub-library-label">٦ حكايات تستحق التجربة<ArrowLeft /></span></div>
-      <div className="hub-grid">{GAME_CATALOG.map(game => game.locked ? <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => toast("Coming Soon — قريباً جداً 🔒")} /> : <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => {
+      <div className="hub-grid">{GAME_CATALOG.map(game => game.locked && !isAdmin ? <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => toast("Coming Soon — قريباً جداً 🔒")} /> : <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => {
         if (cardAccess(game, progress[game.id], snapshot).decision === 'deny') { selectGame(game.id); navigate('/plans'); }
         else navigate(`${game.route}${progress[game.id].status === 'completed' ? '?showResult=1' : ''}`);
       }} />)}</div>

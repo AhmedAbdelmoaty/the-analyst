@@ -5,6 +5,7 @@ import type { GameProgress } from '@/features/discovery/progress';
 import type { GameAccessSnapshot } from '@/features/entitlement/useGameAccess';
 import { cardAccess } from './accessPresentation';
 import { platformAudio } from '@/features/platform-audio/mixer';
+import { useAuth } from '@/contexts/AuthContext';
 
 const statusLabels = { new: 'جديدة', 'in-progress': 'قيد اللعب', completed: 'وصلت للنهاية' };
 export default function GameCoverCard({ game, progress = { status: 'new' }, snapshot = null, teaser = false, onChoose }: {
@@ -12,7 +13,8 @@ export default function GameCoverCard({ game, progress = { status: 'new' }, snap
 }) {
   const access = cardAccess(game, progress, snapshot);
   const rating = useRatingSummary()[game.id];
-  const locked = Boolean((game as { locked?: boolean }).locked);
+  const { isAdmin } = useAuth();
+  const locked = Boolean((game as { locked?: boolean }).locked) && !isAdmin;
   const action = locked ? 'Coming Soon' : teaser ? 'اكتشف المغامرة' : access.action;
   return <button type="button" className="game-cover-card" data-locked={locked || undefined} data-game={game.id} data-status={progress.status} data-access={access.decision} aria-label={`${action}: ${game.title}`} onPointerEnter={event => platformAudio.hover(event.pointerType)} onPointerMove={event => {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || platformAudio.snapshot().reducedMotion) return;
