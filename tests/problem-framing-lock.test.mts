@@ -8,3 +8,9 @@ test('problem framing is unlocked for all players', () => {
   assert.ok(entry);
   assert.match(entry, /locked: false/);
 });
+
+test('problem framing is the first game in the catalog', () => {
+  const source = readFileSync(new URL('../src/features/discovery/catalog.ts', import.meta.url), 'utf8');
+  const entries = [...source.matchAll(/id: '([^']+)'/g)];
+  assert.equal(entries[0]?.[1], 'problem-framing');
+});
