@@ -1,15 +1,16 @@
-import { beforeAll, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 // Run only against a disposable local PostgreSQL cluster, never the configured Cloud.
 const host = process.env.EVENT_TEST_PGHOST;
-if (!host?.startsWith("/tmp/")) throw new Error("Set EVENT_TEST_PGHOST to a disposable /tmp PostgreSQL socket.");
+const hasLocalPg = Boolean(host?.startsWith("/tmp/"));
 function sql(query: string) {
   const result = spawnSync("psql", ["-h", host as string, "-p", "55439", "-U", "event_test", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1"], { input: query, encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stderr);
   return result.stdout.trim().split("\n").filter(x => !["BEGIN", "ROLLBACK", "SET"].includes(x));
 }
+describe.skipIf(!hasLocalPg)("HR Café live ranking (requires EVENT_TEST_PGHOST=/tmp/...)", () => {
 beforeAll(() => {
   sql(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
     CREATE SCHEMA auth;
@@ -56,4 +57,5 @@ test("starting and announcing require the server-side admin check", () => {
 });
 test("submission before start is rejected", () => {
   expect(sql("BEGIN; SET app.uid='c4ca4238-a0b9-2382-0dcc-509a6f75849b'; SELECT event_submit('notRep','respondents'); ROLLBACK;").at(-1)).toBe("f");
+});
 });

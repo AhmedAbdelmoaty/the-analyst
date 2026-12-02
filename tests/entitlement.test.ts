@@ -2,22 +2,30 @@ import { describe, expect, it } from "bun:test";
 import { decideAccess, entitlementWindowActive, GAME_ACCESS, gameTier, ROUTE_GAME } from "../src/features/entitlement/access";
 
 describe("game access configuration", () => {
-  it("maps the five current games to the approved tiers", () => {
+  it("maps all nine catalog games to the approved tiers", () => {
     expect(GAME_ACCESS).toEqual({
       "problem-framing": "free",
+      "training-evaluation": "free",
       "reward-decision": "annual",
       "behind-the-dots": "annual",
       "crack-the-code": "annual",
       "decision-matrix": "annual",
+      "investigation-file": "annual",
+      "team-performance": "annual",
+      "profit-paradox": "annual",
     });
   });
   it("resolves the gated routes to their games and nothing else", () => {
     expect(ROUTE_GAME).toEqual({
       "/play": "problem-framing",
+      "/games/training-evaluation": "training-evaluation",
       "/games/reward-decision": "reward-decision",
       "/games/behind-the-dots": "behind-the-dots",
       "/games/crack-the-code": "crack-the-code",
       "/games/decision-matrix": "decision-matrix",
+      "/games/investigation-file": "investigation-file",
+      "/games/team-performance": "team-performance",
+      "/games/profit-paradox": "profit-paradox",
     });
   });
   it("defaults unknown games to free so new games are never blocked accidentally", () => {

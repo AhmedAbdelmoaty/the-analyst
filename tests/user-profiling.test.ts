@@ -33,7 +33,8 @@ describe("work profile", () => {
     const existing = { first_name: "Synthetic", last_name: "Player", gender: "female" };
     expect(isIdentityProfileComplete(existing)).toBe(true);
     expect(hasWorkProfile(existing)).toBe(false);
-    expect(isIdentityProfileComplete({ first_name: "Synthetic", last_name: "Player", gender: null })).toBe(false);
+    expect(isIdentityProfileComplete({ first_name: "Synthetic", last_name: "Player", gender: null })).toBe(true);
+    expect(isIdentityProfileComplete({ first_name: "", last_name: "Player", gender: "female" })).toBe(false);
   });
   it("recognizes only missing work-profile columns as an old-backend schema mismatch", () => {
     expect(isWorkProfileSchemaUnavailable({ code: "PGRST204", message: "Could not find the 'department' column in the schema cache" })).toBe(true);

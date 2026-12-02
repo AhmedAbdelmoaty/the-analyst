@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import { createHmac } from "node:crypto";
 import { calendarYearFrom, entitledAt, PAYMOB_ROLLOUT_APPROVED, priceForIdentity } from "../docs/paymob/functions/_shared/domain";
 import { canonicalTransaction, checkoutUrl, fetchJson, matchesPayment, nextPaymentState, signatureFor, transactionState, verifyTransaction, type Transaction } from "../docs/paymob/functions/_shared/paymob";
@@ -81,10 +81,18 @@ describe("annual duration and disabled rollout", () => {
     expect(entitledAt("2026-10-24", "2027-10-24", null, new Date("2027-10-24"))).toBe(false);
     expect(entitledAt("2026-10-24", "2027-10-24", "2026-11-01", new Date("2027-01-01"))).toBe(false);
   });
-  it("does not contact cloud or provider while disabled", async () => {
-    expect(PAYMOB_ROLLOUT_APPROVED).toBe(false); expect(PAYMENT_UI_ENABLED).toBe(false);
-    await expect(initiateCheckout("synthetic", { email: "", city: "", street: "", country: "" })).rejects.toThrow("payment_disabled");
-    await expect(readPaymentStatus()).rejects.toThrow("payment_disabled");
+  it("keeps Paymob rollout gate off while failing closed when payment UI invokes backend", async () => {
+    expect(PAYMOB_ROLLOUT_APPROVED).toBe(false); expect(PAYMENT_UI_ENABLED).toBe(true);
+    const fetchSpy = spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ error: "unavailable" }), { status: 503 }));
+    try {
+      await expect(initiateCheckout("synthetic")).rejects.toThrow("checkout_unavailable");
+      await expect(readPaymentStatus()).rejects.toThrow("verification_unavailable");
+      const calledUrls = fetchSpy.mock.calls.map(([input]) => String(input));
+      expect(calledUrls.some(u => u.includes("paymob-checkout"))).toBe(true);
+      expect(calledUrls.some(u => u.includes("paymob-subscription"))).toBe(true);
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
   it("uses only the current official Egypt checkout origin", () => {
     expect(new URL(safeCheckoutUrl(checkoutUrl("public-fixture", "checkout-fixture"))).origin).toBe("https://eg.checkout.paymob.com");

@@ -162,7 +162,7 @@ describe('no spoilers before submission', () => {
     expect(loss).toContain('تسرعت في القرار!');
     expect(loss).toContain('0 من 3 نجوم');
     expect(loss).toContain('0%');
-    expect(loss).toContain('جرّب تاني وقرر صح');
+    expect(loss).toContain('إنهاء الجولة');
     expect(loss).not.toContain('35%');
     expect(loss).not.toContain('1/2');
   });

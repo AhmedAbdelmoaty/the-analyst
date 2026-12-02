@@ -15,7 +15,7 @@ const report = (teamId: FinalReport['teamId']): FinalReport => ({
 const complete = evaluateReport(report('mahmoud'), ['range'], ['policy', 'individual-records']);
 
 describe('scene manifest and semantic resolver', () => {
-  test('every literal manifest file exists; 34 pairs and seven masters are distinct', () => {
+  test('every literal manifest file exists; 37 pairs and seven masters resolve to 75 distinct files', () => {
     const source = readFileSync(join(import.meta.dir, '../src/features/reward-decision/data/assets.ts'), 'utf8');
     const names = [...source.matchAll(/(?:pair|url)\('([^']+\.(?:webp|png))'/g)].map(match => match[1]);
     // pair() calls contain two names; capture both arguments too.
@@ -23,10 +23,10 @@ describe('scene manifest and semantic resolver', () => {
     const masterNames = [...source.matchAll(/: url\('([^']+)'\)/g)].map(match => match[1]);
     const actual = readdirSync(join(import.meta.dir, '../src/features/reward-decision/assets/scenes'));
     expect(names.length).toBeGreaterThan(0);
-    expect(pairNames.length).toBe(68);
+    expect(pairNames.length).toBe(74);
     expect(masterNames.length).toBe(7);
     expect(new Set([...pairNames, ...masterNames]).size).toBe(75);
-    expect([...pairNames, ...masterNames].sort()).toEqual(actual.sort());
+    expect([...new Set([...pairNames, ...masterNames])].sort()).toEqual(actual.sort());
   });
   /* retired by V2: opening, debate, CEO, hub and two visit orders map to story lines */
   /* retired by V2: meeting reaction uses evaluation reason, never team alone */

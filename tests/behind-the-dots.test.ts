@@ -14,9 +14,9 @@ const toPuzzle = () => run(toTutorial(), { type: "setGuess", value: "up" }, { ty
 const answerAndAdvance = (s: GameState, answer: Pattern | null) => run(s, answer ? { type: "answer", value: answer } : { type: "timeout" }, { type: "attach" });
 
 describe("behind the dots patterns", () => {
-  it("keeps the original three cases and the training relationship", () => {
+  it("keeps the four v6 cases and the training relationship", () => {
     expect(patternFor(pearson(TUTORIAL.xs, TUTORIAL.ys)!)).toBe("up");
-    expect(CASES.map((c) => patternFor(pearson(c.xs, c.ys)!))).toEqual(["up", "down", "none"]);
+    expect(CASES.map((c) => patternFor(pearson(c.xs, c.ys)!))).toEqual(["up", "up", "none", "down"]);
   });
   it("uses the 20 second clock and three hearts", () => {
     expect(ROUND_SECONDS).toBe(20);
@@ -47,38 +47,44 @@ describe("behind the dots patterns", () => {
     expect(timeout.hearts).toBe(2);
     expect(totalScore(timeout)).toBe(0);
   });
-  it("reaches one recommendation after all three cases even with no hearts", () => {
+  it("reaches recommendation after all four cases with hearts left, or ends immediately at zero hearts", () => {
+    let lost = toPuzzle();
+    for (let i = 0; i < 3; i++) lost = answerAndAdvance(lost, null);
+    expect(lost.phase).toBe("ending");
+    expect(lost.ending).toBe("glitch");
+    expect(lost.hearts).toBe(0);
+    expect(lost.evidence).toHaveLength(3);
+
     let s = toPuzzle();
-    for (let i = 0; i < CASES.length; i++) s = answerAndAdvance(s, null);
+    for (const pattern of ["up", "up", "none", "down"] as const) s = answerAndAdvance(s, pattern);
     expect(s.phase).toBe("recommendation");
-    expect(s.hearts).toBe(0);
-    expect(s.evidence).toHaveLength(3);
+    expect(s.hearts).toBe(3);
+    expect(s.evidence).toHaveLength(4);
   });
-  it("sets the three endings using the single recommendation and two-attempt cap", () => {
+  it("sets the v6 endings using choice B for success and losing hearts for glitch", () => {
     let perfect = toPuzzle();
-    for (const pattern of ["up", "down", "none"] as const) perfect = answerAndAdvance(perfect, pattern);
-    perfect = run(perfect, { type: "recommendationAnswer", choice: "A" });
+    for (const pattern of ["up", "up", "none", "down"] as const) perfect = answerAndAdvance(perfect, pattern);
+    perfect = run(perfect, { type: "recommendationAnswer", choice: "B" });
     expect(perfect.ending).toBe("perfect");
 
-    let saved = toPuzzle();
-    for (let i = 0; i < CASES.length; i++) saved = answerAndAdvance(saved, null);
-    saved = run(saved, { type: "recommendationAnswer", choice: "A" });
+    let saved = answerAndAdvance(toPuzzle(), null);
+    for (const pattern of ["up", "none", "down"] as const) saved = answerAndAdvance(saved, pattern);
+    saved = run(saved, { type: "recommendationAnswer", choice: "B" });
     expect(saved.ending).toBe("saved");
 
     let glitch = toPuzzle();
-    for (let i = 0; i < CASES.length; i++) glitch = answerAndAdvance(glitch, null);
-    glitch = run(glitch, { type: "recommendationAnswer", choice: "B" }, { type: "retryRecommendation" }, { type: "recommendationAnswer", choice: "C" });
+    for (let i = 0; i < 3; i++) glitch = answerAndAdvance(glitch, null);
     expect(glitch.ending).toBe("glitch");
-    expect(glitch.recommendationAttempts).toHaveLength(2);
+    expect(glitch.hearts).toBe(0);
   });
-  it("uses a separate user-bound v5 save and leaves v3 progress untouched", () => {
+  it("uses a separate user-bound v6 save and leaves v3 progress untouched", () => {
     const store = memStore();
     store.setItem("the-analyst:behind-dots:v3:u1", JSON.stringify({ keep: true }));
     expect(hasLegacyProgress(store, "u1")).toBe(true);
     const fresh = loadState(store, "u1");
     expect(fresh.phase).toBe("cover");
     saveState(store, "u1", fresh);
-    expect(sessionKey("u1")).toContain("v5");
+    expect(sessionKey("u1")).toContain("v6");
     expect(store.getItem("the-analyst:behind-dots:v3:u1")).toBe(JSON.stringify({ keep: true }));
     expect(store.getItem(sessionKey("u2"))).toBeNull();
   });
