@@ -80,9 +80,15 @@ export default function Landing() {
         <div className="flex min-w-0 justify-center">{loading || arrivedSignedOut === null || (user && arrivedSignedOut) ? <p role="status">جاري التحميل...</p> : user ? <div className="w-full border-t border-border py-8"><h3 className="text-2xl font-bold">أهلاً بيك من جديد</h3><Button className="mt-5 min-h-12 bg-primary px-6 text-primary-foreground" onClick={() => navigate('/app')}>متابعة اللعب <ArrowLeft className="h-4 w-4" /></Button></div> : <LandingContext.Provider value={true}><PlayerAuth /></LandingContext.Provider>}</div>
       </div>
     </section>
-    <footer className="mx-auto max-w-7xl px-5 py-5 sm:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4"><img src={analystLockup} alt="The Analyst" className="h-10 w-auto" /><Link to="/plans" className="text-sm font-bold text-primary">استعرض الخطط</Link><div dir="ltr" className="flex items-center gap-3"><span className="text-xs text-muted-foreground">An experience by IMP</span><img src="/imp-footer-logo.png" alt="IMP" className="h-9 w-auto" /></div></div>
-      <div className="mt-3 flex gap-4"><Link to="/privacy" className="text-xs text-primary underline">سياسة الخصوصية</Link><Link to="/terms" className="text-xs text-primary underline">الشروط والأحكام وسياسة الدفع</Link></div>
+    <footer className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-border/50 pb-4 text-center sm:text-right">
+        <Link to="/" aria-label="The Analyst"><img src={analystLockup} alt="The Analyst" className="h-8 sm:h-10 w-auto" /></Link>
+        <div dir="ltr" className="flex items-center gap-2"><span className="text-xs text-muted-foreground">An experience by</span><img src="/imp-footer-logo.png" alt="IMP" className="h-7 sm:h-8 w-auto" /></div>
+      </div>
+      <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground text-center">
+        <div className="flex flex-wrap items-center justify-center gap-4"><Link to="/plans" className="font-bold text-primary hover:underline">الخطط والاشتراكات</Link><Link to="/privacy" className="hover:underline">سياسة الخصوصية</Link><Link to="/terms" className="hover:underline">الشروط والأحكام</Link></div>
+        <span>جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
+      </div>
     </footer>
   </div>;
 }

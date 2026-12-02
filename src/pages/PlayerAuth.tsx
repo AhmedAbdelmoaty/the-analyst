@@ -258,9 +258,9 @@ const PlayerAuth = () => {
         {!editingFrom && <>
           <Field id="email" label="البريد الإلكتروني"><TextInput id="email" type="email" autoComplete="email" dir="ltr" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           <Field id="password" label="كلمة المرور"><PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <Field id="company" label="اسم الشركة"><TextInput id="company" autoComplete="organization" dir="auto" placeholder="الشركة" maxLength={100} value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
-            <Field id="department" label="القسم"><select id="department" className={selectCls} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">اختار القسم</option>{EVENT_DEPARTMENTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
+          <div className="grid grid-cols-2 gap-2">
+            <Field id="company" label="الشركة"><TextInput id="company" autoComplete="organization" dir="auto" placeholder="اسم الشركة" maxLength={100} value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
+            <Field id="department" label="القسم"><select id="department" className={selectCls} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">القسم</option>{EVENT_DEPARTMENTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
           </div>
         </>}
         {messages}
