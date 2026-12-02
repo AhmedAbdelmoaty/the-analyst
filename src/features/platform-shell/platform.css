@@ -273,10 +273,10 @@
   .platform:is(.hub-world,.setup-world,.plans-world) .platform-button { padding-inline: 10px; }
   .hub-world .hub-intro { margin-block: 18px 14px; min-height: 0; }
   .hub-world .hub-intro h1 { font-size: 30px; }
-  .hub-world .hub-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
-  .hub-world .game-cover-art { height: 148px; }
+  .hub-world .hub-grid { grid-template-columns: 1fr !important; gap: 16px; }
+  .hub-world .game-cover-art { height: 190px; }
   .hub-world .game-cover-title { font-size: 18px; right: 8px; left: 8px; bottom: 8px; }
-  .hub-world .game-cover-details { padding: 8px; gap: 4px; }
+  .hub-world .game-cover-details { padding: 12px 14px; gap: 4px; }
   .hub-world .game-cover-meta { display: block; font-size: 10px; }
   .hub-world .game-status { display: inline-block; margin-inline-start: 5px; }
   .hub-world .game-cover-action { font-size: 11px; gap: 3px; }

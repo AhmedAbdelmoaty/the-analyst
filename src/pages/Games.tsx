@@ -32,7 +32,7 @@ export default function Games() {
   return <div className="platform hub-world" dir="rtl"><div className="platform-container">
     <PlatformHeader><Link className="platform-button hub-plans-link" to="/plans">الخطط</Link><PlayerCenter snapshot={snapshot} /></PlatformHeader>
     <main>
-      <div className="hub-intro platform-heading"><div><p className="platform-kicker">مغامراتك</p><h1>اختار مغامرتك</h1></div><span className="hub-library-label">٦ حكايات تستحق التجربة<ArrowLeft /></span></div>
+      <div className="hub-intro platform-heading"><div><p className="platform-kicker">مغامراتك</p><h1>اختار مغامرتك</h1></div><span className="hub-library-label">{GAME_CATALOG.length} مغامرات تحليلية تستحق التجربة<ArrowLeft /></span></div>
       <div className="hub-grid">{GAME_CATALOG.map(game => game.locked && !isAdmin ? <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => toast("Coming Soon — قريباً جداً 🔒")} /> : <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => {
         if (cardAccess(game, progress[game.id], snapshot).decision === 'deny') { selectGame(game.id); navigate('/plans'); }
         else navigate(`${game.route}${progress[game.id].status === 'completed' ? '?showResult=1' : ''}`);

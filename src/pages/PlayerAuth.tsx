@@ -252,14 +252,16 @@ const PlayerAuth = () => {
 
   if (mode === "signup") return (
     <AuthShell title={editingFrom ? "تغيير الرقم" : "أنشئ حسابك وابدأ التجربة."}>
-      <form onSubmit={onSignup} className="space-y-2" noValidate>
+      <form onSubmit={onSignup} className="space-y-1.5" noValidate>
         {!editingFrom && <Field id="fullname" label="الاسم"><TextInput id="fullname" autoComplete="name" dir="auto" placeholder="الاسم" maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} /></Field>}
         <Field id="phone" label="رقم واتساب"><PhoneInput id="phone" dial={dial} onDial={setDial} value={local} onChange={setLocal} /></Field>
         {!editingFrom && <>
           <Field id="email" label="البريد الإلكتروني"><TextInput id="email" type="email" autoComplete="email" dir="ltr" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
           <Field id="password" label="كلمة المرور"><PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-          <Field id="company" label="اسم الشركة"><TextInput id="company" autoComplete="organization" dir="auto" placeholder="اسم الشركة" maxLength={100} value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
-            <Field id="department" label="القسم"><select id="department" className={selectCls} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">اختار</option>{EVENT_DEPARTMENTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <Field id="company" label="اسم الشركة"><TextInput id="company" autoComplete="organization" dir="auto" placeholder="الشركة" maxLength={100} value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
+            <Field id="department" label="القسم"><select id="department" className={selectCls} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">اختار القسم</option>{EVENT_DEPARTMENTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
+          </div>
         </>}
         {messages}
         <PrimaryButton type="submit" loading={busy}>{editingFrom ? "إرسال رمز التحقق" : "إنشاء حساب"}</PrimaryButton>
