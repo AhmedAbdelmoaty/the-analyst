@@ -47,21 +47,21 @@ export default function Landing() {
     else scrollAuth();
   };
   return <div dir="rtl" className="auth-theme discovery platform min-h-[100dvh] text-foreground">
-    <header className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2 sm:px-8">
-      <Link to="/" aria-label="The Analyst"><img src={analystLockup} alt="The Analyst" className="h-14 w-auto object-contain" /></Link>
-      <nav className="flex items-center gap-2 sm:gap-5" aria-label="القائمة الرئيسية">
-        <SoundToggle /><a href="#games" className="text-sm font-bold">الألعاب</a><Link to="/plans" className="hidden text-sm font-bold sm:block">الخطط</Link>
-        <Button className="min-h-10 border-primary px-4 font-bold text-primary" onClick={() => user ? navigate('/app') : (navigate('/login', { replace: true }), scrollAuth())}>{user ? 'ألعابي' : 'تسجيل الدخول'}</Button>
+    <header className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-8">
+      <Link to="/" aria-label="The Analyst"><img src={analystLockup} alt="The Analyst" className="h-9 sm:h-12 w-auto object-contain" /></Link>
+      <nav className="flex items-center gap-2 sm:gap-4" aria-label="القائمة الرئيسية">
+        <SoundToggle /><a href="#games" className="hidden sm:inline text-sm font-bold">الألعاب</a><Link to="/plans" className="hidden sm:inline text-sm font-bold">الخطط</Link>
+        <Button className="min-h-9 sm:min-h-10 border-primary px-3 sm:px-4 text-xs sm:text-sm font-bold text-primary" onClick={() => user ? navigate('/app') : (navigate('/login', { replace: true }), scrollAuth())}>{user ? 'ألعابي' : 'تسجيل الدخول'}</Button>
       </nav>
     </header>
     <section className="discovery-hero" aria-labelledby="landing-title">
-      <div className="discovery-hero-inner mx-auto grid w-full max-w-7xl items-center gap-7 px-5 py-8 sm:px-8 sm:py-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-12">
+      <div className="discovery-hero-inner mx-auto grid w-full max-w-7xl items-center gap-7 px-4 py-5 sm:px-8 sm:py-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-12">
         <div className="discovery-hero-primary">
           <h1 id="landing-title" className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl lg:text-[3.4rem]">متعة اللعب، وقيمة التعلّم.</h1>
           <p className="mt-4 max-w-2xl text-base leading-8 sm:text-lg">تعلّم مهارات التحليل بالألعاب، من خلال تجارب تفاعلية تمنحك مساحة للاستكشاف وتجربة اختياراتك والتعلّم منها. تجربة تجمع بين متعة اللعب وممارسة التفكير التحليلي.</p>
           <Button className="mt-5 min-h-11 border-primary bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90" onClick={() => document.getElementById('games')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>اكتشف الألعاب <ArrowLeft className="h-4 w-4" /></Button>
         </div>
-        <div className="discovery-hero-secondary">
+        <div className="discovery-hero-secondary hidden sm:block">
           <h2 className="text-xl font-bold leading-relaxed sm:text-2xl">درّب طريقة تفكيرك… بتجربة تفاعلية.</h2>
           <p className="mt-2 text-sm leading-7 sm:text-base sm:leading-8">استكشف مواقف وتحديات تدعوك إلى طرح أسئلة أفضل، وفحص الأدلة، ومراجعة افتراضاتك قبل الوصول إلى القرار.</p>
         </div>

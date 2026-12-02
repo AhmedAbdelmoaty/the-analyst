@@ -38,7 +38,7 @@ export default function PlayerCenter(_props: { snapshot: GameAccessSnapshot | nu
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   return <Dialog.Root open={open} onOpenChange={value => { setOpen(value); if (value) platformAudio.play('panel'); }}>
-    <Dialog.Trigger asChild><button className="player-trigger" aria-label="الإعدادات"><Settings2 className="h-5 w-5" /><span>{profile?.first_name}<small>الإعدادات</small></span><ChevronDown className="h-4 w-4" /></button></Dialog.Trigger>
+    <Dialog.Trigger asChild><button className="player-trigger" aria-label="الإعدادات"><Settings2 className="h-4 w-4 text-primary" /><span className="max-w-[75px] sm:max-w-none truncate text-xs sm:text-sm font-bold">{profile?.first_name || 'حسابي'}</span><ChevronDown className="hidden sm:inline h-3.5 w-3.5 text-muted-foreground" /></button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay className="player-overlay" /><Dialog.Content dir="rtl" className="platform player-center"><Dialog.Close className="platform-icon player-close" aria-label="إغلاق الإعدادات"><X /></Dialog.Close>
       <div className="!text-right"><Dialog.Title data-player-title className="flex items-center gap-2 !text-xl"><Settings2 className="h-5 w-5" />الإعدادات</Dialog.Title><Dialog.Description className="sr-only">إعدادات الصوت وتسجيل الخروج.</Dialog.Description></div>
       <section className="player-section" data-audio-settings><h3>الصوت والعرض</h3><AudioControls /></section>
