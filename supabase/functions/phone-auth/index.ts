@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return fail("method_not_allowed");
   const ip = clientIp(req);
-  let body: any;
+  let body: { action?: unknown } & Record<string, unknown>;
   try { body = await req.json(); } catch { return fail("invalid_input"); }
 
   try {
@@ -250,7 +250,7 @@ Deno.serve(async (req) => {
         const p = z.object({ phone: phoneSchema, code: codeSchema }).safeParse(body);
         if (!p.success) return fail("invalid_code");
         const r = await verifyChallenge(p.data.phone, "signup", p.data.code, ip);
-        if (r.status !== "ok") return fail(r.status === "invalid" ? "invalid_code" : r.status, { remaining: (r as any).remaining });
+        if (r.status !== "ok") return fail(r.status === "invalid" ? "invalid_code" : r.status, { remaining: (r as { remaining?: number }).remaining });
         const user = await findUser(p.data.phone);
         if (!user || user.id !== r.user_id) return fail("server_error");
         const { error } = await admin.auth.admin.updateUserById(user.id, { phone_confirm: true });
@@ -309,7 +309,7 @@ Deno.serve(async (req) => {
         if (!p.success) return fail("invalid_code");
         const r = await verifyChallenge(p.data.phone, "recovery", p.data.code, ip);
         if (r.status === "no_challenge") return fail("invalid_code", { remaining: 4 });
-        if (r.status !== "ok") return fail(r.status === "invalid" ? "invalid_code" : r.status, { remaining: (r as any).remaining });
+        if (r.status !== "ok") return fail(r.status === "invalid" ? "invalid_code" : r.status, { remaining: (r as { remaining?: number }).remaining });
         const token = randomToken();
         await admin.from("otp_challenges").update({
           reset_token_hmac: await hmac(`reset:${r.challenge_id}:${token}`),

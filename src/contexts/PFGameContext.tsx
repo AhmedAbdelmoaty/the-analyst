@@ -94,6 +94,7 @@ const initialState: PFGameState = {
 
 const PFGameContext = createContext<PFGameContextValue | null>(null);
 
+// eslint-disable-next-line react-refresh/only-export-components -- co-located context hook
 export const usePFGame = () => {
   const ctx = useContext(PFGameContext);
   if (!ctx) throw new Error("usePFGame must be used within PFGameProvider");

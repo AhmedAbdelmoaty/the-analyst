@@ -15,7 +15,7 @@ import { IncomingCallScreen } from "@/components/game/screens/IncomingCallScreen
 import { PhoneCallDebriefScreen } from "@/components/game/screens/PhoneCallDebriefScreen";
 import { ResultScreen } from "@/components/game/screens/ResultScreen";
 
-import { pauseGame, resumeGame, isGamePaused, subscribePause, discardPausedWork, nativeSetTimeout, nativeClearTimeout, nativeSetInterval, nativeClearInterval } from "@/lib/pf-pause";
+import { installPFPause, uninstallPFPause, pauseGame, resumeGame, isGamePaused, subscribePause, discardPausedWork, nativeSetTimeout, nativeClearTimeout, nativeSetInterval, nativeClearInterval } from "@/lib/pf-pause";
 import {
   readTimeChallenge,
   startTimeChallenge,
@@ -36,7 +36,7 @@ import {
 import { trackRound } from "@/lib/analytics/rounds";
 import { claimRound, releaseRound } from "@/lib/pf-round-owner";
 import { isUpdatePending, subscribeUpdate, applyPendingUpdate } from "@/lib/registerAppWorker";
-import { stopSceneAmbience } from "@/hooks/useSceneAudio";
+import { stopSceneAmbience, stopAllSceneAudio } from "@/hooks/useSceneAudio";
 import { TimeChallengeBar } from "@/components/game/TimeChallengeBar";
 import { PauseOverlay } from "@/components/game/PauseOverlay";
 import { TimeUpScreen } from "@/components/game/screens/TimeUpScreen";
@@ -182,6 +182,19 @@ const GameContent = () => {
     return true;
   }, [uid, pfActiveMs]);
   const [resetVersion, setResetVersion] = useState(0);
+  const transitionTimersRef = useRef<Set<number>>(new Set());
+  const scheduleTransition = useCallback((fn: () => void, ms: number) => {
+    const id = nativeSetTimeout(() => {
+      transitionTimersRef.current.delete(id);
+      fn();
+    }, ms);
+    transitionTimersRef.current.add(id);
+    return id;
+  }, []);
+  const clearTransitionTimers = useCallback(() => {
+    transitionTimersRef.current.forEach((id) => nativeClearTimeout(id));
+    transitionTimersRef.current.clear();
+  }, []);
 
   useEffect(() => { if (!transitioning) saveNow(); }, [currentScreen, showBrandIntro, pfState, expired, transitioning, saveNow]);
 
@@ -199,6 +212,7 @@ const GameContent = () => {
   const exitGame = useGamePlatformExit(doPause);
 
   useEffect(() => {
+    installPFPause();
     const onLost = () => {
       saveNow();
       setSaveWritable(false);
@@ -216,17 +230,18 @@ const GameContent = () => {
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pagehide", doPause);
       document.removeEventListener("freeze", doPause);
-      // Leaving /play (or signing out): save, freeze the clock, silence everything.
+      // Leaving /play (or signing out): save, freeze the clock, silence everything, restore globals.
+      clearTransitionTimers();
       saveNow();
       pauseTimeChallenge(uid);
-      discardPausedWork();
-      stopSceneAmbience();
+      discardPausedWork(true);
+      stopAllSceneAudio();
       stopAllMedia();
-      resumeGame();
+      uninstallPFPause();
       releaseRound();
       setSaveWritable(true);
     };
-  }, [uid, doPause, saveNow]);
+  }, [uid, doPause, saveNow, clearTransitionTimers]);
 
   const handleContinue = useCallback(() => {
     if (stale) { window.location.reload(); return; }
@@ -260,19 +275,19 @@ const GameContent = () => {
     if (pfState.restartFromBeginning) {
       consumeRestartFlag();
       setTransitioning(true);
-      setTimeout(() => {
+      scheduleTransition(() => {
         setCurrentScreen("arrival");
-        setTimeout(() => setTransitioning(false), 100);
+        scheduleTransition(() => setTransitioning(false), 100);
       }, 400);
     }
-  }, [pfState.restartFromBeginning, consumeRestartFlag]);
+  }, [pfState.restartFromBeginning, consumeRestartFlag, scheduleTransition]);
 
   const navigateWithTransition = useCallback(
     (screen: Screen, options?: { reset?: boolean; clearStorage?: boolean; fromTimeUp?: boolean }) => {
       if (expiredRef.current && !options?.fromTimeUp) return;
       setTransitioning(true);
 
-      setTimeout(() => {
+      scheduleTransition(() => {
         if (expiredRef.current && !options?.fromTimeUp) return;
         if (options?.reset) {
           resetGame();
@@ -291,12 +306,12 @@ const GameContent = () => {
           setShowBrandIntro(true);
         }
 
-        setTimeout(() => {
+        scheduleTransition(() => {
           setTransitioning(false);
         }, 100);
       }, 400);
     },
-    [introStorageKey, resetGame, uid]
+    [introStorageKey, resetGame, scheduleTransition, uid]
   );
 
   const handleBrandIntroComplete = useCallback(() => {

@@ -18,7 +18,7 @@ export function trackEvent(name: string, params?: Record<string, unknown>, event
   if (typeof fn !== "function") return;
   const args: unknown[] = ["track", name, params ?? {}];
   if (eventID) args.push({ eventID });
-  if (fn.callMethod) fn.callMethod.apply(fn, args);
+  if (fn.callMethod) fn.callMethod(...args);
   else fn(...args);
 }
 

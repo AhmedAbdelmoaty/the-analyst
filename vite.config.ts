@@ -12,14 +12,76 @@ export default defineConfig(({ mode }) => ({
     devOptions: { enabled: false },
     manifest: false,
     workbox: {
-      swDest: 'sw.js', skipWaiting: false, clientsClaim: false,
-      globPatterns: [],
-      navigateFallback: null,
+      skipWaiting: false,
+      clientsClaim: true,
+      cleanupOutdatedCaches: true,
+      globPatterns: [
+        'index.html',
+        'manifest.webmanifest',
+        'favicon.png',
+        'imp-footer-logo.png',
+        'assets/*.{js,css,woff2}',
+        'assets/the-analyst-lockup-*.{png,webp}',
+        'assets/the-analyst-mark-*.{png,webp}',
+        'assets/arcade-arena-*.{png,webp}',
+      ],
+      globIgnores: ['**/exceljs*', '**/BarChart*'],
+      navigateFallback: '/index.html',
+      navigateFallbackDenylist: [
+        /^\/api\//,
+        /^\/crack-the-code\//,
+        /^\/decision-matrix\//,
+        /^\/investigation-file\//,
+        /^\/profit-paradox\//,
+      ],
       runtimeCaching: [
-        { urlPattern: ({request, url}) => request.mode === 'navigate' && url.origin === new URL(request.url).origin && url.pathname === '/', handler: 'NetworkFirst', options: { cacheName: 'analyst-navigation', networkTimeoutSeconds: 3, expiration: { maxEntries: 8, maxAgeSeconds: 86400 } } },
-        { urlPattern: ({url}) => /^\/assets\/[^/]+\.[a-f0-9]{8,}\.(js|css|woff2|png|webp)$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'analyst-versioned-assets', expiration: { maxEntries: 80, maxAgeSeconds: 604800 } } },
+        {
+          urlPattern: ({ url }) => /^\/assets\/[^/]+-[A-Za-z0-9_-]{6,}\.(js|css|woff2?|png|webp|jpeg|jpg|svg)$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'analyst-versioned-assets',
+            expiration: { maxEntries: 120, maxAgeSeconds: 604800 },
+          },
+        },
+        {
+          urlPattern: ({ url }) => /^\/(?:__l5e|assets\/behind-dots|crack-the-code\/assets|decision-matrix\/assets|investigation-file\/assets|profit-paradox)\/.*\.(png|webp|jpg|jpeg|svg)$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'analyst-static-media',
+            expiration: { maxEntries: 150, maxAgeSeconds: 604800 },
+          },
+        },
       ],
     },
   })].filter(Boolean),
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (!normalized.includes('/node_modules/')) return undefined;
+          if (/\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(normalized)) {
+            return 'vendor-react';
+          }
+          if (normalized.includes('/node_modules/@supabase/')) {
+            return 'vendor-supabase';
+          }
+          if (normalized.includes('/node_modules/@tanstack/')) {
+            return 'vendor-query';
+          }
+          if (/\/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(normalized)) {
+            return 'vendor-motion';
+          }
+          if (normalized.includes('/node_modules/@radix-ui/')) {
+            return 'vendor-radix';
+          }
+          if (normalized.includes('/node_modules/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
 }));

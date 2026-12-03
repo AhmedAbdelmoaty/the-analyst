@@ -25,4 +25,5 @@ const Toaster = ({ ...props }: ToasterProps) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- co-located shadcn toast re-export
 export { Toaster, toast };

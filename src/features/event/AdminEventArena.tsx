@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import ExcelJS from "exceljs";
 import { Download, RefreshCw, Trophy } from "lucide-react";
 import { adminExport, adminHistory, usePublicState } from "./eventApi";
+import {
+  buildEventExportBuffer,
+  formatEventDepartment as dep,
+  formatEventDuration as dur,
+  formatEventInterest as interest,
+  formatEventRound as round,
+  type EventExportHist as Hist,
+  type EventExportRow as Row,
+} from "./eventExport";
 import AdminGate from "./AdminGate";
 import "./event.css";
-
-type Hist = { challenge_started_at: string; rank: number; full_name: string; phone: string | null; email: string | null; company_name: string | null; department: string | null; duration_seconds: number | null; finished_at: string | null };
-type Row = { rank: number | null; full_name: string; phone: string | null; email: string | null; company_name: string | null; department: string | null; lead_status: string | null; correct: boolean; duration_seconds: number | null; finished_at: string | null; challenge_started_at: string };
-const round = (s?: string) => s ? new Date(s).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }) : "—";
-const interest = (s?: string | null) => s === "individual" ? "لنفسه (Apply for the Diploma)" : s === "organization" ? "للمنظمة (Book a Demo Meeting)" : s === "high_intent" ? "مهتم" : "—";
-const DEP: Record<string, string> = { ld_training: "L&D", human_resources: "HR People", other: "Others" };
-const dep = (s?: string | null) => (s ? DEP[s] ?? s : "—");
-const dur = (s: number | null) => s == null ? "—" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 function Dashboard() {
   const { state } = usePublicState(5000);
@@ -26,19 +26,13 @@ function Dashboard() {
   }, []);
   useEffect(() => { void load(); const t = window.setInterval(load, 10000); return () => window.clearInterval(t); }, [load]);
   const exportXlsx = async () => {
-    const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet("HR Cafe", { views: [{ rightToLeft: true }] });
-    ws.columns = [["الجولة", 20], ["الترتيب", 10], ["الاسم", 28], ["رقم الموبايل", 18], ["البريد الإلكتروني", 32], ["الشركة", 24], ["القسم", 18], ["الاهتمام", 34], ["الحل صح؟", 10], ["وقت اللعب", 12]].map(([header, width]) => ({ header: header as string, width: width as number }));
-    ws.getRow(1).font = { bold: true };
-    for (const r of rows) {
-      const row = ws.addRow([round(r.challenge_started_at), r.rank ?? "-", r.full_name, r.phone ?? "", r.email ?? "", r.company_name ?? "", dep(r.department), interest(r.lead_status), r.correct ? "نعم" : "لا", dur(r.duration_seconds)]);
-      if (["individual", "organization", "high_intent"].includes(r.lead_status ?? "")) row.eachCell(c => { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFC6EFCE" } }; c.font = { color: { argb: "FF006100" }, bold: true }; });
-    }
-    const hs = wb.addWorksheet("ترتيب الجولات", { views: [{ rightToLeft: true }] });
-    hs.columns = [["الجولة", 20], ["الترتيب", 10], ["الاسم", 28], ["رقم الموبايل", 18], ["البريد الإلكتروني", 32], ["الشركة", 24], ["القسم", 18], ["وقت اللعب", 12]].map(([header, width]) => ({ header: header as string, width: width as number }));
-    hs.getRow(1).font = { bold: true };
-    for (const r of hist) hs.addRow([round(r.challenge_started_at), r.rank, r.full_name, r.phone ?? "", r.email ?? "", r.company_name ?? "", dep(r.department), dur(r.duration_seconds)]);
-    const buf = await wb.xlsx.writeBuffer(); const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })); a.download = `hr-cafe-${new Date().toISOString().slice(0, 10)}.xlsx`; a.click();
+    const buf = await buildEventExportBuffer(rows, hist);
+    const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hr-cafe-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setMsg(`تم تصدير ${rows.length} صف`);
   };
   return <main className="imp-light p-4 sm:p-8" dir="rtl">

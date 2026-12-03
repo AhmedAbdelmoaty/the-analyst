@@ -38,3 +38,81 @@ export function saveRun(run: SavedRun, storage: Pick<Storage, "setItem"> = local
   try { storage.setItem(storageKey(run.userId), JSON.stringify(run)); return true; } catch { return false; }
 }
 export function clearRun(uid: string) { try { localStorage.removeItem(storageKey(uid)); } catch { /* unavailable */ } }
+
+export const TIMER_SAVE_THROTTLE_MS = 2000;
+
+export interface SnapshotSaverOptions {
+  delayMs?: number;
+  write?: (run: SavedRun) => boolean;
+  onWriteResult?: (ok: boolean) => void;
+  setTimer?: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
+  clearTimer?: (id: ReturnType<typeof setTimeout>) => void;
+}
+
+export interface SnapshotSaver {
+  saveImmediate: (run: SavedRun) => boolean;
+  scheduleSave: (run: SavedRun) => void;
+  flush: () => boolean;
+  cancel: () => void;
+  hasPending: () => boolean;
+}
+
+/** Throttles high-frequency timer snapshot writes while flushing synchronously on state transitions and lifecycle exits. */
+export function createSnapshotSaver(options: SnapshotSaverOptions = {}): SnapshotSaver {
+  const delayMs = options.delayMs ?? TIMER_SAVE_THROTTLE_MS;
+  const write = options.write ?? ((run: SavedRun) => saveRun(run));
+  const onWriteResult = options.onWriteResult;
+  const setTimer = options.setTimer ?? ((fn, ms) => globalThis.setTimeout(fn, ms));
+  const clearTimer = options.clearTimer ?? ((id) => globalThis.clearTimeout(id));
+  let pendingRun: SavedRun | null = null;
+  let timerId: ReturnType<typeof setTimeout> | null = null;
+
+  const clearPendingTimer = () => {
+    if (timerId !== null) {
+      clearTimer(timerId);
+      timerId = null;
+    }
+  };
+
+  const commit = (run: SavedRun): boolean => {
+    const ok = write(run);
+    onWriteResult?.(ok);
+    return ok;
+  };
+
+  const cancel = () => {
+    clearPendingTimer();
+    pendingRun = null;
+  };
+
+  const saveImmediate = (run: SavedRun): boolean => {
+    cancel();
+    return commit(run);
+  };
+
+  const flush = (): boolean => {
+    const target = pendingRun;
+    cancel();
+    if (!target) return true;
+    return commit(target);
+  };
+
+  const scheduleSave = (run: SavedRun) => {
+    pendingRun = run;
+    if (timerId !== null) return;
+    timerId = setTimer(() => {
+      timerId = null;
+      const target = pendingRun;
+      pendingRun = null;
+      if (target) commit(target);
+    }, delayMs);
+  };
+
+  return {
+    saveImmediate,
+    scheduleSave,
+    flush,
+    cancel,
+    hasPending: () => pendingRun !== null,
+  };
+}

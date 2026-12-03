@@ -4,7 +4,7 @@ import { BarChart3, Calendar, FileText, Send, Sigma, User } from 'lucide-react';
 import { DOCUMENTS, QUESTIONS, QUESTION_ORDER, type DocumentId, type QuestionId } from '../data/case';
 import { REQUIRED_DOCS, type Answers } from '../engine/model';
 
-export const reportNumber = (runId: string) => `TR-${runId.replace(/-/g, '').slice(0, 4).toUpperCase()}`;
+const reportNumber = (runId: string) => `TR-${runId.replace(/-/g, '').slice(0, 4).toUpperCase()}`;
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()).replace(/-/g, '/');
 const HEAD: Record<QuestionId, { title: string; Icon: typeof Sigma }> = { center: { title: 'الاستنتاج الأول — المركز', Icon: BarChart3 }, spread: { title: 'الاستنتاج التاني — التشتت', Icon: Sigma } };
 

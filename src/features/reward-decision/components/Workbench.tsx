@@ -5,7 +5,7 @@ import { stats, toolValue } from '../engine/statistics';
 import { CHART_MAX, CHART_MIN, distributionBins, shortToolLabel, smoothDistributionPath } from '../presentation';
 
 // Tool colours follow the Statistical Shenanigans analysis kit; IQR uses blue instead of the reference pink.
-export const TOOL_ACCENT: Record<ToolId, string> = { mean: '#f6bd3b', median: '#42c7bd', range: '#b66fe8', sd: '#ef7f55', iqr: '#4f8fe8' };
+const TOOL_ACCENT: Record<ToolId, string> = { mean: '#f6bd3b', median: '#42c7bd', range: '#b66fe8', sd: '#ef7f55', iqr: '#4f8fe8' };
 const TEAM_SKIN: Record<TeamId, { accent: string; soft: string }> = { marwan: { accent: '#e39a18', soft: '#ffe4a2' }, mahmoud: { accent: '#249bd2', soft: '#c9edf5' } };
 const LEAVE_MS = 200;
 

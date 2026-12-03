@@ -9,7 +9,7 @@ import { feedbackCategoriesFor, feedbackConfigFor, feedbackReady, type FeedbackC
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db = supabase as any;
 
-export const gameIdFromPath = (path = window.location.pathname) =>
+const gameIdFromPath = (path = window.location.pathname) =>
   GAME_CATALOG.find(g => g.route === path)?.id ?? (path.startsWith('/play') ? 'problem-framing' : path.replace(/^\/games\//, '') || 'platform');
 
 const device = () => { const w = window.innerWidth; return w < 640 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop'; };
@@ -95,6 +95,7 @@ export function FeedbackButton({ className, onOpen, style }: { className?: strin
 
 /** Average rating per game for hub cards; hidden below 3 ratings. */
 let summaryCache: Promise<Record<string, { avg: number; total: number }>> | null = null;
+// eslint-disable-next-line react-refresh/only-export-components -- co-located rating summary hook
 export function useRatingSummary() {
   const [data, setData] = useState<Record<string, { avg: number; total: number }>>({});
   useEffect(() => {

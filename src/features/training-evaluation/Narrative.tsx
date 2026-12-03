@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, DoorOpen } from "lucide-react";
-import { audioPosition, playVoice, preloadVoices, stopVoice, sfx, whoosh } from "./audio";
+import { audioPosition, playVoice, stopVoice, sfx, whoosh } from "./audio";
 import { VOICE_DURATIONS } from "./content";
 import { GameButton } from "./GameButton";
 import { DialogueGuard } from "./dialogueGuard";
 import { useActiveTimer, useRuntime, useSavedState } from "./runtime";
 import "./narrative.css";
 
-export { preloadVoices };
 type Props = { text: string; voice?: string; name: string; role?: string; image: string;
   index?: number; total?: number; onNext: () => void; onPrevious?: () => void;
   transitionSound?: boolean; tone?: "dark" | "light"; call?: boolean; autoAdvance?: boolean; canNext?: boolean };

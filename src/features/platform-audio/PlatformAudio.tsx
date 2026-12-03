@@ -4,10 +4,11 @@ import { platformAudio } from './mixer';
 import type { MusicContext } from './manifest';
 
 const screens = new Set(['/', '/login', '/signup', '/forgot-password', '/plans', '/plans/choose', '/setup', '/app', '/profile/work', '/subscription', '/subscription/summary']);
-export function musicContextForPath(pathname: string): MusicContext | null {
+function musicContextForPath(pathname: string): MusicContext | null {
   if (!screens.has(pathname)) return null;
   return pathname === '/setup' ? 'setup' : pathname === '/app' ? 'hub' : 'entry';
 }
+// eslint-disable-next-line react-refresh/only-export-components -- co-located audio store hook
 export const usePlatformAudio = () => useSyncExternalStore(platformAudio.subscribe, platformAudio.snapshot, platformAudio.snapshot);
 
 export default function PlatformAudio() {

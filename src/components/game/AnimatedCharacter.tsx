@@ -144,5 +144,3 @@ export const AnimatedCharacter = ({
     </motion.div>
   );
 };
-
-export { characterData };

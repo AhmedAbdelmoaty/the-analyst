@@ -11,6 +11,7 @@ if (typeof window !== 'undefined') {
 }
 type Value = {available: boolean; standalone: boolean; deferred: boolean; guidance: string | null; install: () => Promise<void>; dismiss: () => void};
 const Context = createContext<Value | null>(null);
+// eslint-disable-next-line react-refresh/only-export-components -- co-located context hook
 export const useInstall = () => { const value = useContext(Context); if (!value) throw new Error('InstallProvider required'); return value; };
 export function InstallProvider({children}: {children: ReactNode}) {
   const [, refresh] = useState(0);

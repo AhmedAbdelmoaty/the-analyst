@@ -15,7 +15,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { GameButton } from "./GameButton";
 import { GameOptions, SettingsButton } from "./GameOptions";
 import { IncomingCall } from "./IncomingCall";
-import { NarrativeLine, SceneGate, preloadVoices } from "./Narrative";
+import { NarrativeLine, SceneGate } from "./Narrative";
+import { preloadVoices } from "./audio";
 import "./game.css";
 import { RunProvider, useActiveTimer, useRuntime, useSavedState } from "./runtime";
 import { useNavigate } from "react-router-dom";
@@ -70,15 +71,16 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
   const exit = useCallback(() => { pause(); navigate("/app"); }, [pause, navigate]);
   const done = useCallback(() => { if (completionSaved) finish(); else pause(); onDone?.(); }, [finish, onDone, completionSaved, pause]);
   // Add one same-route guard while playing; browser Back pauses instead of discarding progress.
+  const isIntro = state.phase === "intro";
   useEffect(() => {
-    if (state.phase === "intro") return;
+    if (isIntro) return;
     const marker = "trainingBackGuard";
     const existing = window.history.state ?? {};
     if (!existing[marker]) window.history.pushState({ ...existing, [marker]: true }, "", window.location.href);
     const back = () => { window.history.pushState({ ...(window.history.state ?? {}), [marker]: true }, "", window.location.href); pause(true); };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
-  }, [state.phase === "intro", pause]);
+  }, [isIntro, pause]);
   useEffect(() => { preloadAll(PRELOAD_GROUPS.start); preloadVoices([...BRIEF, ...MEETING, ...WIN.lines].flatMap(l => l.voice ? [l.voice] : []).concat(["sayes-park.wav", "sayes-ask.wav", "sayes-timeout.wav"], SAYES_CHOICES.map(c => c.voice), Object.values(SAYES_LOSS_CALL).flatMap(lines => lines.map(l => l.voice)))); }, []);
   useEffect(() => { if (state.phase === "brief" || state.phase === "road") preloadAll(PRELOAD_GROUPS.road); if (state.phase === "meeting") preloadAll(PRELOAD_GROUPS.meeting); if (state.phase === "office") { preloadAll(PRELOAD_GROUPS.office); preloadAll(PRELOAD_GROUPS.endings); } }, [state.phase]);
   const cine: CineKey | null = state.phase === "intro" ? null

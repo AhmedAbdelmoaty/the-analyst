@@ -6,18 +6,21 @@ import { stats, toolValue } from '../engine/statistics';
 import { HIST_MAX, HIST_MIN, histogramBins } from '../presentation';
 
 /** Overlay colours deliberately avoid both team colours so no marker reads as a team hint. */
+// eslint-disable-next-line react-refresh/only-export-components -- shared overlay palette imported by DeductionNotebook
 export const OVERLAY: Record<ToolId, string> = { mean: '#1f2a5a', median: '#2a8f74', range: '#8a4fd1', sd: '#e07a2e', iqr: '#3c7fd8' };
-export const TOOL_ICON: Record<ToolId, typeof Calculator> = { mean: Calculator, median: BarChart3, range: MoveHorizontal, sd: Sigma, iqr: SquareDashed };
-export const TOOL_HINT: Record<ToolId, string> = {
+const TOOL_ICON: Record<ToolId, typeof Calculator> = { mean: Calculator, median: BarChart3, range: MoveHorizontal, sd: Sigma, iqr: SquareDashed };
+const TOOL_HINT: Record<ToolId, string> = {
   mean: 'مجموع النتائج مقسوم على عدد الأفراد',
   median: 'النتيجة اللي في نص الترتيب',
   range: 'الفرق بين أعلى وأقل نتيجة',
   sd: 'متوسط بُعد النتائج عن المتوسط',
   iqr: 'مدى النص الأوسط من النتائج',
 };
+// eslint-disable-next-line react-refresh/only-export-components -- shared team order imported by DeductionNotebook
 export const TEAM_SIDE: TeamId[] = ['mahmoud', 'marwan'];
 const LEAVE_MS = 220;
 
+// eslint-disable-next-line react-refresh/only-export-components -- shared clock formatter imported by GameResults
 export function formatClock(ms: number) { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 
 /** Counts up actual active play time; frozen while paused. */

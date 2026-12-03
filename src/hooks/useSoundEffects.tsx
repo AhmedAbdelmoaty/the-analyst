@@ -103,6 +103,7 @@ const CUSTOM_SYNTHS: Record<string, true> = {
   keyboardKey: true,
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- co-located audio effects hook
 export const useSoundEffects = () => {
   const audioContextRef = useRef<AudioContext | null>(null);
   const enabledRef = useRef(true);
@@ -110,6 +111,7 @@ export const useSoundEffects = () => {
   const activeLoopsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
+    const loops = activeLoopsRef.current;
     const initAudio = () => {
       if (!audioContextRef.current) {
         audioContextRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
@@ -120,6 +122,11 @@ export const useSoundEffects = () => {
     return () => {
       window.removeEventListener("click", initAudio);
       window.removeEventListener("touchstart", initAudio);
+      loops.forEach((id) => clearInterval(id));
+      loops.clear();
+      const ctx = audioContextRef.current;
+      audioContextRef.current = null;
+      if (ctx && ctx.state !== "closed") void ctx.close().catch(() => {});
     };
   }, []);
 
@@ -492,6 +499,7 @@ export const SoundProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- co-located context consumer hook
 export const useSound = () => {
   const context = useContext(SoundContext);
   if (!context) throw new Error("useSound must be used within SoundProvider");

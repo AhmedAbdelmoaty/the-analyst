@@ -156,6 +156,19 @@ class AudioManager {
     }
     this.oneShots.delete(key);
   }
+
+  stopAll() {
+    this.stopAmbience();
+    this.oneShots.forEach((el) => {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch {
+        /* noop */
+      }
+    });
+    this.oneShots.clear();
+  }
 }
 
 const audioManager = new AudioManager();
@@ -216,7 +229,6 @@ export const useSceneOneShot = (key: SceneAudioKey | null, enabled: boolean = tr
     return () => {
       audioManager.stopOneShot(key);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, enabled, isSoundEnabled]);
 };
 
@@ -226,3 +238,4 @@ export const playSceneOneShot = (key: SceneAudioKey) => {
 };
 
 export const stopSceneAmbience = () => audioManager.stopAmbience();
+export const stopAllSceneAudio = () => audioManager.stopAll();

@@ -15,6 +15,7 @@ export type GameAccessSnapshot = {
  */
 export function useGameAccess() {
   const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
   const generation = useRef(0);
   const [state, setState] = useState<{ owner: string | null; data: GameAccessSnapshot | null; loading: boolean }>({
     owner: null, data: null, loading: false,
@@ -22,8 +23,8 @@ export function useGameAccess() {
 
   const refresh = useCallback(async () => {
     const revision = ++generation.current;
-    if (!user || authLoading) return;
-    setState((s) => ({ owner: user.id, data: s.owner === user.id ? s.data : null, loading: true }));
+    if (!userId || authLoading) return;
+    setState((s) => ({ owner: userId, data: s.owner === userId ? s.data : null, loading: true }));
     try {
       const { data, error } = await (supabase.rpc as CallableFunction)("my_game_access");
       if (error) throw error;
@@ -33,16 +34,20 @@ export function useGameAccess() {
         entitled: typeof d?.entitled === "boolean" ? d.entitled : null,
         expiresAt: typeof d?.expires_at === "string" ? d.expires_at : null,
       };
-      if (revision === generation.current) setState({ owner: user.id, data: snapshot, loading: false });
+      if (revision === generation.current) setState({ owner: userId, data: snapshot, loading: false });
     } catch {
       if (revision === generation.current) {
-        setState({ owner: user.id, data: { enforcement: null, entitled: null, expiresAt: null }, loading: false });
+        setState({ owner: userId, data: { enforcement: null, entitled: null, expiresAt: null }, loading: false });
       }
     }
-  }, [user?.id, authLoading]);
+  }, [userId, authLoading]);
 
-  useEffect(() => { void refresh(); return () => { generation.current++; }; }, [refresh]);
+  useEffect(() => {
+    const gen = generation;
+    void refresh();
+    return () => { gen.current++; };
+  }, [refresh]);
 
-  const current = state.owner === user?.id ? state : { data: null, loading: false };
+  const current = state.owner === userId ? state : { data: null, loading: false };
   return { snapshot: current.data, loading: current.loading, refresh };
 }

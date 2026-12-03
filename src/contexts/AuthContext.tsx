@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
-import type { User, Session } from "@supabase/supabase-js";
+import type { AuthError, User, Session } from "@supabase/supabase-js";
 import { clearJourney } from "@/features/discovery/journey";
 import { clearPlanIntent } from "@/features/subscription/planIntent";
 import { buildProfileUpdatePatch, isWorkProfileSchemaUnavailable } from "@/features/profile/workProfile";
@@ -26,11 +26,11 @@ interface AuthContextType {
   loading: boolean;
   isAdmin: boolean;
   /** Email sign-in/up — admin access only */
-  signUp: (email: string, password: string) => Promise<{ error: any }>;
-  signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string) => Promise<{ error: AuthError | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
   signInWithPhone: (phone: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
-  updateProfile: (data: Partial<PlayerProfile>) => Promise<{ error: any }>;
+  updateProfile: (data: Partial<PlayerProfile>) => Promise<{ error: { message?: string; code?: string } | null }>;
   isProfileComplete: boolean;
 }
 
@@ -167,6 +167,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- co-located context hook
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within AuthProvider");

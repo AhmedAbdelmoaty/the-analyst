@@ -5,13 +5,13 @@ import { formatClock } from './AnalysisRoom';
 import type { Level1Decision } from '../data/case';
 import { PostGameRating } from '@/features/feedback/PostGameRating';
 
-export const RESULT_COPY: Record<0 | 1 | 2, { title: string; subtitle: string; feedback: string }> = {
+const RESULT_COPY: Record<0 | 1 | 2, { title: string; subtitle: string; feedback: string }> = {
   2: { title: 'مراجعة قوية!', subtitle: 'عرفت تقرأ الأرقام وتربط المؤشرات ببعض قبل ما تبني قرارك.', feedback: 'التحليل الشاطر مش في عدد الأرقام اللي بتطلعها… في إنك تعرف كل رقم بيقولك إيه، وإيه اللي ما يقدرش يثبته.' },
   1: { title: 'كنت قريب… بس لسه في حاجة ناقصة!', subtitle: 'جزء من قراءتك كان سليم، لكن التقرير محتاج ربط أقوى بين المؤشرات.', feedback: 'كل مؤشر بيشرح زاوية مختلفة من البيانات. قبل ما تبني استنتاجك، اتأكد إن المعنى اللي فهمته فعلًا مدعوم بالأرقام.' },
   0: { title: 'الأرقام لخبطتك الجولة دي!', subtitle: 'مش كل رقم كبير معناه قرار أفضل، ومش كل رقم صغير معناه أداء أضعف.', feedback: 'ابدأ بالسؤال: المؤشر ده بيقيس إيه بالضبط؟ وبعدها شوف هل الاستنتاج اللي وصلت له يثبت المطلوب فعلًا.' },
 };
 
-export const LEVEL_1_RESULT_COPY: Record<Level1Decision, { status: string; title: string; subtitle: string; feedback: string }> = {
+const LEVEL_1_RESULT_COPY: Record<Level1Decision, { status: string; title: string; subtitle: string; feedback: string }> = {
   defer: {
     status: '🏆 المهمة نجحت — قرار استراتيجي ذكي!',
     title: 'الله ينور عليك!',

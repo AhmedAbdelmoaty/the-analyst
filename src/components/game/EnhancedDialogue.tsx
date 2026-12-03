@@ -253,11 +253,12 @@ export const EnhancedDialogue = ({
 
   // Hard cleanup on unmount: kill any audio so it can't survive a scene change
   useEffect(() => {
+    const cache = audioCacheRef.current;
     return () => {
       stopAudio();
       clearAutoAdvanceTimer();
       // Also pause every cached audio just in case
-      audioCacheRef.current.forEach((a) => {
+      cache.forEach((a) => {
         try { a.pause(); a.currentTime = 0; } catch { /* noop */ }
       });
     };
@@ -393,6 +394,7 @@ export const EnhancedDialogue = ({
       clearAutoAdvanceTimer();
       clearAudioTimers();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dialogues is used only to preload the next line; omitting avoids restarting typing on inline array re-renders
   }, [clearAutoAdvanceTimer, clearCollectionTimers, currentIndex, isActive, currentDialogue, finishTyping]);
 
   const handleClose = () => {

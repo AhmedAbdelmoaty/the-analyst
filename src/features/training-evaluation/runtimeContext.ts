@@ -4,7 +4,9 @@ import type { SavedRun } from "./persistence";
 
 export type Runtime = {
   run: SavedRun; paused: boolean; exitPrompt: boolean; unavailable: boolean; otherTab: boolean;
-  update: (fn: (r: SavedRun) => SavedRun) => void; dispatch: (a: Action) => void;
+  update: (fn: (r: SavedRun) => SavedRun) => void;
+  updateTimer?: (fn: (r: SavedRun) => SavedRun, flushNow?: boolean) => void;
+  dispatch: (a: Action) => void;
   pause: (exit?: boolean) => void; resume: () => void; finish: () => void; restart: () => void; revision: number;
 };
 
