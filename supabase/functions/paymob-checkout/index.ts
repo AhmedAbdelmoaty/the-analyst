@@ -28,7 +28,7 @@ export async function handler(req: Request): Promise<Response> {
       response = await fetch("https://accept.paymob.com/v1/intention/", {
         method: "POST", signal: AbortSignal.timeout(15000), headers: { Authorization: "Token " + settings.secret, "Content-Type": "application/json" },
         // Trial: let Paymob pick the account's active online card channel by name.
-        body: JSON.stringify({ amount, currency: "EGP", payment_methods: ["card"],
+        body: JSON.stringify({ amount, currency: "EGP", payment_methods: settings.ids,
           items: [{ name: "The Analyst Annual", amount, description: "Annual subscription", quantity: 1 }],
           billing_data: billingData,
           special_reference: begun.attemptId, notification_url: settings.webhookUrl,
