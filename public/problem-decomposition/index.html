@@ -294,6 +294,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 .app{padding-bottom:80px}
 </style>
 <link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="arcade.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -311,7 +312,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       <button class="hud-button" id="backNav" type="button" aria-label="الرجوع خطوة"><span aria-hidden="true">↩</span><b>رجوع</b></button>
     </div>
     <div class="hud-energy" id="hudEnergy" aria-live="polite">
-      <span class="hud-energy-label"><span aria-hidden="true">⚡</span><strong id="hudCount"></strong></span>
+      <span class="hud-energy-label"><span class="hud-crew-ico" aria-hidden="true">👷</span><span class="hud-crew-name">فرق الصيانة</span><strong id="hudCount"></strong></span>
       <span class="pips breaker-rail" id="hudPips" aria-hidden="true"></span>
     </div>
     <div class="timer" id="timer" hidden>
@@ -1168,6 +1169,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       DR.next=now+1800;return;
     }
     if(now<DR.next) return;
+    if(document.body.classList.contains('dc-coach-talking')){DR.next=now+1200;return;}
     if(now<collisionUntil){DR.next=collisionUntil+600;return;}
     if(voiceTrack&&!voiceTrack.paused&&!voiceTrack.ended){DR.next=now+800;return;}
     var o=nextLine();DR.i++;
@@ -1248,7 +1250,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     for(var i=0;i<L.budget;i++) h+='<span class="pip'+(i<left()?' left':'')+'"></span>';
     hudPips.innerHTML=h;
     hudCount.textContent=Math.max(0,left())+'/'+L.budget;
-    hudEnergy.setAttribute('aria-label','متبقي '+Math.max(0,left())+' تفكيكات من '+L.budget);
+    hudEnergy.setAttribute('aria-label','فرق الصيانة الباقية '+Math.max(0,left())+' من '+L.budget+' (كل تفكيكة بفرقة)');
     var atRoot=G.view==='play'&&S.path.length<2;
     backNav.hidden=atRoot;
     backNav.innerHTML='<span aria-hidden="true">↩</span><b>رجوع</b>';
@@ -1277,6 +1279,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       '<span class="usual">المعتاد '+fmt(n.normal)+'</span>'+diffHtml(n)+
       '</div><div class="unit">وحدة القياس: '+L.unit+'</div></section>';
   }
+  // Decorative icon by place/kind name only; it is the same for every option of a kind, so it never hints at the answer.
+  var ICONS=[[/^شارع/,'🛣️'],[/^مبنى/,'🏢'],[/المصانع|مصانع/,'🏭'],[/وسط البلد/,'🏙️'],[/السكني/,'🏘️'],[/الميناء/,'⚓'],[/الجامعة/,'🎓'],[/^من |^الساعة/,'🕒'],[/البيوت|شقق|فيلات|سكن|عمارات/,'🏠'],[/المحلات|مولات|مطاعم|سوبرماركت|ورش/,'🏪'],[/^فرع/,'🏬'],[/^الدور/,'🏢'],[/لابتوب/,'💻'],[/موبايل/,'📱'],[/شاشات/,'🖥️'],[/إكسسوار/,'🎧'],[/^الفئة/,'🏷️'],[/كاش|في الفرع|عند الاستلام/,'💵'],[/بطاقات|خصم|ائتمان/,'💳'],[/تقسيط|^على /,'🧾'],[/محافظ|محفظة|QR/,'📲']];
+  function iconFor(name){for(var i=0;i<ICONS.length;i++) if(ICONS[i][0].test(name)) return ICONS[i][1];return '📍';}
   function tile(c,i){
     var cls='tile', tag='', dis='';
     if(c.inert){cls+=' still';dis=' disabled';}
@@ -1284,7 +1289,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     else if(c.cleared){cls+=' clear';tag='<span class="tag">سليم</span>';dis=' disabled';}
     else if(c.opened){cls+=' is-decomposed';tag='<span class="tag">🔍 متفكّك قبل كده</span>';}
     return '<button class="'+cls+'" data-act="tile" data-i="'+i+'"'+(c.opened?' data-decomposed="true"':'')+dis+'>'+
-      '<span class="n">'+esc(c.name)+'</span>'+
+      '<span class="n"><i class="ti" aria-hidden="true">'+iconFor(c.name)+'</i>'+esc(c.name)+'</span>'+
       '<span class="v">'+fmt(c.actual)+'</span>'+
       '<span class="u">المعتاد '+fmt(c.normal)+'</span>'+tag+'</button>';
   }
@@ -1298,9 +1303,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function renderHome(){
     var progress=loadProgress(), lock=!G.learned;
     return '<section class="panel mt"><h2>مستشفى المدينة على المولّد!</h2>'+
-      '<p>الكهربا قطعت عن المدينة ومولّد المستشفى بيخلص. دورك كمحقق تفكّك الأرقام وتكشف سبب العطل قبل فوات الأوان.</p>'+
+      '<p>الكهربا قطعت عن المدينة ومولّد المستشفى بيخلص. دورك كمحلل تفكّك الأرقام وتكشف سبب العطل قبل فوات الأوان.</p>'+
       '<div class="mission-cards"><figure class="mission-card"><img src="'+IMG('egyptian_blackout_original_hospital_clear')+'" alt=""><figcaption>المستوى 1: أزمة المدينة</figcaption></figure><figure class="mission-card'+(progress.level1_cleared?'':' is-locked')+'"><img src="'+IMG('retail_sales_crash_in_electronics_warehouse')+'" alt=""><figcaption>'+(progress.level1_cleared?'':'🔒 ')+'المستوى 2: أزمة المبيعات</figcaption></figure></div>'+
-      '<button class="btn '+(lock?'':'ghost')+'" id="btn-practice" data-tutorial-start>ابدأ التدريب (طريقة اللعب)</button>'+
+      '<button class="btn '+(lock?'btn-hero':'ghost')+'" id="btn-practice" data-tutorial-start>'+(lock?'▶ ابدأ المهمة':'↺ العب التدريب تاني')+'</button>'+
       (progress.level1_cleared?'<p class="progress-complete">✅ المستوى الأول: مكتمل</p><button class="btn" data-act="resume-sales">استكمال اللعب: أزمة المبيعات</button>':'<button class="btn '+(lock?'challenge-locked':'')+'" id="btn-challenge" data-act="mode" data-m="race"'+(lock?' disabled':'')+'>'+(lock?'🔒 وضع التحدي: المدينة ثم المبيعات (يفتح بعد التدريب)':'وضع التحدي')+'</button>')+
       '<button class="progress-reset" data-act="reset-progress">إعادة تعيين التقدم</button></section>';
   }
@@ -1380,7 +1385,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       '<h2 class="loss-title">'+title+'</h2><div class="loss-novel-stage"><div class="loss-avatar-box">'+charImg(shop?'03_defeat_furious_red':'04_defeat_furious_red')+'</div><div class="loss-speech-bubble"><span class="loss-speaker-badge">'+speakerName+'</span><p class="loss-quote-text">'+quote+'</p></div></div>'+
       '<p class="lesson">'+(shop?'قارن أرقام الفروع والمنتجات بالمعتاد قبل ما تختار.':'اقرأ الأدلة كويس، وقارن الرقم بالمعتاد.. ما تفتحش كل مكان عشوائي.')+'</p><div class="outcome-actions"><button class="btn btn-loss-retry" data-auto-focus data-act="retry">'+(shop?'راجع الحسابات وجرّب تاني':'شغّل المولد وجرّب تاني')+'</button></div></section>';
   }
-  function renderCityComplete(){return '<section class="city-cleared" role="status"><div class="city-cleared-medal">⭐⭐⭐<span>وسام محقق المدينة</span></div><div class="city-cleared-stage"><div class="city-cleared-mayor">'+charImg('06_victory_celebrating')+'</div><div class="city-cleared-speech"><b>رئيس المدينة</b><p>«الله ينور عليك يا بطل! المستشفى رجع لها النور والمرضى في أمان بفضلك!»</p></div></div><button class="btn city-cleared-button" data-act="ring">استلم الوسام 🏅</button></section>';}
+  function renderCityComplete(){return '<section class="city-cleared" role="status"><div class="city-cleared-medal">⭐⭐⭐<span>وسام محلل المدينة</span></div><div class="city-cleared-stage"><div class="city-cleared-mayor">'+charImg('06_victory_celebrating')+'</div><div class="city-cleared-speech"><b>رئيس المدينة</b><p>«الله ينور عليك يا بطل! المستشفى رجع لها النور والمرضى في أمان بفضلك!»</p></div></div><button class="btn city-cleared-button" data-act="ring">استلم الوسام 🏅</button></section>';}
   var CALL=[
     {who:'tarek',img:'02_intro_phone_explaining',name:'أ/ طارق',text:'ألو يا أستاذ! أنا طارق صاحب سلسلة معارض الأجهزة. سمعت إنك نوّرت المدينة… الحقني، مبيعات الفروع بتنهار ومش عارف ليه!'},
     {who:'analyst',img:'02_shopkeeper_call_listening',name:'المحلل',text:'اهدى يا أستاذ طارق، احكيلي: الرقم الإجمالي بيقول إيه؟ والفرق بيبان فين؟'},
@@ -1788,5 +1793,6 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 <script src="game-feel.js"></script>
 <script src="ambient-audio.js"></script>
 <script src="guided-tutorial.js"></script>
+<script src="arcade.js"></script>
 </body>
 </html>

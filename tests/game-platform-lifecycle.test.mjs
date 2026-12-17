@@ -11,7 +11,9 @@ test('Problem Framing exposes an exit that saves and pauses before returning hom
   ]);
   assert.match(page, /useGamePlatformExit\(doPause\)/);
   assert.match(page, /<PlatformGameControls onHome=\{exitGame\}/);
-  assert.match(controls, /onClick=\{onHome\}/);
+  // Home lives in the single platform menu (⏸/☰); it still calls the game's own save-and-exit handler.
+  assert.match(controls, /<House size=\{20\} \/>الرئيسية/);
+  assert.match(controls, /onHome\(\);/);
 });
 
 test('Behind the Dots exposes exit and pauses briefing typewriter activity', async () => {

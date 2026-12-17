@@ -239,7 +239,7 @@ export default function ProfitParadoxGame({ userId }: { userId: string }) {
   const levelName = ['','المشكلة','المفارقة','فكّك الإيرادات','التوصية','الخلاصة'][state.level];
 
   return <main className="pp-root pp-v3" dir="rtl" data-level={state.level} data-beat={beat}>
-    <PlatformGameControls onHome={exit} onPause={() => setPaused(true)} onSettings={() => { setPaused(true); setSettings(true); }} canPause={!paused} />
+    <PlatformGameControls onHome={exit} onPause={() => setPaused(true)} onResume={() => { setPaused(false); setSettings(false); }} onSettings={() => { setPaused(true); setSettings(true); }} canPause={!paused} />
     <div className="pp-shell">
       <header className="pp-header"><div className="pp-header-title"><span className="pp-mark" aria-hidden="true">✦</span><div><strong>مفارقة الربح</strong><small>{levelName}</small></div></div><div className="pp-header-progress" aria-label={`المرحلة ${state.level} من 5`}><div aria-hidden="true">{[1,2,3,4,5].map(level => <i key={level} className={level <= state.level ? 'is-current' : ''} />)}</div></div>{state.level > 1 && state.level < 5 && <button type="button" className="pp-back" aria-label="الرجوع للمرحلة السابقة" onClick={back}><ArrowRight size={18} /><span>الرجوع</span></button>}</header>
       <div className="pp-scroll" key={state.level}>

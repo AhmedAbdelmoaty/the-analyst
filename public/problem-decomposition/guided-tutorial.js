@@ -2,12 +2,26 @@
   'use strict';
 
   var KEY=window.DCPersistence.prefix+'dc_guided_onboarding_v1', root=null, currentTarget=null, cleanupTarget=null, layoutFrame=0, bubbleTimer=0;
+  // Story beats: the mayor only describes the situation; he never explains game rules.
   var STORY=[
-    {img:'mayor_assigning_a_mission',speaker:'رئيس المدينة',role:'mayor',text:'الحقنا يا أستاذ… المدينة غرقت في الضلمة، الشوارع اتعطلت، والمستشفى شغالة على المولد، ومحدش عارف هيستحمل لحد إمتى.'},
-    {img:'02_intro_emphasizing',speaker:'رئيس المدينة',role:'mayor',text:'شركة الكهربا بتقول إن الرقم الإجمالي مش باين فيه عطل واضح، وفي نفس الوقت شكاوى الناس جاية من كل ناحية… يعني فيه حاجة مستخبية وسط الصورة الكبيرة.'},
-    {img:'mayor_assigning_a_mission',speaker:'رئيس المدينة',role:'mayor',text:'ما تلفّش على المدينة عشوائي. خد رقم الشركة وكلام الناس، وضيّق الدايرة حتة حتة؛ كل ما فرق يبان لك امشِ وراه، لحد ما تمسك مكان الخلل قبل المولد ما يفصل.'},
-    {img:'02_intro_emphasizing',speaker:'المحلل',role:'analyst',text:'حاضر يا ريس. هلمّ الخيوط وأمشي ورا الفرق لحد ما أوصل للعطل.'}
+    {mayor:'05_defeat_panicking',analyst:'01_mayor_briefing_listening',speaker:'رئيس المدينة',role:'mayor',text:'يا باشمهندس الحقنا! البلد كلها ضلمة، والمستشفى قاعدة على المولد… ولو المولد فصل، فيه عيانين على أجهزة جوه.'},
+    {mayor:'02_intro_emphasizing',analyst:'01_mayor_briefing_listening',speaker:'المحلل',role:'analyst',text:'اهدى بس يا ريس وفهّمني. شركة الكهربا قالت إيه؟'},
+    {mayor:'02_intro_emphasizing',analyst:'01_mayor_briefing_listening',speaker:'رئيس المدينة',role:'mayor',text:'الشركة بتحلف إن الاستهلاك كله طبيعي! طب طبيعي إزاي والتليفونات مولّعة عليّا من كل حتة؟ أنا خلاص مبقتش فاهم حاجة.'},
+    {mayor:'mayor_assigning_a_mission',analyst:'01_mayor_briefing_listening',speaker:'رئيس المدينة',role:'mayor',text:'وأنا معايا كام فرقة صيانة على القد… لو بعتهم يلفّوا عشوائي هنضيّع الوقت كله. لازم نعرف نبعتهم فين بالظبط.'},
+    {mayor:'02_intro_emphasizing',analyst:'04_thinking_taking_notes',speaker:'المحلل',role:'analyst',text:'يبقى الرقم الكبير ده مخبّي حاجة جواه. هات لي أرقام الشركة… هنقسّمها حتة حتة لحد ما نمسك مين اللي بايظ.'},
+    {mayor:'mayor_assigning_a_mission',analyst:'04_thinking_taking_notes',speaker:'رئيس المدينة',role:'mayor',text:'كل اللي تطلبه تحت أمرك… بس بسرعة، المولد مش هيستنانا.'}
   ];
+  var STORY_IMAGES=['05_defeat_panicking','02_intro_emphasizing','mayor_assigning_a_mission','01_mayor_briefing_listening','04_thinking_taking_notes','moonlit_city_power_outage'];
+  var preloaded=null;
+  // Decode every story picture before the first line appears, so characters never pop in late.
+  function preloadStory(){
+    if(preloaded) return preloaded;
+    preloaded=Promise.all(STORY_IMAGES.map(function(k){
+      var u=(window.DC_IMG||{})[k];if(!u) return Promise.resolve();
+      return new Promise(function(done){var im=new Image();im.onload=im.onerror=function(){done();};im.src=u;});
+    }));
+    return preloaded;
+  }
 
   function esc(value){return String(value).replace(/[&<>"']/g,function(char){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];});}
   function state(){return window.dcDebug&&window.dcDebug.state?window.dcDebug.state():null;}
@@ -28,120 +42,185 @@
     return root;
   }
   function artImg(k){var u=(window.DC_IMG||{})[k];return u?'<img class="dc-char-img" src="'+u+'" alt="">':'';}
-  function mayorSvg(){
-    return '<svg viewBox="0 0 180 360" aria-hidden="true"><ellipse cx="90" cy="344" rx="65" ry="12" fill="#05091f" opacity=".38"/><path d="M26 340q5-126 64-126t64 126" fill="#3f527d" stroke="#262954" stroke-width="8"/><path d="M53 227l37 40 38-40 18 113H35Z" fill="#304165"/><path d="M72 220l18 47 19-47" fill="#fff2d0" stroke="#262954" stroke-width="5"/><path d="M84 258l12 0 9 52-15 18-14-18Z" fill="#c86b50"/><ellipse cx="90" cy="133" rx="56" ry="72" fill="#b97958" stroke="#262954" stroke-width="8"/><path d="M37 112Q40 51 90 49q51 2 54 63-23-24-53-24-31 0-54 24Z" fill="#30314f" stroke="#262954" stroke-width="8"/><path d="M52 130l25 7m28 0 24-7" stroke="#262954" stroke-width="7" stroke-linecap="round"/><ellipse cx="69" cy="148" rx="6" ry="8" fill="#222647"/><ellipse cx="112" cy="148" rx="6" ry="8" fill="#222647"/><path d="M65 186q25-17 51 0" fill="none" stroke="#693b42" stroke-width="7" stroke-linecap="round"/><path d="M64 174q26-13 53 0-27 11-53 0Z" fill="#302d47"/><path class="dc-char-hand" d="M38 253q-26-16-30 2t35 34" fill="#b97958" stroke="#262954" stroke-width="7"/></svg>';
+  function storyLoading(){
+    ensureRoot();root.hidden=false;document.body.classList.add('dc-tutorial-open');
+    root.innerHTML='<section class="dc-briefing dc-briefing-loading" role="status" aria-label="جاري التحميل"><div class="dc-briefing-backdrop" aria-hidden="true"></div><div class="dc-loader"><span class="dc-loader-bulb" aria-hidden="true"></span><b>بنوصّل الكهربا للمشهد…</b></div></section>';
   }
-  function analystSvg(){
-    return '<svg viewBox="0 0 180 360" aria-hidden="true"><ellipse cx="90" cy="344" rx="65" ry="12" fill="#05091f" opacity=".38"/><path d="M27 340q6-126 63-126t63 126" fill="#5a8a92" stroke="#262954" stroke-width="8"/><path d="M58 220l32 35 33-35" fill="#f5f0de" stroke="#262954" stroke-width="5"/><ellipse cx="90" cy="135" rx="54" ry="70" fill="#c78764" stroke="#262954" stroke-width="8"/><path d="M37 112Q40 51 90 49q51 2 54 63-20-25-54-25-33 0-53 25Z" fill="#292b4b" stroke="#262954" stroke-width="8"/><path d="M54 132h27m18 0h27M81 132h18" stroke="#30345a" stroke-width="6"/><circle cx="68" cy="145" r="19" fill="none" stroke="#30345a" stroke-width="5"/><circle cx="112" cy="145" r="19" fill="none" stroke="#30345a" stroke-width="5"/><ellipse cx="68" cy="146" rx="5" ry="7" fill="#222647"/><ellipse cx="112" cy="146" rx="5" ry="7" fill="#222647"/><path d="M70 184q20 9 40 0" fill="none" stroke="#693b42" stroke-width="6" stroke-linecap="round"/><path d="M113 250l45-18 14 78-47 13Z" fill="#fff5d6" stroke="#262954" stroke-width="7"/><path d="M130 264h22m-19 15h22m-18 15h21" stroke="#b48a59" stroke-width="4"/></svg>';
-  }
-  function pointerSvg(){
-    return '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M14 4c3 0 5 2 5 5v14l2-1c3-1 5 0 6 2 2-1 5-1 6 2 2-1 6 0 6 3v10c0 8-6 14-14 14h-3c-5 0-8-2-11-6L4 35c-2-3 1-6 4-4l3 3V9c0-3 1-5 3-5z" fill="#fff3d6" stroke="#2a2550" stroke-width="3" stroke-linejoin="round"/><path d="M19 23v8M27 24v7M33 27v5" stroke="#2a2550" stroke-width="2.4" stroke-linecap="round"/><path d="M12 7q2-1 4 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>';
+  function beginStory(){
+    storyLoading();
+    var cap=new Promise(function(done){setTimeout(done,7000);});
+    Promise.race([preloadStory(),cap]).then(function(){openStory(0);});
   }
   function openStory(index){
     ensureRoot();closeCoach(false);
     index=index||0;
-    var beat=STORY[index], dots=STORY.map(function(_,i){return '<i class="'+(i===index?'active':'')+'"></i>';}).join('');
+    var beat=STORY[index], prev=STORY[index-1], last=index===STORY.length-1;
+    var dots=STORY.map(function(_,i){return '<i class="'+(i===index?'active':(i<index?'done':''))+'"></i>';}).join('');
+    var swapMayor=!prev||prev.mayor!==beat.mayor, swapAnalyst=!prev||prev.analyst!==beat.analyst;
     root.hidden=false;document.body.classList.add('dc-tutorial-open');
-    root.innerHTML='<section class="dc-briefing" role="dialog" aria-modal="true" aria-label="مقدمة المهمة"><div class="dc-briefing-backdrop" aria-hidden="true"></div><div class="dc-briefing-stage">'+
-      '<div class="dc-story-character analyst '+(beat.role==='analyst'?'is-speaking':'')+'">'+artImg('04_thinking_taking_notes')+'</div>'+
-      '<article class="dc-dialogue" data-speaker="'+beat.role+'"><span class="dc-speaker">'+esc(beat.speaker)+'</span><p>'+esc(beat.text)+'</p><div class="dc-dialogue-footer"><span class="dc-story-progress">'+dots+'</span>'+
-      (index<STORY.length-1?'<button class="dc-story-next" type="button">كمّل</button>':'<button class="dc-story-start" type="button">ابدأ التحليل</button>')+
-      '</div></article><div class="dc-story-character mayor '+(beat.role==='mayor'?'is-speaking':'')+'">'+artImg(beat.img)+'</div></div></section>';
-    var next=root.querySelector(index<STORY.length-1?'.dc-story-next':'.dc-story-start');
-    next.focus();
+    root.innerHTML='<section class="dc-briefing" data-speaker="'+beat.role+'" role="dialog" aria-modal="true" aria-label="مقدمة المهمة"><div class="dc-briefing-backdrop" aria-hidden="true"></div>'+
+      '<button class="dc-story-skip" type="button">تخطّي القصة ⏭</button><div class="dc-briefing-stage">'+
+      '<div class="dc-story-character analyst '+(beat.role==='analyst'?'is-speaking':'')+(swapAnalyst?' is-new':'')+'">'+artImg(beat.analyst)+'</div>'+
+      '<article class="dc-dialogue" data-speaker="'+beat.role+'"><span class="dc-speaker">'+esc(beat.speaker)+'</span><p>'+esc(beat.text)+'</p><div class="dc-dialogue-footer"><span class="dc-story-progress" aria-label="'+(index+1)+' من '+STORY.length+'">'+dots+'</span>'+
+      (last?'<button class="dc-story-start" type="button">يلا بينا ←</button>':'<button class="dc-story-next" type="button">كمّل ←</button>')+
+      '</div></article><div class="dc-story-character mayor '+(beat.role==='mayor'?'is-speaking':'')+(swapMayor?' is-new':'')+'">'+artImg(beat.mayor)+'</div></div></section>';
+    var next=root.querySelector(last?'.dc-story-start':'.dc-story-next');
+    next.focus({preventScroll:true});
+    var line=root.querySelector('.dc-dialogue p');line.setAttribute('data-full',beat.text);
+    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      var shown=0;line.textContent='';
+      line._typing=setInterval(function(){shown+=2;line.textContent=beat.text.slice(0,shown);if(shown>=beat.text.length) finishType(line);},24);
+    }
     next.addEventListener('click',function(){
-      if(index<STORY.length-1){openStory(index+1);return;}
-      startGuided();
+      if(line._typing){finishType(line);return;}
+      if(!last){openStory(index+1);return;}
+      playArrival();
     });
+    root.querySelector('.dc-story-skip').addEventListener('click',function(){finishType(line);playArrival();});
   }
+  // A short, skippable bridge from the talk to the investigation: the camera moves into the dark city.
+  function playArrival(){
+    ensureRoot();root.hidden=false;document.body.classList.add('dc-tutorial-open');
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, finished=false, timer=0;
+    root.innerHTML='<section class="dc-arrival" role="dialog" aria-modal="true" aria-label="في الطريق للمدينة"><div class="dc-arrival-city" style="background-image:url(\''+((window.DC_IMG||{}).moonlit_city_power_outage||'')+'\')"></div><div class="dc-arrival-shade"></div>'+
+      '<div class="dc-arrival-car" aria-hidden="true"><i></i><i></i></div><p class="dc-arrival-caption"><span>المحلل في الطريق لغرفة التحكم…</span><b>الساعة 11:47 بالليل</b></p><button class="dc-arrival-skip" type="button">تخطّي ⏭</button></section>';
+    function finish(){if(finished) return;finished=true;clearTimeout(timer);startGuided();}
+    root.querySelector('.dc-arrival-skip').addEventListener('click',finish);
+    timer=setTimeout(finish,reduce?600:3200);
+  }
+  /* ---------- Training coach: the analyst's own notebook, docked at the bottom ---------- */
+  var talkTimer=0;
+  function reduceMotion(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}
   function closeCoach(hideRoot){
-    clearTimeout(bubbleTimer);bubbleTimer=0;
+    clearTimeout(bubbleTimer);bubbleTimer=0;clearTimeout(talkTimer);
     if(cleanupTarget){cleanupTarget();cleanupTarget=null;}
     if(currentTarget){currentTarget.classList.remove('dc-tutorial-target');currentTarget=null;}
     cancelAnimationFrame(layoutFrame);
     if(root&&hideRoot!==false){root.hidden=true;root.innerHTML='';}
-    document.body.classList.remove('dc-tutorial-open');
+    document.body.classList.remove('dc-tutorial-open','dc-coach-talking');
+  }
+  function arrowSvg(){
+    return '<svg viewBox="0 0 64 78" aria-hidden="true"><path d="M20 4h24v34h15L32 74 5 38h15Z" fill="#ffd45e" stroke="#20193f" stroke-width="5" stroke-linejoin="round"/><path d="M26 10h8v26" fill="none" stroke="#fff6cf" stroke-width="4" stroke-linecap="round" opacity=".85"/></svg>';
   }
   function coachMarkup(text,interactive){
-    return '<div class="dc-coach-shade dc-shade-top"></div><div class="dc-coach-shade dc-shade-right"></div><div class="dc-coach-shade dc-shade-bottom"></div><div class="dc-coach-shade dc-shade-left"></div><div class="dc-coach-cutout"></div><aside class="dc-coach-bubble" role="dialog" aria-live="polite"><span class="dc-coach-tag">🔍 توجيه المحقق</span><p data-full="'+esc(text)+'">'+esc(text)+'</p>'+(interactive?'<span class="dc-coach-hint">👆 اضغط على المكان المضيء</span>':'<button type="button" class="dc-coach-next">فهمت ←</button>')+'</aside><span class="dc-coach-ripple"></span><span class="dc-coach-pointer">'+pointerSvg()+'</span>';
+    return '<svg class="dc-dim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="dc-spot" aria-hidden="true"></div><span class="dc-tap" aria-hidden="true"></span><span class="dc-arrow" aria-hidden="true">'+arrowSvg()+'</span>'+
+      '<aside class="dc-note" role="dialog" aria-live="polite" aria-label="دفتر المحلل"><div class="dc-note-head"><span class="dc-note-pen" aria-hidden="true">✏️</span><b>دفتر المحلل</b></div>'+
+      '<p data-full="'+esc(text)+'">'+esc(text)+'</p>'+
+      (interactive?'<span class="dc-note-hint"><i aria-hidden="true">👆</i> دوس على الحاجة المنوّرة</span>':'<button type="button" class="dc-coach-next">فهمت ←</button>')+'</aside>';
   }
-  function readingTime(text){return Math.max(3000,Math.min(6000,1700+String(text).trim().split(/\s+/).length*180));}
+  function scroller(){
+    var col=document.querySelector('.play-column');
+    if(col&&col.scrollHeight>col.clientHeight+4&&getComputedStyle(col).overflowY!=='visible') return col;
+    return null;
+  }
+  function band(){
+    var note=root&&root.querySelector('.dc-note'), vh=window.innerHeight, hud=document.getElementById('missionHud');
+    var top=56;if(hud&&!hud.hidden){var hr=hud.getBoundingClientRect();if(hr.bottom>0&&hr.bottom<vh/2) top=Math.max(top,hr.bottom+10);}
+    return {top:top,bottom:vh-(note?note.offsetHeight:150)-22};
+  }
+  // Bring the target into the free area between the top bar and the notebook, so nothing important is covered.
+  function revealTarget(target,smooth){
+    if(!target) return;
+    if(target.closest&&target.closest('#missionHud')) return;
+    var r=target.getBoundingClientRect(), b=band();
+    if(r.top>=b.top&&r.bottom<=b.bottom) return;
+    var delta=(r.top+r.height/2)-(b.top+Math.max(r.height/2+8,(b.bottom-b.top)/2));
+    if(r.height>b.bottom-b.top) delta=r.top-b.top;
+    var box=scroller(), how=smooth&&!reduceMotion()?'smooth':'auto';
+    if(box) box.scrollBy({top:delta,behavior:how}); else window.scrollBy({top:delta,behavior:how});
+  }
+  function placeNote(note){
+    var col=document.querySelector('.play-column');
+    if(window.innerWidth>=900&&col){
+      var cr=col.getBoundingClientRect();note.style.left=(cr.left+8)+'px';note.style.right='auto';note.style.width=(cr.width-16)+'px';
+    }else{note.style.left='';note.style.right='';note.style.width='';}
+  }
+  function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);return 'M'+(x+r)+' '+y+'H'+(x+w-r)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+'V'+(y+h-r)+'Q'+(x+w)+' '+(y+h)+' '+(x+w-r)+' '+(y+h)+'H'+(x+r)+'Q'+x+' '+(y+h)+' '+x+' '+(y+h-r)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Z';}
   function positionCoach(){
     if(!root||!currentTarget||root.hidden) return;
-    var rect=currentTarget.getBoundingClientRect(), pad=8, vw=window.innerWidth, vh=window.innerHeight;
-    var cut=root.querySelector('.dc-coach-cutout'), bubble=root.querySelector('.dc-coach-bubble'), pointer=root.querySelector('.dc-coach-pointer');
-    if(!cut||!bubble||!pointer) return;
-    var top=Math.max(4,rect.top-pad), left=Math.max(4,rect.left-pad), right=Math.min(vw-4,rect.right+pad), bottom=Math.min(vh-4,rect.bottom+pad);
-    var shades={top:root.querySelector('.dc-shade-top'),right:root.querySelector('.dc-shade-right'),bottom:root.querySelector('.dc-shade-bottom'),left:root.querySelector('.dc-shade-left')};
-    shades.top.style.cssText='left:0;top:0;width:100%;height:'+top+'px';
-    shades.bottom.style.cssText='left:0;top:'+bottom+'px;width:100%;height:'+Math.max(0,vh-bottom)+'px';
-    shades.left.style.cssText='left:0;top:'+top+'px;width:'+left+'px;height:'+Math.max(0,bottom-top)+'px';
-    shades.right.style.cssText='left:'+right+'px;top:'+top+'px;width:'+Math.max(0,vw-right)+'px;height:'+Math.max(0,bottom-top)+'px';
-    cut.style.cssText='left:'+left+'px;top:'+top+'px;width:'+Math.max(1,right-left)+'px;height:'+Math.max(1,bottom-top)+'px';
-    var bw=bubble.offsetWidth||340, bh=bubble.offsetHeight||120, gap=18, bx=Math.max(8,Math.min(vw-bw-8,left+(right-left-bw)/2)), by;
-    if(vh-bottom>bh+gap) by=bottom+gap;
-    else if(top>bh+gap) by=top-bh-gap;
-    else by=(top>vh-bottom)?8:vh-bh-8;
-    by=Math.max(8,Math.min(vh-bh-8,by));
-    bubble.style.left=bx+'px';bubble.style.top=by+'px';
-    var cx=(left+right)/2, cy=(top+bottom)/2, ripple=root.querySelector('.dc-coach-ripple');
-    if(ripple){ripple.style.left=cx+'px';ripple.style.top=cy+'px';}
-    var w=right-left, px=w>160?left+Math.min(56,w*.2):cx-10, py=bottom-22;
-    pointer.style.left=Math.max(2,Math.min(vw-46,px))+'px';pointer.style.top=Math.max(2,Math.min(vh-54,py))+'px';
-    if(ripple){ripple.style.left=(Math.max(2,Math.min(vw-46,px))+12)+'px';ripple.style.top=(bottom-16)+'px';}
+    var rect=currentTarget.getBoundingClientRect(), pad=7, vw=window.innerWidth;
+    var spot=root.querySelector('.dc-spot'), arrow=root.querySelector('.dc-arrow'), tap=root.querySelector('.dc-tap'), note=root.querySelector('.dc-note');
+    if(!spot||!arrow||!note) return;
+    placeNote(note);
+    var top=rect.top-pad, left=rect.left-pad, w=rect.width+pad*2, h=rect.height+pad*2;
+    spot.style.cssText='left:'+left+'px;top:'+top+'px;width:'+w+'px;height:'+h+'px';
+    // Dim everything except the target and the city scene (the scene stays alive during training).
+    var dim=root.querySelector('.dc-dim path'), vh=window.innerHeight;
+    if(dim){
+      var d='M0 0H'+vw+'V'+vh+'H0Z'+rr(left,top,w,h,16), st=document.getElementById('stage');
+      if(st){var sr=st.getBoundingClientRect();if(sr.bottom>0&&sr.top<vh&&(sr.bottom<top||sr.top>top+h||sr.right<left||sr.left>left+w)) d+=rr(sr.left,sr.top,sr.width,sr.height,22);}
+      dim.setAttribute('d',d);
+    }
+    var cx=Math.max(30,Math.min(vw-30,rect.left+rect.width/2)), below=rect.top<96;
+    arrow.classList.toggle('is-up',below);
+    arrow.style.left=(cx-21)+'px';
+    arrow.style.top=(below?rect.bottom+pad+6:rect.top-pad-58)+'px';
+    if(tap){tap.style.left=cx+'px';tap.style.top=(rect.top+rect.height/2)+'px';}
     root.classList.add('is-placed');
+  }
+  function markTalking(text){
+    document.body.classList.add('dc-coach-talking');clearTimeout(talkTimer);
+    // The city chatter waits while the analyst "reads"; afterwards the street comes back to life.
+    talkTimer=setTimeout(function(){document.body.classList.remove('dc-coach-talking');},1800+String(text).length*45);
   }
   function showCoach(target,text,interactive,next){
     ensureRoot();closeCoach(false);
     currentTarget=target;target.classList.add('dc-tutorial-target');
-    root.classList.remove('is-placed');root.hidden=false;root.innerHTML=coachMarkup(text,interactive);document.body.classList.add('dc-tutorial-open','dc-tutorial-active');
-    var rect=target.getBoundingClientRect();
-    if(rect.bottom<0||rect.top>window.innerHeight) target.scrollIntoView({behavior:'smooth',block:'center'});
-    positionCoach();setTimeout(function(){positionCoach();requestAnimationFrame(function(){var bubble=root.querySelector('.dc-coach-bubble');if(bubble){bubble.classList.add('is-ready');typeIn(bubble);}});target.focus({preventScroll:true});},260);
+    root.classList.remove('is-placed','is-tapped','dc-remind');root.hidden=false;root.innerHTML=coachMarkup(text,interactive);
+    root.classList.toggle('is-interactive',!!interactive);
+    document.body.classList.add('dc-tutorial-open','dc-tutorial-active');
+    markTalking(text);
+    var note=root.querySelector('.dc-note');placeNote(note);
+    requestAnimationFrame(function(){
+      revealTarget(target,true);positionCoach();
+      setTimeout(function(){positionCoach();note.classList.add('is-ready');typeIn(note);try{target.focus({preventScroll:true});}catch(e){}},reduceMotion()?0:280);
+    });
     function relayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(positionCoach);}
     window.addEventListener('resize',relayout);window.addEventListener('scroll',relayout,true);
     cleanupTarget=function(){window.removeEventListener('resize',relayout);window.removeEventListener('scroll',relayout,true);};
     if(interactive){
       var done=function(){
-        var pointer=root.querySelector('.dc-coach-pointer');if(pointer) pointer.classList.add('is-tapping');
-        setTimeout(function(){closeCoach(false);next();},180);
+        root.classList.add('is-tapped');
+        setTimeout(function(){closeCoach(false);next();},160);
       };
       target.addEventListener('click',done,{once:true});
       var oldCleanup=cleanupTarget;cleanupTarget=function(){oldCleanup();target.removeEventListener('click',done);};
     }else{
       var btn=root.querySelector('.dc-coach-next');
       btn.addEventListener('click',function(){
-        var bubble=root.querySelector('.dc-coach-bubble'),pp=bubble&&bubble.querySelector('p');
-        if(pp&&pp._typing){finishType(pp);return;}
-        if(bubble) bubble.classList.add('is-dismissed');
-        setTimeout(function(){closeCoach(false);next();},170);
+        var p=note.querySelector('p');
+        if(p&&p._typing){finishType(p);return;}
+        note.classList.add('is-dismissed');
+        setTimeout(function(){closeCoach(false);next();},150);
       });
     }
   }
   function finishType(p){clearInterval(p._typing);p._typing=0;p.textContent=p.getAttribute('data-full');}
-  function typeIn(bubble){
-    var p=bubble.querySelector('p');if(!p) return;var full=p.getAttribute('data-full'),i=0;
-    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){p.textContent=full;return;}
-    p.style.minHeight='';p.textContent=full;var h=p.offsetHeight;p.style.minHeight=h+'px';p.textContent='';positionCoach();
+  function typeIn(note){
+    var p=note.querySelector('p');if(!p) return;var full=p.getAttribute('data-full'),i=0;
+    if(reduceMotion()){p.textContent=full;return;}
+    p.style.minHeight='';p.textContent=full;var h=p.offsetHeight;p.style.minHeight=h+'px';p.textContent='';
     p._typing=setInterval(function(){i+=2;p.textContent=full.slice(0,i);if(i>=full.length) finishType(p);},22);
   }
   function targetCoach(find,text,interactive,next){waitFor(find,function(target){showCoach(target,text,interactive,next);});}
+
+  /* The steps, in the order the player meets them. Text is the analyst thinking aloud. */
   function startGuided(){
     var api=bridge();if(!api) return;
     root.innerHTML='';document.body.classList.remove('dc-tutorial-open');
     api.startTutorial();
     var tnum=document.getElementById('tnum'),tlabel=document.getElementById('tlabel');
     if(tnum) tnum.textContent='60ث';if(tlabel) tlabel.textContent='المولّد';
-    targetCoach(function(){return document.getElementById('timer');},'ده الوقت الباقي قبل ما المولد يفصل. لازم تخلص المهمة قبل ما يوصل للصفر.',false,guideEnergy);
+    guideTimer();
   }
-  function guideEnergy(){targetCoach(function(){return document.getElementById('hudEnergy');},'كل خانة طاقة خضرا فرصة تفكيك. اختار خطواتك على أساس المعلومات اللي معاك.',false,guideMetric);}
-  function guideBack(){targetCoach(function(){return document.getElementById('backNav');},'دخلت في طريق مش مفيد؟ ارجع خطوة وجرب اتجاه تاني.',false,guideBreadcrumb);}
-  function guideBreadcrumb(){targetCoach(function(){return document.querySelector('.crumbs');},'ده الطريق اللي مشيت فيه. تقدر تضغط على أي خطوة فاتت عشان ترجع لها مباشرة.',false,guidePath);}
-  function guideMetric(){targetCoach(function(){return document.querySelector('.gauge-panel');},'قارن الحالي بالمعتاد، بس ما تحكمش من الرقم العام لوحده.',false,guideEvidence);}
-  function guideEvidence(){targetCoach(function(){return document.querySelector('.clues');},'اقرأ الأدلة قبل ما تختار؛ هي اللي بتوجّهك لأنسب بُعد تبدأ تفكك منه، وممكن تستبعد لك طريق مش هيوصلك للسبب.',false,guideGuess);}
-  function guideGuess(){targetCoach(function(){return document.querySelector('[data-act="guess"][data-g="1"]');},'اختار الحكم اللي يخليك تكمل فحص الصورة بدل ما تكتفي بالرقم العام.',true,function(){
-    targetCoach(function(){return document.querySelector('.primary-next,[data-act="tile"]');},'بالظبط. لازم نشوف الرقم متوزع إزاي من جواه. اختار بُعد التفكيك اللي الأدلة بتوجّهك ليه.',true,guideBack);
-  });}
+  function guideTimer(){targetCoach(function(){return document.getElementById('timer');},'ده عداد المولد… بيقولّي فاضل قد إيه قبل ما يفصل. هنا في التدريب واقف علشان أتعلم براحتي، لكن في التحدي هيعدّ تنازلي.',false,guideMetric);}
+  function guideMetric(){targetCoach(function(){return document.querySelector('.gauge-panel');},'الرقم الكبير ده استهلاك المدينة النهارده، و«المعتاد» هو استهلاكها في يوم عادي. هقارن بينهم… بس مش هحكم من الرقم العام لوحده.',false,guideEvidence);}
+  function guideEvidence(){targetCoach(function(){return document.querySelector('.clues');},'دي الأدلة اللي جت من الناس والشركة. هقراها كويس قبل ما أختار؛ هي اللي هتقولّي أبدأ التفكيك منين.',false,guideGuess);}
+  function guideGuess(){targetCoach(function(){return document.querySelector('[data-act="guess"][data-g="1"]');},'الشركة بتقول كله طبيعي… والناس بتشتكي. هختار الحكم اللي يخليني أكمّل فحص بدل ما أصدّق رقم واحد.',true,guideFirstSplit);}
+  function guideFirstSplit(){targetCoach(function(){return document.querySelector('.primary-next,[data-act="tile"]');},'بالظبط. لازم أشوف الرقم ده متقسّم إزاي من جوّه. يلا أفكّكه.',true,guideEnergy);}
+  function guideEnergy(){targetCoach(function(){return document.getElementById('hudEnergy');},'شُفت؟ فرقة صيانة راحت تجيب التفاصيل. الفرق اللي معايا محدودة، فكل تفكيكة لازم تبقى محسوبة.',false,guideBack);}
+  function guideBack(){targetCoach(function(){var b=document.getElementById('backNav');return b&&!b.hidden?b:null;},'لو حسّيت إني دخلت طريق مش مفيد، أقدر أرجع خطوة من هنا.',false,guideBreadcrumb);}
+  function guideBreadcrumb(){targetCoach(function(){return document.querySelector('.crumbs');},'ودي الخطوات اللي مشيتها. أقدر أدوس على أي خطوة فاتت وأرجع لها على طول.',false,guidePath);}
   function correctTile(){
     var st=state();if(!st||!st.L||!st.S||!st.S.path) return null;
     var node=st.S.path[st.S.path.length-1], path=st.L.paths&&st.L.paths[0];if(!node||!node.children||!path) return null;
@@ -153,10 +232,12 @@
     var st=state();if(!st) return;
     if(st.G.view==='why'){guideWhy();return;}
     if(st.G.view==='won') return;
-    var depth=st.S.path.length;
-    var text=depth===2
-      ?'قارن كل رقم بالمعتاد بتاعه.. الجزء اللي تلاقي فيه هبوط مفاجئ عن الطبيعي هو اللي تدوس عليه عشان تفككه وتعرف إيه اللي جواه.'
-      :'تمام، كده ضيّقنا دايرة البحث. كمّل بنفس الطريقة ورا الجزء المختلف لحد ما نوصل لمصدر الخلل.';
+    var depth=st.S.path.length, node=st.S.path[depth-1], leafLevel=!!(node&&node.children&&node.children[0]&&node.children[0].fixable);
+    var text=leafLevel
+      ?'وصلت لآخر طبقة: المباني نفسها. المبنى اللي رقمه بعيد قوي عن المعتاد بتاعه هو مكان العطل… ده اللي هختاره.'
+      :depth===2
+      ?'هقارن كل حي بالمعتاد بتاعه. فيه حي نازل وإحنا عارفين سببه من الأدلة… الغريب هو الحي اللي بعيد قوي عن العادي من غير سبب معروف. ده اللي هفكّكه.'
+      :'كده ضيّقت الدايرة. هكمّل بنفس الطريقة: أدوّر على الجزء اللي مختلف قوي عن العادي لحد ما أوصل لمصدر العطل.';
     targetCoach(correctTile,text,true,function(){
       var nextState=state();
       if(nextState&&nextState.G.view==='why'){guideWhy();return;}
@@ -168,38 +249,50 @@
     var index=st.S.whyLeaf.why.opts.findIndex(function(option){return option[1];});
     return document.querySelector('[data-act="why"][data-i="'+index+'"]');
   }
-  function guideWhy(){targetCoach(correctWhy,'قارن الرقم بالمعتاد وشوف مين اللي شاذ. اختار السبب اللي الدليل بيدعمه.',true,function(){
+  function guideWhy(){targetCoach(correctWhy,'لقيت المكان! بس قبل ما نصلّح لازم أعرف ليه. هقرا الدليل وأختار السبب اللي هو بيدعمه.',true,function(){
     closeCoach(true);
-    if(root){root.hidden=true;root.innerHTML='';}
     document.body.classList.remove('dc-tutorial-open','dc-tutorial-active');
-    waitFor(function(){return document.getElementById('btnReadyRecap');},function(button){button.addEventListener('click',showRecap,{once:true});});
   });}
   function showRecap(){
     closeCoach(false);ensureRoot();root.hidden=false;document.body.classList.remove('dc-tutorial-active');document.body.classList.add('dc-tutorial-open');
-    root.innerHTML='<section class="dc-recap" role="dialog" aria-modal="true" aria-label="اكتمل شرح اللعبة"><article class="dc-recap-card"><div class="dc-recap-icon">✓</div><h2>جاهز للتحليل</h2><div class="dc-recap-flow"><span>قارن</span><b>←</b><span>اقرأ</span><b>←</b><span>اختار البُعد</span><b>←</b><span>ضيّق النطاق</span><b>←</b><span>حدّد السبب</span></div><p>كده عرفت طريقة التحقيق. المرة الجاية مفيش أسهم… القرار قرارك.</p><button class="dc-recap-start" type="button">ابدأ التحدي</button></article></section>';
+    root.innerHTML='<section class="dc-recap" role="dialog" aria-modal="true" aria-label="اكتمل التدريب"><article class="dc-recap-card"><div class="dc-recap-icon">✓</div><h2>جاهز للتحليل</h2><div class="dc-recap-flow"><span>قارن</span><b>←</b><span>اقرأ</span><b>←</b><span>اختار البُعد</span><b>←</b><span>ضيّق النطاق</span><b>←</b><span>حدّد السبب</span></div><p>كده عرفت طريقة الشغل. المرة الجاية مفيش أسهم… القرار قرارك، والعداد هيجري.</p><button class="dc-recap-start" type="button">ابدأ التحدي</button></article></section>';
     var button=root.querySelector('.dc-recap-start');button.focus();button.addEventListener('click',function(){
       try{localStorage.setItem(KEY,'1');}catch(e){}
       closeCoach(true);document.body.classList.remove('dc-tutorial-active');var api=bridge();if(api) api.startChallenge();
     });
   }
+  // After a reload in the middle of training, pick the guidance up from where the player is.
+  function resumeGuided(){
+    var st=state();if(!st||st.G.mode!=='learn'||!st.S||!st.S.path) return;
+    if(st.G.view==='why'){guideWhy();return;}
+    if(st.G.view!=='play') return;
+    if(st.S.path.length===1){
+      if(st.L.guess&&st.S.guessed===null) guideGuess(); else guideFirstSplit();
+      return;
+    }
+    guidePath();
+  }
   function interceptGuidedClicks(event){
     if(!currentTarget||!document.body.classList.contains('dc-tutorial-active')) return;
     if(root&&root.contains(event.target)) return;
     if(currentTarget.contains(event.target)) return;
-    var control=event.target.closest&&event.target.closest('[data-act],#backNav,.zone');
+    var control=event.target.closest&&event.target.closest('[data-act],#backNav,.zone,.crumbs button');
     if(!control) return;
     event.preventDefault();event.stopImmediatePropagation();
-    var cutout=root&&root.querySelector('.dc-coach-cutout');
-    if(cutout){cutout.classList.remove('dc-coach-remind');void cutout.offsetWidth;cutout.classList.add('dc-coach-remind');}
+    if(root){root.classList.remove('dc-remind');void root.offsetWidth;root.classList.add('dc-remind');}
   }
-  window.DCTutorialClose=function(){if(root&&root.querySelector('.dc-briefing'))return;closeCoach(true);};
+  window.DCTutorialClose=function(){if(root&&root.querySelector('.dc-briefing,.dc-arrival'))return;closeCoach(true);};
   document.addEventListener('click',interceptGuidedClicks,true);
   document.addEventListener('click',function(event){
     var start=event.target.closest&&event.target.closest('[data-tutorial-start],[data-tutorial-replay]');
-    if(start){event.preventDefault();openStory(0);}
+    if(start){event.preventDefault();beginStory();return;}
+    if(event.target.closest&&event.target.closest('#btnReadyRecap')){event.preventDefault();showRecap();}
   });
+  // The home screen stays until the player chooses to start; the story pictures warm up in the background.
   window.addEventListener('load',function(){
-    ensureRoot();var done=false;try{done=localStorage.getItem(KEY)==='1';}catch(e){}
-    if(!done&&state()&&state().G.view==='home') setTimeout(function(){openStory(0);},420);
+    ensureRoot();
+    var warm=function(){preloadStory();};
+    if(window.requestIdleCallback) requestIdleCallback(warm,{timeout:2500}); else setTimeout(warm,1200);
+    setTimeout(resumeGuided,350);
   });
 })();

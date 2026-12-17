@@ -396,7 +396,7 @@ const GameContent = () => {
         <PauseOverlay onContinue={handleContinue} onExit={exitGame} updatePending={updatePending && !stale} onUpdate={handleUpdateNow} />
       )}
 
-      <PlatformGameControls onHome={exitGame} onPause={doPause} onSettings={() => { doPause(); setSettingsOpen(true); }} canPause={pausable && !paused} canSettings={showSettings} />
+      <PlatformGameControls onHome={exitGame} onPause={doPause} onResume={handleContinue} onSettings={() => { doPause(); setSettingsOpen(true); }} canPause={pausable && !paused} canSettings={showSettings} />
       <PlayerSettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} onResetProgress={handleResetProgress} />
 
       <div key={`${currentScreen}-${resetVersion}`}>

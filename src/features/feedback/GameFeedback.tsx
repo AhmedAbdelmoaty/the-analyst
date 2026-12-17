@@ -46,7 +46,7 @@ export function StarRating({ gameId, onRated }: { gameId?: string; onRated?: (st
   </section>;
 }
 
-function FeedbackSheet({ onClose }: { onClose: () => void }) {
+export function FeedbackSheet({ onClose }: { onClose: () => void }) {
   const { user } = useAuth();
   const [cat, setCat] = useState<FeedbackCategoryId>('technical');
   const [option, setOption] = useState<string | null>(null);

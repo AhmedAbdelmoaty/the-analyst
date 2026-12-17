@@ -1,0 +1,125 @@
+/* Arcade layer: presentation only. No colour or effect here may hint at an answer before the player chooses. */
+.btn.btn-hero{position:relative;min-height:62px;font:400 1.35rem/1.2 "Lalezar","Almarai",sans-serif;letter-spacing:.3px;background:linear-gradient(#8ef0b4,#36c172);color:#123326;border:3px solid #1c3b33;border-bottom-width:3px;box-shadow:0 6px 0 #1c3b33,0 0 0 4px rgba(142,240,180,.18),0 14px 26px rgba(0,0,0,.35);animation:arc-hero 1.6s ease-in-out infinite}
+.btn.btn-hero:not([disabled]):hover{background:linear-gradient(#a6f6c6,#45cf80)}
+.btn.btn-hero:not([disabled]):active{transform:translateY(5px);box-shadow:0 1px 0 #1c3b33}
+@keyframes arc-hero{50%{box-shadow:0 6px 0 #1c3b33,0 0 0 9px rgba(142,240,180,.12),0 0 28px rgba(80,220,140,.5)}}
+@media(prefers-reduced-motion:reduce){.btn.btn-hero{animation:none}}
+
+/* ===== Palette: dark city outside, warm toy-like controls inside ===== */
+:root{--arc-ink:#2c2757;--arc-ink-2:#1d1b45;--arc-cream:#fffaf0;--arc-cream-2:#f4e6c6;--arc-gold:#ffd45e;--arc-gold-2:#f5a93a;--arc-green:#4fd68a;--arc-red:#ff5d4d;--arc-teal:#1f7f8f}
+
+/* ===== Scene: give the city room on phones ===== */
+@media(max-width:899px){
+  .stage{max-height:none!important;border-width:4px!important;border-bottom-width:8px!important;border-radius:20px!important}
+  .stage svg#sky{height:auto!important;max-height:none!important;min-height:0!important;transform:none!important}
+  .stage h1{font-size:1.55rem!important;top:10px!important}
+  .stage .round{top:48px!important;font-size:.72rem!important}
+}
+
+/* ===== Top HUD: one solid, always-visible bar ===== */
+.mission-hud{z-index:40!important;align-items:center!important;gap:6px!important}
+.hud-button,.hud-energy,.mission-hud .timer{height:46px!important;min-height:46px!important;border:3px solid var(--arc-ink)!important;border-radius:14px!important;box-shadow:0 4px 0 var(--arc-ink)!important}
+.hud-button{background:linear-gradient(#ffe48f,#ffbf3f)!important;color:var(--arc-ink)!important;padding:0 12px!important}
+.hud-button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--arc-ink)!important}
+.hud-energy{background:linear-gradient(#2f3478,#1f2257)!important;padding:0 10px!important;gap:7px!important;transition:transform .2s}
+.hud-energy-label{gap:5px!important;color:#fff3c6!important;font-weight:800}
+.hud-crew-ico{font-size:1.05rem;line-height:1}
+.hud-crew-name{font-size:.74rem;color:#ffe9a8}
+.hud-energy-label strong{font:400 1.05rem/1 "Lalezar","Almarai",sans-serif!important;color:#fff}
+.mission-hud .breaker-rail{gap:4px!important}
+.mission-hud .breaker-rail .pip{position:relative;width:15px!important;height:12px!important;border-radius:9px 9px 3px 3px!important;border:2px solid #6c5420!important;background:linear-gradient(#ffe68a,#f3a72f)!important;box-shadow:0 2px 0 #6c5420!important}
+.mission-hud .breaker-rail .pip:not(.left){border-color:#4b5185!important;background:#2a2e63!important;box-shadow:none!important;opacity:.75}
+.mission-hud .breaker-rail .pip:not(.left)::after{content:"";display:block!important;position:absolute;inset:4px 3px auto;height:2px;background:#ff8a7a;transform:rotate(-30deg);border-radius:2px}
+.mission-hud .breaker-rail .pip.crew-lost{animation:arc-crew-lost .6s cubic-bezier(.2,1.4,.4,1)}
+.hud-energy.crew-hit{animation:arc-hit .45s ease-out}
+@keyframes arc-crew-lost{0%{transform:scale(1.9) translateY(-6px);background:var(--arc-red)!important;opacity:1}100%{transform:none}}
+@keyframes arc-hit{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+
+/* generator timer: a fuel ring that drains and changes colour */
+.mission-hud .timer{--tc:var(--arc-green);background:linear-gradient(#3a2147,#24132f)!important;padding:0 10px 0 8px!important;padding-inline-start:44px!important;gap:6px}
+.mission-hud .timer[data-level="warn"]{--tc:#ffc94a}
+.mission-hud .timer[data-level="low"]{--tc:var(--arc-red)}
+.mission-hud .timer::before{content:""!important;position:absolute;inset-inline-start:7px!important;top:50%;width:30px;height:30px;translate:0 -50%;border-radius:50%;animation:none!important;
+  background:conic-gradient(var(--tc) calc(var(--pct,100) * 1%),rgba(255,255,255,.13) 0);-webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px)}
+.mission-hud .timer::after{content:"⚡";position:absolute;inset-inline-start:16px;top:50%;translate:0 -50%;font-size:.8rem;line-height:1}
+.mission-hud .timer .track{display:none!important}
+.mission-hud .timer .tnum{font:400 1.3rem/1 "Lalezar","Almarai",sans-serif!important;color:#fff3d6!important;min-width:2.4ch}
+.mission-hud .timer.hot{animation:arc-urgent .5s ease-in-out infinite alternate}
+.mission-hud .timer.hot .tnum{color:#ffd0c9!important}
+@keyframes arc-urgent{to{box-shadow:0 4px 0 var(--arc-ink),0 0 18px 4px rgba(255,93,77,.75)!important;transform:scale(1.05)}}
+.dc-tutorial-active .mission-hud .timer{opacity:.92}
+
+@media(max-width:899px){
+  .mission-hud{position:sticky!important;top:0!important;margin:0 0 10px!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important;padding:8px!important;padding-top:max(8px,env(safe-area-inset-top))!important;
+    background:linear-gradient(#2c2a63,#22204f)!important;border-bottom:3px solid #0f0e2b!important;border-radius:0 0 18px 18px!important;box-shadow:0 8px 16px rgba(0,0,0,.45)!important}
+  .hud-button{padding:0 11px!important}.hud-button b{display:none}
+  .hud-crew-name{display:none}
+  .power-route{top:66px!important;background:#22204f!important;border:2px solid #4a468a!important;border-radius:12px!important;box-shadow:0 6px 12px rgba(0,0,0,.4)!important;z-index:35!important}
+}
+/* The platform menu button sits at the top-left corner of the frame; keep game controls clear of it. */
+.in-platform .mission-hud{padding-left:62px!important}
+@media(min-width:900px){.in-platform .play-column{padding-top:58px!important}}
+
+/* ===== Meter panel: "today" vs "usual" read at a glance ===== */
+.panel{border:3px solid var(--arc-ink)!important;border-radius:18px!important;box-shadow:0 5px 0 var(--arc-ink),0 12px 20px rgba(0,0,0,.35)!important;background:linear-gradient(var(--arc-cream),var(--arc-cream-2))!important}
+.panel h2{font:400 1.3rem/1.25 "Lalezar","Almarai",sans-serif!important;color:var(--arc-ink)!important;letter-spacing:.2px}
+.gauge-panel .figs{display:grid!important;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px!important;padding:10px 14px!important;border-radius:14px!important;border:3px solid var(--arc-ink);background:linear-gradient(#1c1d4a,#12133a)!important;box-shadow:inset 0 3px 10px rgba(0,0,0,.6)}
+.gauge-panel .now{grid-row:1/3;color:var(--arc-gold)!important;text-shadow:0 0 14px rgba(255,212,94,.45)!important;font-size:2.4rem!important;line-height:1}
+.gauge-panel .now::before{content:"النهارده";display:block;margin-bottom:2px;font:800 .68rem/1 "Almarai",sans-serif;color:#b9bce8;text-shadow:none}
+.gauge-panel .usual{justify-self:start;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#e9e7ff!important;font-size:.8rem!important;text-shadow:none!important}
+.gauge-panel .diff{justify-self:start;padding:3px 10px;border-radius:999px;font-size:.78rem!important;font-weight:800;background:rgba(255,93,77,.18);color:#ffb3a8!important}
+.gauge-panel .diff.calm{background:rgba(79,214,138,.18);color:#9ff0c2!important}
+.gauge-panel .unit{margin-top:6px;color:#5d5785!important;font-size:.74rem}
+
+/* ===== Cards ===== */
+.tile{background:linear-gradient(#fffaf0,#f3e5c4)!important;border:3px solid var(--arc-ink)!important;border-radius:16px!important;box-shadow:0 5px 0 var(--arc-ink)!important;color:#26244a!important;padding:9px 11px!important;min-height:74px!important;transition:transform .12s,box-shadow .12s!important}
+.tile:not([disabled]):hover{background:linear-gradient(#fffdf6,#ffeec6)!important;transform:translateY(-2px)!important;box-shadow:0 7px 0 var(--arc-ink)!important}
+.tile:not([disabled]):active{transform:translateY(4px)!important;box-shadow:0 1px 0 var(--arc-ink)!important}
+.tile .n{display:flex!important;align-items:center;gap:6px;font-weight:800!important;font-size:.92rem!important;color:#26244a!important}
+.tile .ti{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;border:2px solid var(--arc-ink);background:#ece3ff;font-style:normal;font-size:14px;line-height:1}
+.tile .v{font:400 1.45rem/1 "Lalezar","Almarai",sans-serif!important;color:#3b2f7a!important}
+.tile .u{font-size:.74rem!important;color:#655d8a!important;padding-inline-start:33px}
+.tile.is-decomposed{background:linear-gradient(#34336d,#26255a)!important;border-style:dashed!important;border-color:#8d89d6!important;box-shadow:0 4px 0 #0f0e2b!important}
+.tile.is-decomposed .ti{background:#4b4890;border-color:#8d89d6}
+.tile.clear{background:linear-gradient(#e9fbef,#cdeed9)!important;border-color:#24764a!important;box-shadow:0 4px 0 #24764a!important}
+.tile.still{opacity:.8}
+
+/* evidence notes */
+.clues li{border:2px solid #8a6a2e!important;box-shadow:3px 5px 0 #8a6a2e,0 10px 16px rgba(0,0,0,.3)!important}
+.clue-label{border:2px solid var(--arc-ink)!important;background:var(--arc-gold)!important;color:var(--arc-ink)!important;box-shadow:0 3px 0 var(--arc-ink)!important}
+
+/* ===== Buttons ===== */
+.btn{border:3px solid var(--arc-ink)!important;border-radius:16px!important;background:linear-gradient(#ffe48f,#ffbf3f)!important;color:var(--arc-ink)!important;box-shadow:0 5px 0 var(--arc-ink),0 10px 18px rgba(0,0,0,.3)!important;font-weight:800!important;transition:transform .12s,box-shadow .12s!important}
+.btn:not([disabled]):hover{filter:brightness(1.05);transform:translateY(-2px)!important}
+.btn:not([disabled]):active{transform:translateY(4px)!important;box-shadow:0 1px 0 var(--arc-ink)!important}
+.btn.ghost{background:linear-gradient(var(--arc-cream),#ece2cb)!important;color:#26244a!important}
+.btn[disabled]{opacity:.55!important;filter:grayscale(.4)}
+.btn.challenge-locked{background:linear-gradient(#e9e3d6,#d8cfbd)!important;color:#5e5878!important;box-shadow:0 4px 0 #7d7598!important;border-color:#7d7598!important}
+.primary-next{outline:0!important;animation:arc-cta 1.4s ease-in-out infinite!important}
+@keyframes arc-cta{50%{box-shadow:0 5px 0 var(--arc-ink),0 0 22px 4px rgba(255,212,94,.7)}}
+.crumbs button{border:2px solid var(--arc-ink)!important;background:var(--arc-gold)!important;color:var(--arc-ink)!important;box-shadow:0 3px 0 var(--arc-ink)!important;border-radius:10px!important;font-weight:800}
+.crumbs span.here{color:#fff3d6!important;font-weight:800}
+.crumbs span.sep{color:#a9a5e0!important}
+
+/* feedback lines */
+.msg:not(:empty){border:2px solid var(--arc-ink)!important;border-radius:12px!important;background:#5a2638!important;color:#ffe1dc!important;font-weight:800}
+.msg.good:not(:empty){background:#1f5a3e!important;color:#dfffe9!important}
+
+/* ===== Reactions after a choice (never before) ===== */
+.app.feel-wrong .play-column{animation:arc-shake .38s ease-out}
+.app.feel-wrong .play-column::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 4px rgba(255,93,77,.85),inset 0 0 40px rgba(255,93,77,.45);animation:arc-fade .6s ease-out forwards}
+.app.feel-fix .play-column::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 4px rgba(79,214,138,.9),inset 0 0 44px rgba(79,214,138,.45);animation:arc-fade .8s ease-out forwards}
+@keyframes arc-shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes arc-fade{from{opacity:1}to{opacity:0}}
+
+@media(prefers-reduced-motion:reduce){.mission-hud .breaker-rail .pip.crew-lost,.hud-energy.crew-hit,.mission-hud .timer.hot,.primary-next,.app.feel-wrong .play-column{animation:none!important}}
+
+.tile .n{grid-column:1/-1!important;grid-row:1!important;font-size:.86rem!important;gap:5px;line-height:1.25}
+.tile .ti{width:24px;height:24px;font-size:12px;border-radius:8px}
+.tile .v{grid-column:2!important;grid-row:2!important;font-size:1.3rem!important}
+.tile .u{grid-column:1!important;grid-row:2!important;padding-inline-start:29px}
+.tile>*:not(.n):not(.v):not(.u){grid-row:3}
+.tile::after{bottom:auto!important;top:10px!important}
+.tile::before{display:none!important}
+.ev{padding-inline-start:48px!important;border:2px solid #8a6a2e!important;box-shadow:3px 5px 0 #8a6a2e!important;font-weight:700}
+.why-opts .btn,.opts .btn{text-align:center}
