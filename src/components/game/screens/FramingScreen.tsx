@@ -94,7 +94,7 @@ export const FramingScreen = ({ onComplete }: FramingScreenProps) => {
   const currentSection = framingSections[Math.min(activeSectionIdx, framingSections.length - 1)];
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
       {/* Background — visible from the start, slow Ken Burns */}
       <motion.div
         className="absolute inset-0"

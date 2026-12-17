@@ -13,7 +13,6 @@ import GaPageViews from "@/components/analytics/GaPageViews";
 import CanonicalLink from "@/components/analytics/CanonicalLink";
 import GameGate from "@/features/entitlement/GameGate";
 import PlatformAudio from "@/features/platform-audio/PlatformAudio";
-import VoucherBadge from "@/features/event/VoucherBadge";
 
 const AppEntry = lazy(() => import("@/pages/AppEntry"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -61,7 +60,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster /><Sonner />
-      <BrowserRouter><GaPageViews /><CanonicalLink /><UpdateGate /><PlatformAudio /><AuthProvider><VisitTracker /><VoucherBadge /><InstallProvider>
+      <BrowserRouter><GaPageViews /><CanonicalLink /><UpdateGate /><PlatformAudio /><AuthProvider><VisitTracker /><InstallProvider>
         <Suspense fallback={<div className="auth-theme flex min-h-[100dvh] items-center justify-center bg-background text-muted-foreground">جاري التحميل...</div>}>
           <Routes>
             <Route path="/" element={<Landing />} />

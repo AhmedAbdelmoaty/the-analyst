@@ -95,7 +95,7 @@ export const ArrivalScreen = ({ onComplete }: ArrivalScreenProps) => {
     dialogueBg;
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
       <AnimatePresence mode="wait">
         <motion.div
           key={currentImg}
@@ -112,7 +112,7 @@ export const ArrivalScreen = ({ onComplete }: ArrivalScreenProps) => {
 
       {/* STOREFRONT */}
       {phase === "storefront" && (
-        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4">
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] px-4">
           <motion.div
             className="imp-panel mb-6 flex flex-col items-center rounded-md px-8 py-5 backdrop-blur-sm"
             initial={{ y: -30, opacity: 0 }}
@@ -152,7 +152,7 @@ export const ArrivalScreen = ({ onComplete }: ArrivalScreenProps) => {
       {/* INTERIOR (caption) */}
       {phase === "interior" && (
         <motion.div
-          className="relative z-10 flex flex-col items-center justify-end min-h-screen pb-20 px-4"
+          className="relative z-10 flex flex-col items-center justify-end min-h-screen supports-[height:100dvh]:min-h-[100dvh] pb-20 px-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

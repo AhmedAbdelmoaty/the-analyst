@@ -71,7 +71,7 @@ Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, land
 - Tests: `tests/problem-decomposition.test.ts`.
 
 ## Training Evaluation — تقييم التدريب
-- Source: `src/features/training-evaluation/`, `src/features/event/TrainingEvaluationRoute.tsx`; existing saves, event ranking and vouchers unchanged.
+- Source: `src/features/training-evaluation/`, `src/features/event/TrainingEvaluationRoute.tsx`; existing saves and event ranking unchanged; vouchers retired.
 
 ## Release availability
 - First three: اسأل صح → مين طفّى المدينة؟ → تقييم التدريب, open to signed-in players.

@@ -301,6 +301,11 @@ Deno.serve(async (req) => {
           return json({ ok: true, sent: true, cooldown: RESEND_COOLDOWN_S, expires_in: OTP_TTL_MS / 1000 });
         }
         const r = await issueChallenge(user.id, p.data.phone, "recovery", ip);
+        // Cooldown / rate-limit answers differ between registered and unknown numbers, so they are
+        // reported with the same neutral response; the previously sent code stays valid meanwhile.
+        if (!r.ok && (r.error === "cooldown" || r.error === "rate_limited")) {
+          return json({ ok: true, sent: true, cooldown: RESEND_COOLDOWN_S, expires_in: OTP_TTL_MS / 1000 });
+        }
         return json(r);
       }
 

@@ -2,9 +2,10 @@ import { describe, expect, it } from "bun:test";
 import { decideAccess, entitlementWindowActive, GAME_ACCESS, gameTier, ROUTE_GAME } from "../src/features/entitlement/access";
 
 describe("game access configuration", () => {
-  it("maps all nine catalog games to the approved tiers", () => {
+  it("maps all ten catalog games to the approved tiers", () => {
     expect(GAME_ACCESS).toEqual({
       "problem-framing": "free",
+      "problem-decomposition": "free",
       "training-evaluation": "free",
       "reward-decision": "annual",
       "behind-the-dots": "annual",
@@ -18,6 +19,7 @@ describe("game access configuration", () => {
   it("resolves the gated routes to their games and nothing else", () => {
     expect(ROUTE_GAME).toEqual({
       "/play": "problem-framing",
+      "/games/problem-decomposition": "problem-decomposition",
       "/games/training-evaluation": "training-evaluation",
       "/games/reward-decision": "reward-decision",
       "/games/behind-the-dots": "behind-the-dots",

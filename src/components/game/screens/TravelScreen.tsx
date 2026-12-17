@@ -42,7 +42,7 @@ export const TravelScreen = ({ onComplete }: TravelScreenProps) => {
   }, [playSound]);
 
   return (
-    <div className="min-h-screen bg-background overflow-hidden relative">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background overflow-hidden relative">
       {/* Camera rig: micro-shake (car vibration) wraps a strong zoom+pan */}
       <motion.div
         className="absolute inset-0"
@@ -88,7 +88,7 @@ export const TravelScreen = ({ onComplete }: TravelScreenProps) => {
       </div>
 
       {/* Foreground UI — minimal */}
-      <div className="relative z-30 flex flex-col items-center justify-end min-h-screen text-center px-4 pb-16">
+      <div className="relative z-30 flex flex-col items-center justify-end min-h-screen supports-[height:100dvh]:min-h-[100dvh] text-center px-4 pb-16">
         {/* Simple small caption */}
         <motion.p
           initial={{ opacity: 0, y: 10 }}

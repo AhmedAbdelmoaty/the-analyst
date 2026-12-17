@@ -18,7 +18,7 @@ export const MansourReceivesEmailScreen = ({ onComplete }: MansourReceivesEmailS
   }, [onComplete]);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
       <AnimatePresence mode="sync">
         <motion.div
           key={phase}
@@ -37,7 +37,7 @@ export const MansourReceivesEmailScreen = ({ onComplete }: MansourReceivesEmailS
         </motion.div>
       </AnimatePresence>
 
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 text-center">
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] px-4 text-center">
         <motion.p
           className="text-muted-foreground text-xs tracking-widest mb-2"
           initial={{ opacity: 0 }}

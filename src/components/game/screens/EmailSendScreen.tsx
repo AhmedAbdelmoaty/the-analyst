@@ -52,7 +52,7 @@ export const EmailSendScreen = ({ onComplete, onSubmitReport }: EmailSendScreenP
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
       <motion.div
         className="absolute inset-0"
         initial={{ scale: 1.08, opacity: 0 }}
@@ -63,7 +63,7 @@ export const EmailSendScreen = ({ onComplete, onSubmitReport }: EmailSendScreenP
         <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/60 to-background/40" />
       </motion.div>
 
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 py-16">
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] px-4 py-16">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

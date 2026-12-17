@@ -372,7 +372,7 @@ const GameContent = () => {
 
   if (expired) {
     return (
-      <div className="game-surface min-h-screen bg-background">
+      <div className="game-surface min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background">
         <TimeUpScreen onRetry={handleTimeUpRetry} onBackToStart={handleTimeUpBack} />
       </div>
     );
@@ -383,7 +383,7 @@ const GameContent = () => {
   const showTimeline = !showBrandIntro && !["company-briefing", "result"].includes(currentScreen);
 
   return (
-    <div className="game-surface min-h-screen bg-background">
+    <div className="game-surface min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background">
       <ScreenTransition isActive={transitioning} />
 
       {orphaned && showBrandIntro && <div role="status" className="fixed inset-x-4 top-20 z-50 mx-auto max-w-lg rounded-lg border border-amber-500 bg-game-paper p-3 text-center text-game-ink">تعذّر استعادة الجولة السابقة لأن بيانات المشهد غير مكتملة. بدء جولة جديدة سيبدأ مؤقّتًا جديدًا.</div>}

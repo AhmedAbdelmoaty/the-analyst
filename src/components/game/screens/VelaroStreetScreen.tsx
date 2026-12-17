@@ -17,7 +17,7 @@ export const VelaroStreetScreen = ({ onComplete }: VelaroStreetScreenProps) => {
   }, [onComplete]);
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
       {/* Pure cinematic ken-burns — no text, no UI */}
       <motion.div
         className="absolute inset-0"

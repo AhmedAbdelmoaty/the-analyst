@@ -26,7 +26,7 @@ export const AnalystBrandIntroScreen = ({ onComplete }: AnalystBrandIntroScreenP
   };
 
   return (
-    <div className="relative h-[100dvh] min-h-screen overflow-hidden bg-black text-white">
+    <div className="relative h-[100dvh] min-h-screen supports-[height:100dvh]:min-h-[100dvh] overflow-hidden bg-black text-white">
       <motion.img
         src={promoImage}
         alt="The Analyst Game"

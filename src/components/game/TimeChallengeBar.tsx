@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { TIME_CHALLENGE_DURATION_MS, remainingMs, type TimeChallenge } from "@/lib/pf-time-challenge";
 
 /**
@@ -29,8 +29,8 @@ export const TimeChallengeBar = ({ challenge, belowTimeline }: { challenge: Time
 
   return (
     <div
-      className="pointer-events-none fixed left-1/2 z-[58] -translate-x-1/2"
-      style={{ top: `calc(env(safe-area-inset-top, 0px) + ${belowTimeline ? "2.5rem" : "0.95rem"})` }}
+      className="pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)_+_4rem)] z-[58] -translate-x-1/2 sm:top-[calc(env(safe-area-inset-top,0px)_+_var(--pf-timer-top))]"
+      style={{ "--pf-timer-top": belowTimeline ? "2.5rem" : "0.95rem" } as CSSProperties}
       role="timer"
       aria-label={`الوقت المتبقي ${label}`}
       data-testid="time-challenge"

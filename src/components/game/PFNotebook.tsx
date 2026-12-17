@@ -143,7 +143,8 @@ export const PFNotebook = () => {
                 </h2>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="rounded-md border border-game-line bg-game-paper p-1.5 text-game-muted transition-colors hover:border-primary hover:text-primary"
+                  aria-label="إغلاق الدفتر"
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-game-line bg-game-paper p-1.5 text-game-muted transition-colors hover:border-primary hover:text-primary"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -284,7 +285,7 @@ export const PFNotebook = () => {
               >
                 <button
                   onClick={() => setOpenReportId(null)}
-                  className="absolute -top-2 -left-2 z-10 flex h-9 w-9 items-center justify-center rounded-md border border-game-line bg-game-paper text-game-ink shadow-lg transition-colors hover:border-primary hover:text-primary"
+                  className="absolute -top-2 -left-2 z-10 flex h-11 w-11 items-center justify-center rounded-md border border-game-line bg-game-paper text-game-ink shadow-lg transition-colors hover:border-primary hover:text-primary"
                   aria-label="إغلاق"
                 >
                   <X className="w-4 h-4" />

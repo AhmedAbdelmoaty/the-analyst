@@ -7,6 +7,8 @@ const GAME_ROUTES = [
   "/games/investigation-file",
   "/games/team-performance",
   "/games/profit-paradox",
+  "/games/problem-decomposition",
+  "/games/training-evaluation",
 ];
 
 export function isGameRoute(pathname: string) {

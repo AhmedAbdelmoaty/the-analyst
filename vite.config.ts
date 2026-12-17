@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => ({
         /^\/decision-matrix\//,
         /^\/investigation-file\//,
         /^\/profit-paradox\//,
+        /^\/problem-decomposition\//,
       ],
       runtimeCaching: [
         {

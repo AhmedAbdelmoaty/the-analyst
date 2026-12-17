@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مين طفّى المدينة؟</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="game-feel.css">
 <link rel="stylesheet" href="guided-tutorial.css">
 <script src="persistence.js"></script>
@@ -1600,6 +1598,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
   /* Browser/mobile Back follows the current investigation instead of leaving the game. */
   var historyMoving=false, lastHistorySignature='';
+  var RESULT_VIEWS=['lost','final','reflect','board'], TRANSITION_VIEWS=['won','call','cityComplete'];
   function navigationSignature(){
     return [G.view,G.li,S.path?S.path.map(function(n){return n.name;}).join('>'):'',S.guessed,S.fixed?S.fixed.length:0,G.compared].join('|');
   }
@@ -1622,7 +1621,11 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     return true;
   }
   function navigateBack(fromBrowser){
-    if(!L||G.view==='home') return false;
+    if(G.view==='home') return false;
+    /* Result screens: Back returns to the game's home. Mid-campaign hand-offs ask first. */
+    if(RESULT_VIEWS.indexOf(G.view)>=0) return leaveCurrentMission(false);
+    if(TRANSITION_VIEWS.indexOf(G.view)>=0) return leaveCurrentMission(true);
+    if(!L) return false;
     if(G.view==='why'){
       G.view='play';S.msg='';S.good=false;render();return true;
     }
@@ -1636,7 +1639,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(e.target.closest('#backNav')){sfx('back');navigateBack(false);}
   });
   window.addEventListener('popstate',function(){
-    if(!L||G.view==='home') return;
+    if(G.view==='home'||(!L&&RESULT_VIEWS.indexOf(G.view)<0&&TRANSITION_VIEWS.indexOf(G.view)<0)) return;
     historyMoving=true;
     if(!navigateBack(true)){
       try{window.history.pushState({dcGame:true,sig:navigationSignature()},'',window.location.href);}catch(e){}
@@ -1653,11 +1656,14 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
   /* Same-origin platform integration. Gameplay rules remain owned by this game. */
   var platformReady=false, platformPaused=false, settingsDialog=null;
+  /* True once the final victory was reached; leaving to the in-game home must not erase the completed state. */
+  var finishedRun=false;
   var embedded=window.parent!==window;
-  function platformState(){return {canPause:inPlay()&&!platformPaused,paused:platformPaused&&!(settingsDialog&&settingsDialog.open),canSettings:!platformPaused,canRestart:true,progress:G.view==='final'?'complete':G.view==='home'?'new':'resumable'};}
+  function platformState(){return {canPause:inPlay()&&!platformPaused,paused:platformPaused&&!(settingsDialog&&settingsDialog.open),canSettings:!platformPaused,canRestart:true,progress:G.view==='final'||(finishedRun&&G.view==='home')?'complete':G.view==='home'?'new':'resumable'};}
   function notifyPlatform(type,id){if(embedded)window.parent.postMessage({channel:'the-analyst-game',version:1,type:type||'state',id:id,state:platformState()},location.origin);}
   function persistPlatform(){
     if(!platformReady)return;
+    if(G.view==='final')finishedRun=true;else if(G.view==='play')finishedRun=false;
     try{
       var remaining=S.deadline?Math.max(0,remMs()):null;
       store('snapshot',JSON.stringify({version:1,status:platformState().progress,remaining:remaining,graph:window.DCPersistence.pack({G:G,S:S,L:L})}));
@@ -1693,6 +1699,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     stopSamples();stopRing();
     store('problem_solver_progress',JSON.stringify({tutorial_completed:false,level1_cleared:false,current_level:0}));
     store('tutorial_completed','false');store('dc_learned','0');store('dc_guided_onboarding_v1','0');
+    finishedRun=false;
     G={view:'home',mode:null,li:0,pts:[0,0,0,0,0],stars:[0,0,0,0,0],learned:false,answer:'',compared:false};S={};L=null;
     setPlatformPause(false);drawSky(null);render();
   }
@@ -1716,6 +1723,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       var restored=window.DCPersistence.unpack(snapshot.graph);
       if(restored.G&&['home','play','why','won','lost','cityComplete','call','final','reflect','board'].indexOf(restored.G.view)>=0&&restored.S&&Number.isInteger(restored.G.li)&&restored.G.li>=0&&restored.G.li<NL){
         G=restored.G;S=restored.S;L=restored.L;
+        finishedRun=snapshot.status==='complete';
         if(snapshot.remaining!==null&&Number.isFinite(snapshot.remaining)){S.deadline=Date.now()+snapshot.remaining;S.pausedAt=Date.now();}
         if(inPlay())platformPaused=true;
       }

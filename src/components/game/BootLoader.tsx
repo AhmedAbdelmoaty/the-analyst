@@ -91,7 +91,7 @@ export const BootLoader = ({ children }: BootLoaderProps) => {
   const pct = Math.round(progress * 100);
 
   return (
-    <div className="relative min-h-screen bg-[#f7f2e8] flex items-center justify-center overflow-hidden px-6">
+    <div className="relative min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-[#f7f2e8] flex items-center justify-center overflow-hidden px-6">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,hsl(var(--primary)/0.18),transparent_42%)]" />
       <div className="imp-panel w-full max-w-sm overflow-hidden rounded-md">
         <motion.div

@@ -1,23 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarChart3, Brain, Crown, Database, FileSpreadsheet, Flag, Gamepad2, LayoutDashboard, Play, Settings, Ticket, Timer, X, Zap } from "lucide-react";
+import { BarChart3, Brain, Crown, Database, FileSpreadsheet, Flag, Gamepad2, LayoutDashboard, Play, Settings, Timer, X, Zap } from "lucide-react";
 import impLogo from "@/assets/brand/imp-logo.webp";
 import analystMark from "@/assets/brand/the-analyst-mark.png";
 import qr from "@/assets/brand/event-qr.jpg.asset.json";
-import { usePublicState, adminStart, adminAnnounce, adminReleaseVouchers, type Winner } from "./eventApi";
+import { usePublicState, adminStart, adminAnnounce, type Winner } from "./eventApi";
 import { fanfare, unlockAudio } from "./sounds";
 import AdminGate from "./AdminGate";
 import "./event.css";
-
-const prizeOf = (w: Winner) => `${w.discount}% OFF`;
 
 function Podium({ w, h, delay }: { w?: Winner; h: string; delay: number }) {
   if (!w) return <div className="w-24 sm:w-36" />;
   return <motion.div className="flex w-24 flex-col items-center sm:w-36" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", damping: 13, delay }}>
     {w.rank === 1 && <motion.div animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 2 }}><Crown className="h-9 w-9 lb-gold" /></motion.div>}
     <p className="mt-1 line-clamp-2 text-center text-sm font-black leading-tight sm:text-lg">{w.name}</p>
-    <p className="mb-1 text-xs font-black lb-red sm:text-sm" dir="ltr">{prizeOf(w)}</p>
     <div className={`lb-podium ${w.rank === 1 ? "gold" : ""} grid w-full place-items-center ${h}`}><span className="text-3xl font-black sm:text-5xl">{w.rank}</span></div>
   </motion.div>;
 }
@@ -68,7 +65,6 @@ function Arena() {
     <AnimatePresence>{menu && <motion.div dir="rtl" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="fixed bottom-20 left-4 z-40 flex w-72 flex-col gap-2 rounded-2xl lb-card p-3">
       <button className="lb-btn lb-primary" disabled={busy} onClick={() => act(adminStart, state?.started_at ? "تبدأ جولة جديدة؟ ترتيب الجولة الحالية هيتحفظ في الداشبورد." : "تبدأ التحدي دلوقتي؟", "بدأ التحدي!")}><Play className="h-5 w-5" />{state?.started_at ? "ابدأ تحدي جديد / Reset" : "ابدأ التحدي"}</button>
       {running && <button className="lb-btn lb-goldbtn" disabled={busy} onClick={() => act(adminAnnounce, "تنهي التحدي وتعرض النتائج؟ اللي يخلص بعد كده مش هيدخل الترتيب.", "تم إعلان النتائج")}><Flag className="h-5 w-5" />إنهاء التحدي وإظهار النتائج</button>}
-      {results && <button className="lb-btn lb-ghost" disabled={busy || !!state?.vouchers_released_at} onClick={() => act(adminReleaseVouchers, "تبعت القسائم للفائزين دلوقتي؟", "تم إرسال القسائم")}><Ticket className="h-5 w-5" />{state?.vouchers_released_at ? "القسائم اتبعتت ✓" : "إرسال القسائم للفائزين"}</button>}
       <Link to="/admin/event-dashboard" className="lb-btn lb-ghost"><LayoutDashboard className="h-5 w-5" />الداشبورد</Link>
       {running && <p className="text-center text-sm font-bold tabular-nums" dir="ltr">⏱ {clock}</p>}
     </motion.div>}</AnimatePresence>
@@ -89,7 +85,7 @@ function Arena() {
             {winners.length > 3 && <div className="ev-list grid w-full grid-cols-1 gap-2 overflow-y-auto pe-1 sm:grid-cols-2">
               {winners.filter(w => w.rank > 3).map((w, i) => <motion.div key={w.rank} className="lb-card flex items-center gap-3 px-3 py-2" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 + Math.min(i, 30) * .05 }}>
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full lb-podium lb-round font-black">{w.rank}</span>
-                <span className="flex-1 truncate text-right font-bold" dir="auto">{w.name}</span><span className="text-sm font-black lb-red">{prizeOf(w)}</span></motion.div>)}
+                <span className="flex-1 truncate text-right font-bold" dir="auto">{w.name}</span></motion.div>)}
             </div>}
           </motion.div>}
         </AnimatePresence>

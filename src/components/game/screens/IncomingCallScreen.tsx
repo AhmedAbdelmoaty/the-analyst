@@ -28,7 +28,7 @@ export const IncomingCallScreen = ({ onAnswer }: IncomingCallScreenProps) => {
 
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
       <motion.div
         className="absolute inset-0"
         initial={{ scale: 1.08, opacity: 0 }}
@@ -39,7 +39,7 @@ export const IncomingCallScreen = ({ onAnswer }: IncomingCallScreenProps) => {
         <div className="absolute inset-0 bg-black/65" />
       </motion.div>
 
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4">
+      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] px-4">
         {/* Phone mockup */}
         <motion.div
           className="imp-panel w-full max-w-xs overflow-hidden rounded-[2rem] border-2 border-game-line"

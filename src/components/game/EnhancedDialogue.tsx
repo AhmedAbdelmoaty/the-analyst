@@ -591,7 +591,7 @@ export const EnhancedDialogue = ({
             >
               <button
                 onClick={() => setReportOpen(false)}
-                className="absolute -top-2 -left-2 z-10 flex h-9 w-9 items-center justify-center rounded-md border border-game-line bg-game-paper text-game-ink shadow-lg transition-colors hover:border-primary hover:text-primary"
+                className="absolute -top-2 -left-2 z-10 flex h-11 w-11 items-center justify-center rounded-md border border-game-line bg-game-paper text-game-ink shadow-lg transition-colors hover:border-primary hover:text-primary"
                 aria-label="إغلاق"
               >
                 <X className="w-4 h-4" />
@@ -671,7 +671,7 @@ export const EnhancedDialogue = ({
                 <motion.button
                   type="button"
                   onClick={handleNext}
-                  className={`mt-2 rounded-md border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`mt-2 min-h-[44px] rounded-md border px-3 py-1.5 text-xs font-bold transition-colors ${
                     isAnalyst
                       ? "border-game-line bg-game-paper text-game-ink hover:border-primary hover:text-primary"
                       : "border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20"
@@ -736,7 +736,7 @@ export const EnhancedDialogue = ({
                         whileHover={{ scale: 1.08 }}
                         whileTap={{ scale: 0.92 }}
                         title="رجوع للجملة السابقة (←)"
-                        className="flex items-center gap-1.5 rounded-md border border-game-line bg-game-paper px-3 py-1.5 text-xs font-bold text-game-ink transition-all hover:border-primary hover:text-primary"
+                        className="flex min-h-[44px] items-center gap-1.5 rounded-md border border-game-line bg-game-paper px-3 py-1.5 text-xs font-bold text-game-ink transition-all hover:border-primary hover:text-primary"
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
                         <span>رجوع</span>

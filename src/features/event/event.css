@@ -8,13 +8,9 @@
 .imp-marquee{overflow:hidden;white-space:nowrap}.imp-marquee>div{display:inline-flex;gap:3rem;animation:impMarq 28s linear infinite;padding-inline:1.5rem}
 @keyframes impMarq{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .imp-glow{box-shadow:0 0 40px rgba(217,178,95,.35),inset 0 0 20px rgba(217,178,95,.12)}
-.imp-voucher{width:min(92vw,400px);aspect-ratio:1.6/1;border-radius:22px;padding:22px;position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#7c1218 0%,#A61E25 45%,#3b0709 100%);border:2px solid var(--imp-gold);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.imp-voucher:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 12px)}
-.imp-voucher .shine{position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%);animation:impShine 3.5s ease-in-out infinite}
-@keyframes impShine{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
 
-.event-end-actions{width:100%;text-align:center}.event-end-actions .imp-voucher{width:min(100%,400px)}
-@media(prefers-reduced-motion:reduce){.imp-pulse,.imp-marquee>div,.imp-voucher .shine{animation:none}}
+.event-end-actions{width:100%;text-align:center}
+@media(prefers-reduced-motion:reduce){.imp-pulse,.imp-marquee>div{animation:none}}
 .imp-light{--imp-red:#A61E25;--imp-gold:#D9B25F;min-height:100dvh;color:#2a0b0d;background:radial-gradient(circle at 50% -10%,rgba(166,30,37,.12),transparent 55%),linear-gradient(180deg,#fff,#fbf6ee)}
 .imp-light .lb-card{background:#fff;border:1px solid rgba(217,178,95,.45);border-radius:20px;box-shadow:0 14px 40px -18px rgba(166,30,37,.35)}
 .imp-light .lb-red{color:#A61E25}.imp-light .lb-gold{color:#b58a2e}

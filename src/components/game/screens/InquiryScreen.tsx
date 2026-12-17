@@ -377,7 +377,7 @@ export const InquiryScreen = ({ onComplete, onSafeCheckpoint }: InquiryScreenPro
   const progressDots = Array.from({ length: TOTAL_QUESTION_BUDGET }, (_, i) => i);
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative">
       <AnimatePresence mode="wait">
         <motion.div key={dialogueScene} className="absolute inset-0 overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
           <img src={dialogueScene} alt="VELARO conversation scene" className="w-full h-full object-cover animate-ken-burns" />

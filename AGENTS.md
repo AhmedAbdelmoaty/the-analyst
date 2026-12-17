@@ -34,7 +34,7 @@
 ## Architecture rules
 
 - Training Evaluation keeps reducer state, screen-local choices and active timers in one versioned per-user browser snapshot; lifecycle pauses stop audio and timers, so reloads resume without changing server event timing.
-- Training Evaluation restart resets only its local snapshot; it never resets server ranking or vouchers.
+- Training Evaluation restart resets only its local snapshot; it never resets server ranking.
 - Training Evaluation endings reuse its snapshot and audio lifecycle.
 - Training Evaluation narrative: one guarded audio-led player; separate scene gates stop repeated clicks skipping parking choices.
 - Training Evaluation context lives in a non-component module so refreshes cannot split provider and consumers.
@@ -50,6 +50,6 @@
 
 - When a feature, product decision or deployment state changes, update the relevant doc in the same task. Keep `docs/CURRENT_STATE.md` short and current; history belongs in Git, not new archive files.
 - Generated test output, screenshots and preview captures are git-ignored; never commit them.
-- Event ranking, correctness and vouchers are computed only in `event_*` database functions (server-side), never from browser state — so winners can't be faked or leaked before the reveal.
+- Event ranking and correctness are computed only in `event_*` database functions (server-side), never from browser state — so winners can't be faked or leaked before the reveal.
 - HR Café signup details are saved server-side by `phone-auth` at account creation (browser saves race navigation); its dashboard lists all registered non-admins regardless of resets.
-- HR Café ranks correct finishes by server-measured play time (event_begin at Start now → event_submit); the board and vouchers stay hidden until the admin announces on the arena, later finishes do not count, and a voucher disappears once downloaded — so early finishers cannot be overtaken after being shown.
+- HR Café ranks correct finishes by server-measured play time (event_begin at Start now → event_submit); the board stays hidden until the admin announces on the arena and later finishes do not count — so early finishers cannot be overtaken after being shown. Vouchers were retired (2026-12): no voucher UI or download exists; a timeout never submits unsent choices.

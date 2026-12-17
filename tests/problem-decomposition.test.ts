@@ -18,7 +18,8 @@ describe('three-game release', () => {
 describe('dark city owner snapshot', () => {
   const source = readFileSync('public/problem-decomposition/persistence.js', 'utf8');
   function persistence(name: string) {
-    const window: any = { name };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const window: { name: string; DCPersistence?: any } = { name };
     runInNewContext(source, { window });
     return window.DCPersistence;
   }

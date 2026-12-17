@@ -114,12 +114,12 @@ export const CompanyBriefingScreen = ({
 
   if (phase === "exterior") {
     return (
-      <div className="min-h-screen bg-background relative overflow-hidden">
+      <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
         <motion.div className="absolute inset-0" initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 2 }}>
           <img src={prismBuildingImg} alt="Prism Consulting" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
         </motion.div>
-        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen text-center px-4">
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] text-center px-4">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="space-y-3">
             <p className="text-muted-foreground text-sm tracking-[0.35em] uppercase">Consulting Tower</p>
             <h1 className="text-accent font-bold text-3xl">Prism Consulting</h1>
@@ -132,13 +132,13 @@ export const CompanyBriefingScreen = ({
 
   if (phase === "hallway") {
     return (
-      <div className="min-h-screen bg-background relative overflow-hidden">
+      <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
         <motion.div className="absolute inset-0" initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.6, ease: "easeOut" }}>
           <img src={prismHallwayImg} alt="Prism hallway" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
         </motion.div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen text-center px-4">
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] text-center px-4">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.8 }} className="space-y-3">
             <p className="text-muted-foreground text-sm tracking-widest uppercase">Floor 12</p>
             <h1 className="text-accent font-bold text-2xl">Prism Consulting</h1>
@@ -167,13 +167,13 @@ export const CompanyBriefingScreen = ({
 
   if (phase === "door-knock") {
     return (
-      <div className="min-h-screen bg-background relative overflow-hidden">
+      <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative overflow-hidden">
         <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
           <img src={knockImg} alt="Knocking on Mansour's office" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/45 to-transparent" />
         </motion.div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen text-center px-4">
+        <div className="relative z-10 flex flex-col items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] text-center px-4">
           <motion.div className="space-y-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <motion.button
               onClick={() => {
@@ -199,13 +199,13 @@ export const CompanyBriefingScreen = ({
 
   if (phase === "transition") {
     return (
-      <div className="min-h-screen bg-background relative">
+      <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative">
         <div className="absolute inset-0">
           <img src={welcomeImg} alt="Mansour welcomes the analyst" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
         </div>
 
-        <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
+        <div className="relative z-10 flex items-center justify-center min-h-screen supports-[height:100dvh]:min-h-[100dvh] px-4">
           <motion.div className="max-w-md w-full text-center space-y-6" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6 }}>
             <motion.div className="mx-auto w-28 h-28 rounded-full overflow-hidden border-4 border-accent glow-accent" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring", damping: 12 }}>
               <img src={avatarImg} alt={name} className="w-full h-full object-cover" />
@@ -239,7 +239,7 @@ export const CompanyBriefingScreen = ({
   }
 
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-background relative">
       <motion.div className="absolute inset-0" initial={{ scale: 1.04, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: "easeOut" }}>
         <img src={seatedImg} alt="Meeting with Mansour" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/25 to-transparent" />
