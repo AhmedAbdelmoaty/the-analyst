@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مين طفّى المدينة؟</title>
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="game-feel.css">
-<link rel="stylesheet" href="guided-tutorial.css">
-<script src="persistence.js"></script>
-<script src="scene-art.js"></script>
-<script src="game-images.js"></script>
+<link rel="stylesheet" href="fonts.css?v=20261217">
+<link rel="stylesheet" href="game-feel.css?v=20261217">
+<link rel="stylesheet" href="guided-tutorial.css?v=20261217">
+<script src="persistence.js?v=20261217"></script>
+<script src="scene-art.js?v=20261217"></script>
+<script src="game-images.js?v=20261217"></script>
 <style>
 :root{
   --bg:#E7EAF6; --surface:#FFFFFF; --ink:#141B3A; --muted:#56608A; --line:#C9CFE6;
@@ -293,8 +293,8 @@ button:focus-visible,.field:focus-visible{outline:3px solid var(--lamp);outline-
 html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,html[data-platform-paused="true"] *::after{animation-play-state:paused!important}
 .app{padding-bottom:80px}
 </style>
-<link rel="stylesheet" href="look.css">
-<link rel="stylesheet" href="arcade.css">
+<link rel="stylesheet" href="look.css?v=20261217">
+<link rel="stylesheet" href="arcade.css?v=20261217">
 </head>
 <body>
 <div class="app" id="app">
@@ -1767,7 +1767,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     else if(data.action==='prepareExit'){setPlatformPause(true);stopSamples();stopRing();if(window.DCAmbience)window.DCAmbience.destroy();}
     notifyPlatform('ack',data.id);
   });
-  document.addEventListener('click',function(event){if(platformPaused&&!(settingsDialog&&settingsDialog.contains(event.target))&&event.target!==muteBtn){event.stopImmediatePropagation();event.preventDefault();}},true);
+  document.addEventListener('click',function(event){if(platformPaused&&!(settingsDialog&&settingsDialog.contains(event.target))&&!(confirmDialog&&confirmDialog.contains(event.target))&&event.target!==muteBtn){event.stopImmediatePropagation();event.preventDefault();}},true);
   document.addEventListener('visibilitychange',function(){if(document.hidden)setPlatformPause(true);},true);
   window.addEventListener('pagehide',function(){setPlatformPause(true);});
   setInterval(function(){if(platformReady&&inPlay()&&!platformPaused)persistPlatform();},1000);
@@ -1790,9 +1790,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
 })();
 </script>
-<script src="game-feel.js"></script>
-<script src="ambient-audio.js"></script>
-<script src="guided-tutorial.js"></script>
-<script src="arcade.js"></script>
+<script src="game-feel.js?v=20261217"></script>
+<script src="ambient-audio.js?v=20261217"></script>
+<script src="guided-tutorial.js?v=20261217"></script>
+<script src="arcade.js?v=20261217"></script>
 </body>
 </html>
