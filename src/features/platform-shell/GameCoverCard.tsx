@@ -1,3 +1,4 @@
+import { isGameComingSoon } from "@/features/discovery/availability";
 import { useRatingSummary } from '@/features/feedback/GameFeedback';
 import { ArrowLeft, Play, LockKeyhole, CircleHelp } from 'lucide-react';
 import type { CatalogGame } from '@/features/discovery/catalog';
@@ -11,10 +12,10 @@ const statusLabels = { new: 'جديدة', 'in-progress': 'قيد اللعب', co
 export default function GameCoverCard({ game, progress = { status: 'new' }, snapshot = null, teaser = false, onChoose }: {
   game: CatalogGame; progress?: GameProgress; snapshot?: GameAccessSnapshot | null; teaser?: boolean; onChoose: () => void;
 }) {
-  const access = cardAccess(game, progress, snapshot);
-  const rating = useRatingSummary()[game.id];
   const { isAdmin } = useAuth();
-  const locked = Boolean((game as { locked?: boolean }).locked) && !isAdmin;
+  const access = cardAccess(game, progress, isAdmin ? { enforcement: false, entitled: true, expiresAt: null } : snapshot);
+  const rating = useRatingSummary()[game.id];
+  const locked = isGameComingSoon(game, isAdmin);
   const action = locked ? 'Coming Soon' : teaser ? 'اكتشف المغامرة' : access.action;
   return <button type="button" className="game-cover-card" data-locked={locked || undefined} data-game={game.id} data-status={progress.status} data-access={access.decision} aria-label={`${action}: ${game.title}`} onPointerEnter={event => platformAudio.hover(event.pointerType)} onPointerMove={event => {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || platformAudio.snapshot().reducedMotion) return;

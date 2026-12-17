@@ -94,3 +94,15 @@ test("corrupt and outdated saves are treated as new without being rewritten", ()
   for (const id of gameIds) assert.equal(getGameProgress(id, userId).status, "new");
   assert.deepEqual(storage.values, before);
 });
+
+
+test("Problem Decomposition progress is owner-scoped and reports a finished game", () => {
+  clear();
+  const key = `the-analyst:problem-decomposition:v1:${encodeURIComponent(userId)}:snapshot`;
+  assert.equal(getGameProgress("problem-decomposition", userId).status, "new");
+  put(key, { version: 1, status: "resumable" });
+  assert.equal(getGameProgress("problem-decomposition", userId).status, "in-progress");
+  assert.equal(getGameProgress("problem-decomposition", "another-player").status, "new");
+  put(key, { version: 1, status: "complete" });
+  assert.equal(getGameProgress("problem-decomposition", userId).status, "completed");
+});

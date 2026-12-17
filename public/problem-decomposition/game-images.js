@@ -1,0 +1,21 @@
+window.DC_IMG={
+ "01_intro_phone_panic": "/__l5e/assets-v1/73c79b9f-12aa-4f76-afed-eceac6a7ae47/01_intro_phone_panic.webp",
+ "01_mayor_briefing_listening": "/__l5e/assets-v1/5de3146b-53d9-4049-a61a-8bc422d98599/01_mayor_briefing_listening.webp",
+ "02_intro_emphasizing": "/__l5e/assets-v1/2b179641-3cb8-4d5c-bcbe-048d885a4d93/02_intro_emphasizing.webp",
+ "02_intro_phone_explaining": "/__l5e/assets-v1/a91c8c42-9fdc-4293-9a98-94c1a764f1e0/02_intro_phone_explaining.webp",
+ "02_shopkeeper_call_listening": "/__l5e/assets-v1/efabbe12-0fc5-4a0c-bc42-e6ad8e06f15b/02_shopkeeper_call_listening.webp",
+ "03_defeat_furious_red": "/__l5e/assets-v1/23f09b5f-36ec-4162-86c6-ea0ca3d0a1e9/03_defeat_furious_red.webp",
+ "03_shopkeeper_call_explaining": "/__l5e/assets-v1/0c3b7d15-ecd5-419f-ad24-0ad89a38ef2c/03_shopkeeper_call_explaining.webp",
+ "04_defeat_furious_red": "/__l5e/assets-v1/58bc1fd4-222d-4c82-b6e4-a8277d25601c/04_defeat_furious_red.webp",
+ "04_thinking_taking_notes": "/__l5e/assets-v1/1e0600a9-4447-4173-9068-7515f539d0c4/04_thinking_taking_notes.webp",
+ "04_victory_joyful_relief": "/__l5e/assets-v1/32b2eadc-a75b-40ac-be14-e854d980ac5c/04_victory_joyful_relief.webp",
+ "05_defeat_panicking": "/__l5e/assets-v1/439149d5-94a2-4ab5-9ea8-8009c6d52da9/05_defeat_panicking.webp",
+ "06_victory_celebrating": "/__l5e/assets-v1/ce13f467-fad5-4be8-824d-ba41ee9183b6/06_victory_celebrating.webp",
+ "mayor_assigning_a_mission": "/__l5e/assets-v1/75c5747e-19ba-4076-9f38-fe7d5078c22b/mayor_assigning_a_mission.webp",
+ "moonlit_city_power_outage": "/__l5e/assets-v1/42aec66c-627b-4e5a-bfb8-b38b026e277c/moonlit_city_power_outage.webp",
+ "moonlit_neon_neighborhood": "/__l5e/assets-v1/4322a621-3f6d-48e3-b80c-d475787f87be/moonlit_neon_neighborhood.webp",
+ "panicked_shopkeeper_on_the_phone": "/__l5e/assets-v1/d9d3a0f1-9d26-47d2-af57-22c237b0aa25/panicked_shopkeeper_on_the_phone.webp",
+ "retail_sales_crash_in_electronics_warehouse": "/__l5e/assets-v1/40556939-4dc8-45d9-9316-905acb582fbe/retail_sales_crash_in_electronics_warehouse.webp",
+ "egyptian_blackout_original_hospital_clear": "/__l5e/assets-v1/71e19604-4ce7-4808-967e-691668fa8638/egyptian_blackout_original_hospital_clear.webp",
+ "ringtone": "/__l5e/assets-v1/94211b96-0b29-426a-b367-d9535a8d92bb/ringtone.mp3"
+};

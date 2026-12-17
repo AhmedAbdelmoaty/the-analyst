@@ -1,3 +1,4 @@
+import cityCover from "@/features/problem-decomposition/assets/moonlit_city_power_outage.webp.asset.json";
 import teCover from "@/features/training-evaluation/assets/art/cover-v2.webp.asset.json";
 import analystCover from "@/features/team-performance/assets/analyst.png.asset.json";
 import currentCover from "@/assets/scenes/mansour-office-welcome-male.webp";
@@ -5,7 +6,8 @@ import rewardCover from "@/features/reward-decision/assets/rd-cover-l.webp.asset
 /** Shared presentation catalog; tiers describe future access, never entitlement. */
 export const GAME_CATALOG = [
   { id: 'problem-framing', title: 'اسأل صح', route: '/play', cover: currentCover, description: 'المبيعات أقل من المتوقع… بس مقارنة بإيه؟ انزل للميدان واكتشف السؤال اللي يغيّر القضية.', category: 'صياغة المشكلات', tier: 'free', locked: false },
-  { id: 'training-evaluation', title: 'تقييم التدريب', route: '/games/training-evaluation', cover: teCover.url, description: 'كورس تدريب، استبيان، وقرار تجديد بميزانية كبيرة. حلّل الأرقام وابعت توصيتك المبنية على الدليل.', category: 'تحليل البيانات', tier: 'free', locked: true },
+  { id: 'problem-decomposition', title: 'مين طفّى المدينة؟', route: '/games/problem-decomposition', cover: cityCover.url, description: 'المدينة في الضلمة ومولّد المستشفى قرب يخلص. فكّك المشكلة وافحص الأدلة عشان ترجع النور وتكشف السبب.', category: 'تفكيك المشكلات', tier: 'free', locked: false },
+  { id: 'training-evaluation', title: 'تقييم التدريب', route: '/games/training-evaluation', cover: teCover.url, description: 'كورس تدريب، استبيان، وقرار تجديد بميزانية كبيرة. حلّل الأرقام وابعت توصيتك المبنية على الدليل.', category: 'تحليل البيانات', tier: 'free', locked: false },
   { id: 'reward-decision', title: 'قرار التكريم', route: '/games/reward-decision', cover: rewardCover.url, description: 'فريقين، وأرقام بتحكي قصتين. افحص الأدلة واكتشف مين يستحق التكريم.', category: 'تحليل البيانات', tier: 'annual', locked: true },
   { id: 'behind-the-dots', title: 'ورا النقط', route: '/games/behind-the-dots', cover: '/assets/behind-dots/market-v5.png', description: 'كل نقطة وراها حكاية. ساعد ليلى تقرأ العلاقات وتختار خطة مبنية على الأدلة.', category: 'الارتباط وفحص الأدلة', tier: 'annual', locked: true },
   { id: 'crack-the-code', title: 'الشفرة الأخيرة', route: '/games/crack-the-code', cover: '/crack-the-code/assets/finance-manager-new.jpg', description: 'تلات خزائن وتقرير مختفي. فك ألغاز الأرقام ووصل للشفرة قبل ما تضيع الحقيقة.', category: 'المنطق والاستنتاج', tier: 'annual', locked: true },

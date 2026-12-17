@@ -5,13 +5,15 @@ Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, land
 | # | id | Arabic name | Route | Tier |
 |---|---|---|---|---|
 | 1 | `problem-framing` | اسأل صح | `/play` | free |
-| 2 | `reward-decision` | قرار التكريم | `/games/reward-decision` | annual |
-| 3 | `behind-the-dots` | ورا النقط | `/games/behind-the-dots` | annual |
-| 4 | `crack-the-code` | الشفرة الأخيرة | `/games/crack-the-code` | annual |
-| 5 | `decision-matrix` | مصفوفة القرار | `/games/decision-matrix` | annual |
-| 6 | `investigation-file` | ملف تحت التحقيق | `/games/investigation-file` | annual |
-| 7 | `team-performance` | أداء الفريق | `/games/team-performance` | annual |
-| 8 | `profit-paradox` | مفارقة الربح | `/games/profit-paradox` | annual |
+| 2 | `problem-decomposition` | مين طفّى المدينة؟ | `/games/problem-decomposition` | free |
+| 3 | `training-evaluation` | تقييم التدريب | `/games/training-evaluation` | free |
+| 4 | `reward-decision` | قرار التكريم | `/games/reward-decision` | annual |
+| 5 | `behind-the-dots` | ورا النقط | `/games/behind-the-dots` | annual |
+| 6 | `crack-the-code` | الشفرة الأخيرة | `/games/crack-the-code` | annual |
+| 7 | `decision-matrix` | مصفوفة القرار | `/games/decision-matrix` | annual |
+| 8 | `investigation-file` | ملف تحت التحقيق | `/games/investigation-file` | annual |
+| 9 | `team-performance` | أداء الفريق | `/games/team-performance` | annual |
+| 10 | `profit-paradox` | مفارقة الربح | `/games/profit-paradox` | annual |
 
 ## 1. اسأل صح — Problem Framing
 - Source: `src/components/game/`, `src/contexts/PFGameContext.tsx`, `src/lib/pf-*`.
@@ -60,6 +62,20 @@ Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, land
 - Assets: user-supplied character poses plus four matching edited expressions in `public/profit-paradox/characters/`; office scene and reference-inspired controls are code-native UI, and charts/report use live data. Asset origin is recorded beside the sprites.
 - Save: separate per-user localStorage checkpoint (`profit-paradox-v1`) and mute preference (`pp-muted`); no backend scoring or entitlement changes.
 - Tests: `tests/profit-paradox.test.mts`.
+
+## Problem Decomposition — مين طفّى المدينة؟
+- Imported complete source from Problem Decomposition snapshot `04fe2358`, preserving all five internal levels, dialogue, scoring, randomization, sound and tutorial.
+- Source: `public/problem-decomposition/`, `src/pages/ProblemDecompositionRoute.tsx`. All 19 project-scoped assets re-uploaded here.
+- Save: per-user v1 graph snapshot (shared tree/path identities), one-second active timer checkpoints; reload pauses until resumed. No legacy standalone progress is imported across users.
+- Controls: same-origin Home/Pause/Settings/Restart and final-result rating dock. No shared external leaderboard integration or Cloud mutation.
+- Tests: `tests/problem-decomposition.test.ts`.
+
+## Training Evaluation — تقييم التدريب
+- Source: `src/features/training-evaluation/`, `src/features/event/TrainingEvaluationRoute.tsx`; existing saves, event ranking and vouchers unchanged.
+
+## Release availability
+- First three: اسأل صح → مين طفّى المدينة؟ → تقييم التدريب, open to signed-in players.
+- Remaining seven retain Coming Soon locks; the host game routes also enforce release availability. Admins can preview every game. This does not activate or change payment enforcement.
 
 ## Adding a game
 1. Add an entry to `GAME_CATALOG`.

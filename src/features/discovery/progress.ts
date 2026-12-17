@@ -102,6 +102,11 @@ export function getGameProgress(gameId: GameId, userId: string, storage?: Storag
   try {
     const browserStorage = storage ?? globalThis.localStorage;
     switch (gameId) {
+      case 'problem-decomposition': {
+        const saved = readJson(browserStorage, `the-analyst:problem-decomposition:v1:${encodeURIComponent(userId)}:snapshot`);
+        if (saved?.version !== 1) return { status: 'new' };
+        return { status: saved.status === 'complete' ? 'completed' : saved.status === 'resumable' ? 'in-progress' : 'new' };
+      }
       case 'problem-framing': return problemFraming(userId);
       case 'reward-decision': return rewardDecision(userId);
       case 'behind-the-dots': return behindTheDots(userId, browserStorage);

@@ -1,3 +1,5 @@
+import { useAuth } from "@/contexts/AuthContext";
+import { isGameComingSoon } from "../discovery/availability";
 import { useNavigate } from "react-router-dom";
 import { decideAccess, gameTier } from "./access";
 import { useGameAccess } from "./useGameAccess";
@@ -15,6 +17,12 @@ export default function GameGate({ game, children }: { game: string; children: R
   const { snapshot, loading, refresh } = useGameAccess();
   const navigate = useNavigate();
   const tier = gameTier(game);
+  const { isAdmin, loading: authLoading } = useAuth();
+  const catalogGame = findGame(game);
+
+  if (authLoading) return <div className="auth-theme">جاري التحميل...</div>;
+  if (isAdmin) return <>{children}</>;
+  if (catalogGame && isGameComingSoon(catalogGame, isAdmin)) return <main className="auth-theme flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center" dir="rtl"><h1 className="text-2xl font-bold">قريباً جداً 🔒</h1><p>المغامرة دي لسه مش متاحة. جرّب واحدة من الألعاب المفتوحة.</p><button className="platform-button" onClick={() => navigate("/app")}>العودة إلى الألعاب</button></main>;
 
   if (!snapshot) {
     if (tier === "free") return <>{children}</>;

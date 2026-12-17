@@ -26,6 +26,7 @@ const MySubscription = lazy(() => import("@/pages/MySubscription"));
 const SubscriptionSummary = lazy(() => import("@/pages/SubscriptionSummary"));
 const PaymentReturn = lazy(() => import("@/pages/PaymentReturn"));
 
+const ProblemDecompositionRoute = lazy(() => import('./pages/ProblemDecompositionRoute'));
 const GameRoute = lazy(() => import('./pages/GameRoute'));
 const RewardDecisionRoute = lazy(() => import('./pages/RewardDecisionRoute'));
 const BehindTheDotsRoute = lazy(() => import('./pages/BehindTheDotsRoute'));
@@ -81,6 +82,7 @@ const App = () => (
             <Route path="/setup" element={<Navigate to="/app" replace />} />
             <Route path="/profile/work" element={<Navigate to="/app" replace />} />
             <Route path="/play" element={<RequireProfile><GameRoute /></RequireProfile>} />
+            <Route path="/games/problem-decomposition" element={<RequireProfile><ProblemDecompositionRoute /></RequireProfile>} />
             <Route path="/games/training-evaluation" element={<RequireProfile><TrainingEvaluationRoute /></RequireProfile>} />
             <Route path="/event/arena" element={<EventArena />} />
             <Route path="/event/offer" element={<RequireProfile><EventOffer /></RequireProfile>} />

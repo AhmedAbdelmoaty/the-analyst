@@ -5,9 +5,9 @@ Short, current status only. Detailed history lives in Git and in [THE_ANALYST_PR
 ## Investigation File
 - The approved Egyptian Arabic opening, responsive evidence/lab/decision layouts, two tab-specific Felfel hints, and six-step explanation are now on `main`. Felfel now roams safely between fixed screen positions, runs into and out of a hint, and has new run/jump poses; HR and CFO switch to contextual presenting poses. Reduced-motion preferences are respected. Case data, verdict rules, scoring, saves, and platform behavior are unchanged.
 
-## Games (8 in source)
+## Games (10 in source)
 All are in source and in the shared catalog; details in [GAME_REGISTRY.md](GAME_REGISTRY.md).
-اسأل صح (free) · قرار التكريم · ورا النقط · الشفرة الأخيرة · مصفوفة القرار · ملف تحت التحقيق · أداء الفريق · مفارقة الربح.
+اسأل صح (free) · مين طفّى المدينة؟ (free) · تقييم التدريب (free) · قرار التكريم · ورا النقط · الشفرة الأخيرة · مصفوفة القرار · ملف تحت التحقيق · أداء الفريق · مفارقة الربح.
 
 ## Platform
 - Phone/password sign-up with WhatsApp OTP (`phone-auth`); admin via `user_roles`.
@@ -45,7 +45,8 @@ Paymob foundation exists (DB tables/RPCs and server functions reported deployed)
 
 ## The HR Café event (2026-11-25)
 - Training Evaluation camera layers now separate crossfade, rig movement, dialogue focus and image drift. Car entry pushes in, driving adds restrained shake/pan/speed edges, parking maneuvers then settles, office scenes drift slowly, and endings use a brief punch with outcome-colored edges. Location changes dip to dark; same-location art dissolves. Motion pauses with the existing game lifecycle and respects reduced motion; gameplay, audio and save timing are unchanged. Not published.
-- «اسأل صح» (`/play`) is open to all signed-in players. Other catalog games retain their "Coming Soon" locks for players and remain available to admins; Training Evaluation remains first in the catalog.
+- First three games: «اسأل صح», «مين طفّى المدينة؟», «تقييم التدريب», open to signed-in players. Remaining games retain Coming Soon locks for ordinary players (including host-route navigation), with admin preview access. Payment settings/enforcement are unchanged.
+- Problem Decomposition was imported in full from its project with all 19 scoped media assets re-uploaded, isolated per-user graph snapshots and platform Home/Pause/Settings/Restart/final-rating controls; no source project changes, Cloud writes or publication. 19 targeted tests passed; isolated mobile challenge through city and sales to final victory/rating, active-timer reload, settings/pause and ordinary-player/admin availability checked; desktop entry and all 19 media responses checked. Full guided tutorial and physical-device audio remain unverified.
 - Training Evaluation uses one settings control for pause, resume, games navigation and confirmed local restart; the same options appear on the offer/confirmation page. Mobile analysis time sits on the top HUD row. Restart does not reset server event results or vouchers.
 - Training Evaluation briefing, parking, training meeting and ending calls use audio-led auto-advance with guarded Next/Back; scene-entry actions are separate screens. Parking choices are mandatory and outside the dialogue; repeated clicks cannot cross phases or change a committed payment. Existing owner saves, scoring and server timing are retained. The supplied street ambience loops from car entry until Tarek's meeting, and the supplied whistle sounds only on the attendant's first parking appearance and first email-popup appearance, never on subsequent replies; both follow saved pause/mute lifecycle.
 - Event signup now collects email, removes sector, and limits department to L&D, HR & People, Others. The event Excel export includes profile email. Recommendation sending has a saved success confirmation before a pausable incoming-call phone with Seif or «السايس»; answers retain existing ending dialogue/scoring. Real-account signup/export not verified; frontend not published.
