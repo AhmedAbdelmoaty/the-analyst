@@ -34,9 +34,13 @@ interface ProgressTimelineProps {
 export const ProgressTimeline = ({ currentScreen }: ProgressTimelineProps) => {
   const currentIdx = STAGES.findIndex((s) => s.key === currentScreen);
 
+  const current = STAGES[currentIdx];
   return (
+    <>
+    {/* Phones: the platform buttons cover the top-left, so show a compact pill on the right instead of the full strip. */}
+    {current && <div className="fixed right-3 top-[calc(env(safe-area-inset-top,0px)_+_0.75rem)] z-40 flex min-h-[44px] items-center gap-1.5 rounded-full border border-game-line bg-game-paper/95 px-3 text-xs font-bold text-game-ink shadow-sm backdrop-blur-md sm:hidden" aria-label={`المرحلة ${currentIdx + 1} من ${STAGES.length}: ${current.label}`}><span aria-hidden>{current.icon}</span><span>{current.label}</span><span className="text-game-muted">{currentIdx + 1}/{STAGES.length}</span></div>}
     <motion.div
-      className="fixed top-0 left-0 right-0 z-40 border-b border-game-line bg-game-paper/95 px-2 py-1.5 text-game-ink shadow-sm shadow-game-charcoal/10 backdrop-blur-md"
+      className="fixed top-0 left-0 right-0 z-40 hidden sm:block border-b border-game-line bg-game-paper/95 px-2 py-1.5 text-game-ink shadow-sm shadow-game-charcoal/10 backdrop-blur-md"
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.5 }}
@@ -70,5 +74,6 @@ export const ProgressTimeline = ({ currentScreen }: ProgressTimelineProps) => {
         })}
       </div>
     </motion.div>
+    </>
   );
 };

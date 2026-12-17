@@ -269,3 +269,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.26;b
 .mute{top:calc(58px + env(safe-area-inset-top))!important}
 @media(max-width:640px){.mute{top:calc(54px + env(safe-area-inset-top))!important}}
 @media(max-width:900px){.mission-hud{top:calc(max(4px,env(safe-area-inset-top)) + 54px)!important}}
+
+/* Review fixes: readable tags/stars/separators in OS dark mode, 44px touch targets */
+.btn.ghost .tag{color:#6b6783}
+.stars .off{color:#c8bda8}
+.crumbs span.sep{color:#cdbf9f}
+.mute{width:44px!important;height:44px!important}
+.hud-button,.hud-energy,.mission-hud .timer{min-height:44px;height:44px}
+.hud-button b{font-size:.75rem}
+.progress-reset{min-height:44px;padding:10px 14px}

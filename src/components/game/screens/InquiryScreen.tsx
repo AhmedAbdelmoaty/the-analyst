@@ -385,7 +385,7 @@ export const InquiryScreen = ({ onComplete, onSafeCheckpoint }: InquiryScreenPro
         </motion.div>
       </AnimatePresence>
 
-      <div className="fixed top-4 right-4 z-20 flex gap-1 sm:gap-1.5">
+      <div className="fixed top-[calc(env(safe-area-inset-top,0px)_+_4.25rem)] right-4 z-20 flex gap-1 sm:top-4 sm:gap-1.5">
         {progressDots.map((i) => (
           <motion.div key={i} className={`h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full transition-colors ${i < state.questionsUsed ? "bg-primary" : i === state.questionsUsed ? "bg-primary/60 ring-2 ring-primary/30" : "bg-muted"}`} />
         ))}
@@ -399,7 +399,7 @@ export const InquiryScreen = ({ onComplete, onSafeCheckpoint }: InquiryScreenPro
           <motion.button
             key="restart-btn"
             onClick={() => setShowRestartConfirm(true)}
-            className="fixed top-16 left-4 z-[55] flex items-center gap-2 rounded-full border border-game-line bg-game-paper px-4 py-2.5 text-xs font-bold text-game-ink shadow-lg shadow-black/20 transition-all hover:scale-105 hover:border-primary hover:text-primary"
+            className="fixed top-[calc(env(safe-area-inset-top,0px)_+_7rem)] left-4 z-[55] flex min-h-[44px] items-center gap-2 rounded-full border border-game-line bg-game-paper px-4 py-2.5 text-xs sm:top-16 font-bold text-game-ink shadow-lg shadow-black/20 transition-all hover:scale-105 hover:border-primary hover:text-primary"
             initial={{ opacity: 0, y: -10 }}
             animate={{
               opacity: 1,
@@ -453,7 +453,7 @@ export const InquiryScreen = ({ onComplete, onSafeCheckpoint }: InquiryScreenPro
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowRestartConfirm(false)}
-                  className="imp-outline flex-1 rounded-lg px-4 py-2 text-sm font-bold transition-colors hover:border-primary hover:text-primary"
+                  className="imp-outline min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-bold transition-colors hover:border-primary hover:text-primary"
                 >
                   لا، كمل
                 </button>

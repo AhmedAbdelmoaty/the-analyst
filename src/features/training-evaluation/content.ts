@@ -6,39 +6,39 @@ export interface Line { who: Speaker; text: string; mood?: Mood; thought?: boole
 
 export const VOICE_DURATIONS: Record<string, number> = {
   // Seif briefing
-  "seif-brief-1.wav": 6.25,
-  "seif-brief-2.wav": 15.25,
+  "seif-brief-1.mp3": 6.25,
+  "seif-brief-2.mp3": 15.25,
   // Sayes parking
-  "sayes-park.wav": 9.48,
-  "sayes-ask.wav": 1.4,
-  "sayes-later.wav": 3.55,
-  "sayes-ten.wav": 3.4,
-  "sayes-fifty.wav": 8.55,
+  "sayes-park.mp3": 9.48,
+  "sayes-ask.mp3": 1.4,
+  "sayes-later.mp3": 3.55,
+  "sayes-ten.mp3": 3.4,
+  "sayes-fifty.mp3": 8.55,
   // Meeting: Tarek & Player
-  "tarek-1.wav": 2.3,
-  "player-1.wav": 3.9,
-  "tarek-2.wav": 12.55,
-  "tarek-3.wav": 10.95,
-  "player-2.wav": 5.3,
+  "tarek-1.mp3": 2.3,
+  "player-1.mp3": 3.9,
+  "tarek-2.mp3": 12.55,
+  "tarek-3.mp3": 10.95,
+  "player-2.mp3": 5.3,
   // Endings: Seif win
-  "seif-win.wav": 13.6,
+  "seif-win.mp3": 13.6,
   // Endings: Sayes call cheap
-  "sayes-loss-1.wav": 7.75,
-  "sayes-loss-2.wav": 30.9,
-  "sayes-loss-3.wav": 9.85,
+  "sayes-loss-1.mp3": 7.75,
+  "sayes-loss-2.mp3": 30.9,
+  "sayes-loss-3.mp3": 9.85,
   // Endings: Sayes call fifty
-  "sayes-fifty-loss-1.wav": 4.9,
-  "sayes-fifty-loss-2.wav": 30.7,
-  "sayes-fifty-loss-3.wav": 9.9,
+  "sayes-fifty-loss-1.mp3": 4.9,
+  "sayes-fifty-loss-2.mp3": 30.7,
+  "sayes-fifty-loss-3.mp3": 9.9,
   // Mid-game Sayes popup
-  "sayes-popup-later.wav": 12.65,
-  "sayes-popup-paid.wav": 9.43,
-  "sayes-popup-ten.wav": 11.03,
-  "sayes-popup-ten-paid.wav": 6.89,
-  "sayes-popup-fifty-wrong.wav": 10.59,
-  "sayes-popup-fifty.wav": 5.42,
-  "sayes-popup-paid-correct.wav": 2.75,
-  "sayes-timeout.wav": 1.5,
+  "sayes-popup-later.mp3": 12.65,
+  "sayes-popup-paid.mp3": 9.43,
+  "sayes-popup-ten.mp3": 11.03,
+  "sayes-popup-ten-paid.mp3": 6.89,
+  "sayes-popup-fifty-wrong.mp3": 10.59,
+  "sayes-popup-fifty.mp3": 5.42,
+  "sayes-popup-paid-correct.mp3": 2.75,
+  "sayes-timeout.mp3": 1.5,
 };
 
 export const TITLE = "Training Evaluation";
@@ -48,20 +48,20 @@ export const BRIEF: Line[] = [{
   who: "seif",
   mood: "thinking",
   text: "دلوقتي الشركة عندنا متعاقدة مع شركة تدريب وقدمولنا كورس لمجموعتين من الموظفين من نفس الإدارة",
-  voice: "seif-brief-1.wav",
+  voice: "seif-brief-1.mp3",
 }, {
   who: "seif",
   mood: "thinking",
   text: "تقييم المجموعة الأولى طلع 90% وبعدها لما المجموعة التانية أخدوا الكورس التقييم طلع 78%، ودلوقتي مش عارفين نجدد لنفس الشركة ولا نغيرها.. روح لطارق مدير التدريب افهم منه الصورة كاملة وقولي شايف الصح إيه.",
-  voice: "seif-brief-2.wav",
+  voice: "seif-brief-2.mp3",
 }];
 
 export const MEETING: Line[] = [
-  { who: "tarek", mood: "happy", text: "يا مرحب يا مرحب.. إيه الأخبار؟", voice: "tarek-1.wav" },
-  { who: "player", text: "تمام يا أستاذ طارق.. احكيلي كده القصة كلها من الأول خليني افهم.", voice: "player-1.wav" },
-  { who: "tarek", mood: "confident", text: "شوف يا سيدي, احنا اتعاقدنا مع شركة تدريب لمجموعتين من نفس الادارة, المجموعة الاولى كان تقيمها 90% وبعد شهر المجموعة التانية أخدت الكورس وتقييمهم كان 78%", voice: "tarek-2.wav" },
-  { who: "tarek", mood: "confident", text: "الاستبيان ده اتعمل في آخر محاضرة، وطبعاً زي ما أنت عارف بنحاول نملاه مع أكبر عدد ممكن من الناس، وواضح إن التقييم قل في المجموعة التانية عن الأولى.. عايز أعرف ليه التقييم قل.", voice: "tarek-3.wav" },
-  { who: "player", text: "تمام يا أستاذ طارق، هدخل مكتبي أراجع الأرقام وارجع لمستر سيف بالتوصية المظبوطة.", voice: "player-2.wav" },
+  { who: "tarek", mood: "happy", text: "يا مرحب يا مرحب.. إيه الأخبار؟", voice: "tarek-1.mp3" },
+  { who: "player", text: "تمام يا أستاذ طارق.. احكيلي كده القصة كلها من الأول خليني افهم.", voice: "player-1.mp3" },
+  { who: "tarek", mood: "confident", text: "شوف يا سيدي, احنا اتعاقدنا مع شركة تدريب لمجموعتين من نفس الادارة, المجموعة الاولى كان تقيمها 90% وبعد شهر المجموعة التانية أخدت الكورس وتقييمهم كان 78%", voice: "tarek-2.mp3" },
+  { who: "tarek", mood: "confident", text: "الاستبيان ده اتعمل في آخر محاضرة، وطبعاً زي ما أنت عارف بنحاول نملاه مع أكبر عدد ممكن من الناس، وواضح إن التقييم قل في المجموعة التانية عن الأولى.. عايز أعرف ليه التقييم قل.", voice: "tarek-3.mp3" },
+  { who: "player", text: "تمام يا أستاذ طارق، هدخل مكتبي أراجع الأرقام وارجع لمستر سيف بالتوصية المظبوطة.", voice: "player-2.mp3" },
 ];
 
 export const THOUGHTS = {
@@ -171,7 +171,7 @@ export const WIN: Ending = {
     who: "seif",
     mood: "happy",
     text: "الله ينور عليك! هو ده الشغل المظبوط.. فكرت صح وبدأت بالسؤال الصح، مغرقتش في الداتا والأرقام وخلاص ولحقت الشركة من قرار كارثي كان هيكلفنا تغيير شركة تدريب ممتازة!",
-    voice: "seif-win.wav",
+    voice: "seif-win.mp3",
   }],
 };
 
@@ -206,38 +206,38 @@ export const SAYES_NAME = "سايس الشارع";
 export const SAYES_PARK = "اكسر كله وارجع يا باشا، ارجع ارجع، كمان شوية... كمان... تمام كدا يا باشا!";
 export const SAYES_ASK = "حاسبني على الباركنج يا باشا.";
 export const SAYES_CHOICES = [
-  { pay: "later" as const, text: "هحاسبك لما أرجع.", pose: "smug" as SayesPose, voice: "sayes-later.wav", reply: ["ماشي يا باشا... إنت كدا فهلوي وبتشغّل دماغك يعني!"] },
-  { pay: "ten" as const, text: "خد 10 جنيه", pose: "disgusted" as SayesPose, voice: "sayes-ten.wav", reply: ["إيه ده يا باشا؟! 10 جنيه؟! أعمل بيها إيه دي؟"] },
-  { pay: "fifty" as const, text: "خد 50 جنيه", pose: "smart" as SayesPose, voice: "sayes-fifty.wav", reply: ["ربنا ينور بصيرتك يا باشا! استنى أقولك حاجة... متتسحلش في الداتا يا باشا، واسأل صح... الإجابة في الداتا الناقصة."] },
+  { pay: "later" as const, text: "هحاسبك لما أرجع.", pose: "smug" as SayesPose, voice: "sayes-later.mp3", reply: ["ماشي يا باشا... إنت كدا فهلوي وبتشغّل دماغك يعني!"] },
+  { pay: "ten" as const, text: "خد 10 جنيه", pose: "disgusted" as SayesPose, voice: "sayes-ten.mp3", reply: ["إيه ده يا باشا؟! 10 جنيه؟! أعمل بيها إيه دي؟"] },
+  { pay: "fifty" as const, text: "خد 50 جنيه", pose: "smart" as SayesPose, voice: "sayes-fifty.mp3", reply: ["ربنا ينور بصيرتك يا باشا! استنى أقولك حاجة... متتسحلش في الداتا يا باشا، واسأل صح... الإجابة في الداتا الناقصة."] },
 ];
 export const SAYES_POPUP = {
-  fifty: { pose: "whistle" as SayesPose, text: "الله ينور عليك يا باشا كمل زي ما إنت.. طريق السلامة يا أبو شيماء", voice: "sayes-popup-fifty.wav", auto: true },
+  fifty: { pose: "whistle" as SayesPose, text: "الله ينور عليك يا باشا كمل زي ما إنت.. طريق السلامة يا أبو شيماء", voice: "sayes-popup-fifty.mp3", auto: true },
   fiftyWrong: {
     pose: "whistle" as SayesPose,
     text: "يا باشا الصفارة دي عشان تفوق! فاكر الـ 50 جنيه؟ قولتلك متتسحلش واسأل صح.. بص على اللي ناقص مش اللي معروض قدامك ومترصص في الجداول!",
-    voice: "sayes-popup-fifty-wrong.wav",
+    voice: "sayes-popup-fifty-wrong.mp3",
   },
   paidCorrect: {
     pose: "smart" as SayesPose,
     text: "أنت صح ابعت التوصية بسرعة",
-    voice: "sayes-popup-paid-correct.wav",
+    voice: "sayes-popup-paid-correct.mp3",
   },
   later: {
     pose: "money" as SayesPose,
     text: "يا باشا شكلك نسيتني في الزحمة! طب ظبّطني وأنا هروّق عليك بنصيحة تخلّصك من ورطة مستر سيف دي.. هتدفع ولا تكمل بفهلوتك؟",
-    voice: "sayes-popup-later.wav",
+    voice: "sayes-popup-later.mp3",
     pay: "ادفعله الـ 50 جنيه",
     paid: "يا عيني عليك وعلى كرمك! خد السر: متتسحلش في الداتا، واسأل صح.. الإجابة في الداتا الناقصة يا باشا!",
-    paidVoice: "sayes-popup-paid.wav",
+    paidVoice: "sayes-popup-paid.mp3",
     skip: "كمّل بفهلوتك ومن غير ما تدفع",
   },
   ten: {
     pose: "disgusted" as SayesPose,
     text: "العشرة جنيه بتاعتك دي متجيبش كيس شيبسي في الغلا ده يا باشا! كمّلهم 50 وأنا أديك سر الشغلانة اللي هيعديك زي الشعرة من العجين.. ها؟",
-    voice: "sayes-popup-ten.wav",
+    voice: "sayes-popup-ten.mp3",
     pay: "كمّلهم 50 جنيه",
     paid: "هو دا الكلام المظبوط! متتسحلش في الداتا، واسأل صح.. الإجابة في الداتا الناقصة!",
-    paidVoice: "sayes-popup-ten-paid.wav",
+    paidVoice: "sayes-popup-ten-paid.mp3",
     skip: "لا.. هي الـ 10 دي ورضا أوي",
   },
 };
@@ -250,18 +250,18 @@ export interface SayesCallLine {
 /** Loss/timeout call from the parking attendant; the wording depends only on what the player paid him. */
 export const SAYES_LOSS_CALL: Record<"cheap" | "fifty", SayesCallLine[]> = {
   cheap: [
-    { text: "يا فهلوي.. من أول ما قلتلي حأحاسبك لما أرجع وانا قلت عليك فهلوي ومش حتعرف تكسب في اللعبة هههههه", voice: "sayes-loss-1.wav" },
-    { text: "افهم يا بيه. أصلا انت محددتش المشكلة صح ولو ركزت مش حتلاقي اي دليل ان المجموعة الأولى أحسن من الثانية أو العكس. انت أخذت كلام أستاذ طارق مسلم بيه ان التقييم قل. بس التقييم مقلش أصلا لان البيانات اتجمعت غلط لان فيه 40% من المجموعة الأولى مردوش أصلا على الاستبيان علشان مكملوش الكورس لاخر محاضرة الي تم فيها التقييم . فانت كده اخدت تقييمات الي كملوا الكورس مش الي انسحبوا والي في الغالب مكنوش مبسوطين وده الي بنسميه لامؤاخذه ب selection bias", voice: "sayes-loss-2.wav" },
-    { text: "انت وقعت يا بيه ضحية انحيازاتك المعرفية ولو بدأت بالبيانات فدي غلطة تانية لان البيانات أصلا مش بتتكلم وده خليك تقع لامؤاخذه في ال data immersion", voice: "sayes-loss-3.wav" },
+    { text: "يا فهلوي.. من أول ما قلتلي حأحاسبك لما أرجع وانا قلت عليك فهلوي ومش حتعرف تكسب في اللعبة هههههه", voice: "sayes-loss-1.mp3" },
+    { text: "افهم يا بيه. أصلا انت محددتش المشكلة صح ولو ركزت مش حتلاقي اي دليل ان المجموعة الأولى أحسن من الثانية أو العكس. انت أخذت كلام أستاذ طارق مسلم بيه ان التقييم قل. بس التقييم مقلش أصلا لان البيانات اتجمعت غلط لان فيه 40% من المجموعة الأولى مردوش أصلا على الاستبيان علشان مكملوش الكورس لاخر محاضرة الي تم فيها التقييم . فانت كده اخدت تقييمات الي كملوا الكورس مش الي انسحبوا والي في الغالب مكنوش مبسوطين وده الي بنسميه لامؤاخذه ب selection bias", voice: "sayes-loss-2.mp3" },
+    { text: "انت وقعت يا بيه ضحية انحيازاتك المعرفية ولو بدأت بالبيانات فدي غلطة تانية لان البيانات أصلا مش بتتكلم وده خليك تقع لامؤاخذه في ال data immersion", voice: "sayes-loss-3.mp3" },
   ],
   fifty: [
-    { text: "في ايه يا بيه.. عمال أقولك بص على الداتا الناقصة وانت مش معايا خالص", voice: "sayes-fifty-loss-1.wav" },
-    { text: "افهم يا بيه. أصلا انت محددتش المشكلة صح ولو ركزت مش حتلاقي اي دليل ان المجموعة الأولى أحسن من الثانية أو العكس. انت أخذت كلام أستاذ طارق مسلم بيه ان التقييم قل. بس التقييم مقلش أصلا لان البيانات اتجمعت غلط لان فيه 40% من المجموعة الأولى مردوش أصلا على الاستبيان علشان مكملوش الكورس لاخر محاضرة الي تم فيها التقييم . فانت كده اخدت تقييمات الي كملوا الكورس مش الي انسحبوا واللي في الغالب مكنوش مبسوطين وده الي بنسميه لامؤاخذه ب selection bias", voice: "sayes-fifty-loss-2.wav" },
-    { text: "انت وقعت يا بيه ضحية انحيازاتك المعرفية ولو بدأت بالبيانات فدي غلطة تانية لان البيانات أصلا مش بتتكلم وده خليك تقع لامؤاخذه في ال data immersion", voice: "sayes-fifty-loss-3.wav" },
+    { text: "في ايه يا بيه.. عمال أقولك بص على الداتا الناقصة وانت مش معايا خالص", voice: "sayes-fifty-loss-1.mp3" },
+    { text: "افهم يا بيه. أصلا انت محددتش المشكلة صح ولو ركزت مش حتلاقي اي دليل ان المجموعة الأولى أحسن من الثانية أو العكس. انت أخذت كلام أستاذ طارق مسلم بيه ان التقييم قل. بس التقييم مقلش أصلا لان البيانات اتجمعت غلط لان فيه 40% من المجموعة الأولى مردوش أصلا على الاستبيان علشان مكملوش الكورس لاخر محاضرة الي تم فيها التقييم . فانت كده اخدت تقييمات الي كملوا الكورس مش الي انسحبوا واللي في الغالب مكنوش مبسوطين وده الي بنسميه لامؤاخذه ب selection bias", voice: "sayes-fifty-loss-2.mp3" },
+    { text: "انت وقعت يا بيه ضحية انحيازاتك المعرفية ولو بدأت بالبيانات فدي غلطة تانية لان البيانات أصلا مش بتتكلم وده خليك تقع لامؤاخذه في ال data immersion", voice: "sayes-fifty-loss-3.mp3" },
   ],
 };
 export const SAYES_TIMEOUT_CALL: SayesCallLine[] = [
-  { text: "الديدلاين خلص يا باشا", voice: "sayes-timeout.wav" },
+  { text: "الديدلاين خلص يا باشا", voice: "sayes-timeout.mp3" },
 ];
 
 export const BOOTH_MESSAGE = "لو عايز تعرف الحل بشكل مفصل تعالى الـ Booth";

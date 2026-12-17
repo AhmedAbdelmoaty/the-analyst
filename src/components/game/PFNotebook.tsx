@@ -181,10 +181,10 @@ export const PFNotebook = () => {
                 {tab === "notes" && (
                   notes.length === 0 ? (
                     <div className="text-center py-12">
-                      <p className="text-muted-foreground text-sm" dir="rtl">
+                      <p className="text-game-muted text-sm" dir="rtl">
                         مفيش ملاحظات لسه.
                       </p>
-                      <p className="text-muted-foreground text-xs mt-2" dir="rtl">
+                      <p className="text-game-muted text-xs mt-2" dir="rtl">
                         الملاحظات المهمة هتتضاف هنا تلقائيًا أثناء المقابلة.
                       </p>
                     </div>
@@ -209,7 +209,7 @@ export const PFNotebook = () => {
                             </p>
                             <button
                               onClick={() => removeNote(note.roundId)}
-                              className="shrink-0 p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
+                              aria-label="حذف الملاحظة" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded text-game-muted transition-colors hover:bg-destructive/10 hover:text-destructive opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:min-h-0 sm:min-w-0 sm:p-1"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -224,10 +224,10 @@ export const PFNotebook = () => {
                 {tab === "reports" && (
                   collectedReports.length === 0 ? (
                     <div className="text-center py-12">
-                      <p className="text-muted-foreground text-sm" dir="rtl">
+                      <p className="text-game-muted text-sm" dir="rtl">
                         مفيش تقارير لسه.
                       </p>
-                      <p className="text-muted-foreground text-xs mt-2" dir="rtl">
+                      <p className="text-game-muted text-xs mt-2" dir="rtl">
                         لما أستاذ هشام يسلّمك تقرير، هتلاقيه هنا تقدر ترجعله أي وقت.
                       </p>
                     </div>

@@ -8,8 +8,8 @@ export function SettingsButton({ onClick, className = "" }: { onClick: () => voi
   return <GameButton className={`te-settings ${className}`} aria-label="إعدادات اللعبة" title="إعدادات اللعبة" onClick={onClick}><Settings aria-hidden /></GameButton>;
 }
 
-export function GameOptions({ open, title = "إعدادات اللعبة", onResume, onHome, onRestart, onPause }: {
-  open: boolean; title?: string; onResume: () => void; onHome: () => void; onRestart: () => void; onPause?: () => void;
+export function GameOptions({ open, title = "إعدادات اللعبة", onResume, onHome, onRestart, onPause, resumeBlockedLabel }: {
+  open: boolean; title?: string; onResume: () => void; onHome: () => void; onRestart: () => void; onPause?: () => void; resumeBlockedLabel?: string;
 }) {
   const [confirm, setConfirm] = useState(false);
   useEffect(() => { if (!open) setConfirm(false); }, [open]);
@@ -20,7 +20,7 @@ export function GameOptions({ open, title = "إعدادات اللعبة", onRes
       {confirm ? <><Dialog.Description id="te-restart-description">تقدم الجولة الحالية هيتحذف، وهترجع لبداية اللعبة.</Dialog.Description>
         <div className="te-options-actions"><GameButton className="primary" onClick={() => { setConfirm(false); onRestart(); }}><RotateCcw />أيوه، ابدأ من الأول</GameButton><GameButton className="secondary" onClick={() => setConfirm(false)}>لا، ارجع للخيارات</GameButton></div>
       </> : <div className="te-options-actions">
-        <GameButton className="primary" onClick={onResume}><Play />متابعة اللعب</GameButton>
+        <GameButton className="primary" onClick={onResume} disabled={Boolean(resumeBlockedLabel)}><Play />{resumeBlockedLabel ?? "متابعة اللعب"}</GameButton>
         {onPause && <GameButton className="secondary" onClick={onPause}><Pause />إيقاف مؤقت</GameButton>}
         <GameButton className="secondary" onClick={onHome}><Home />العودة إلى الألعاب</GameButton>
         <GameButton className="secondary" onClick={() => setConfirm(true)}><RotateCcw />إعادة اللعبة من البداية</GameButton>

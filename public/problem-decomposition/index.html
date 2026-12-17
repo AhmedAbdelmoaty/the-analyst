@@ -495,21 +495,54 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   }
   function hideBubble(){bubble.hidden=true;actor.hidden=true;DR.hide=0;}
   function primeVoice(){}
+  var voiceBlobs={};
+  /* Download every voice line in the background (one at a time, with retries) so a line is played from memory, never streamed on a weak connection. */
+  function prefetchVoices(){
+    if(!window.fetch||!window.URL||!URL.createObjectURL) return;
+    var keys=Object.keys(VOICE),i=0;
+    (function next(){
+      if(i>=keys.length) return;
+      var file=VOICE[keys[i++]].file,tries=0;
+      if(voiceBlobs[file]){next();return;}
+      (function go(){
+        fetch(VOICE_DIR+file).then(function(r){if(!r.ok) throw new Error('http');return r.blob();})
+          .then(function(b){voiceBlobs[file]=URL.createObjectURL(b);next();})
+          .catch(function(){if(++tries<4) setTimeout(go,1500*tries);else next();});
+      })();
+    })();
+  }
+  setTimeout(prefetchVoices,300);
   function playVoice(key,onstart,onend){
     hush();
     var meta=VOICE[key];if(!meta) return;
-    var started=false,done=false;
+    var started=false,done=false,attempts=0;
     function begin(){if(started) return;started=true;if(onstart) onstart();}
     function finish(){if(done) return;done=true;setVoicePlaying(false);if(onend) onend();}
     function fallback(){setVoicePlaying(false);begin();voiceTimers.push(setTimeout(finish,meta.ms));}
     if(!sound){fallback();return;}
-    try{
-      var tr=new Audio(VOICE_DIR+meta.file);voiceTrack=tr;tr.preload='auto';tr.volume=1;
-      tr.addEventListener('playing',function(){if(voiceTrack!==tr) return;setVoicePlaying(true);begin();},{once:true});
-      tr.addEventListener('ended',function(){if(voiceTrack!==tr) return;voiceTrack=null;finish();},{once:true});
-      tr.addEventListener('error',function(){if(voiceTrack!==tr||started) return;fallback();},{once:true});
-      var pr=tr.play();if(pr&&pr.catch) pr.catch(function(){if(voiceTrack!==tr||started) return;fallback();});
-    }catch(e){fallback();}
+    /* A line that has not started in 7s is requested again (up to 3 tries); text-only is the last resort, so the scene can never hang. */
+    function retry(tr){
+      if(voiceTrack!==tr||started) return;
+      try{tr.pause();}catch(e){}
+      if(++attempts>=3){fallback();return;}
+      launch();
+    }
+    function launch(){
+      try{
+        var tr=new Audio(voiceBlobs[meta.file]||(VOICE_DIR+meta.file));voiceTrack=tr;tr.preload='auto';tr.volume=1;
+        tr.addEventListener('playing',function(){if(voiceTrack!==tr) return;setVoicePlaying(true);begin();voiceTimers.push(setTimeout(function(){if(voiceTrack===tr) finish();},meta.ms+8000));},{once:true});
+        tr.addEventListener('ended',function(){if(voiceTrack!==tr) return;voiceTrack=null;finish();},{once:true});
+        tr.addEventListener('error',function(){retry(tr);},{once:true});
+        voiceTimers.push(setTimeout(function(){retry(tr);},7000));
+        var pr=tr.play();
+        if(pr&&pr.catch) pr.catch(function(err){
+          if(voiceTrack!==tr||started) return;
+          if(err&&err.name==='NotAllowedError'){fallback();return;}
+          retry(tr);
+        });
+      }catch(e){fallback();}
+    }
+    launch();
   }
   function powerRise(){
     if(!sound) return;
@@ -1614,8 +1647,24 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     }catch(e){}
     lastHistorySignature=sig;
   }
+  /* In-page confirmation (the browser's built-in confirm is silently suppressed in some in-app browsers). */
+  var confirmDialog=null;
+  function askConfirm(message,onYes){
+    if(!confirmDialog){
+      confirmDialog=document.createElement('dialog');
+      confirmDialog.setAttribute('aria-label','تأكيد');
+      confirmDialog.style.cssText='border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);max-width:340px;width:90%;padding:20px;text-align:center';
+      confirmDialog.innerHTML='<p data-msg style="margin:0 0 16px;font-weight:700;line-height:1.7"></p><div style="display:flex;gap:10px;justify-content:center"><button class="btn" data-ans="yes" style="min-height:44px">أيوه</button><button class="btn ghost" data-ans="no" style="min-height:44px">لأ</button></div>';
+      document.body.appendChild(confirmDialog);
+      confirmDialog.addEventListener('click',function(e){var b=e.target.closest('[data-ans]');if(!b) return;var yes=b.dataset.ans==='yes',cb=confirmDialog._yes;confirmDialog._yes=null;confirmDialog.close();if(yes&&cb) cb();});
+      confirmDialog.addEventListener('cancel',function(){confirmDialog._yes=null;});
+    }
+    confirmDialog.querySelector('[data-msg]').textContent=message;
+    confirmDialog._yes=onYes;
+    if(!confirmDialog.open) confirmDialog.showModal();
+  }
   function leaveCurrentMission(ask){
-    if(ask&&!window.confirm('تسيب المهمة الحالية وترجع للرئيسية؟')) return false;
+    if(ask){askConfirm('تسيب المهمة الحالية وترجع للرئيسية؟',function(){leaveCurrentMission(false);});return false;}
     G.view='home';L=null;S={};
     hush();drawSky(null);render();window.scrollTo({top:0,behavior:motionScroll});
     return true;
@@ -1688,7 +1737,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       settingsDialog.innerHTML='<h2>إعدادات اللعبة</h2><button class="btn" data-setting="sound">الصوت</button><button class="btn ghost" data-setting="restart">ابدأ من جديد</button><button class="btn" data-setting="close">كمّل اللعب</button>';
       settingsDialog.style.cssText='border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);max-width:340px;width:90%;padding:20px;text-align:center';
       document.body.appendChild(settingsDialog);
-      settingsDialog.addEventListener('click',function(e){var button=e.target.closest('[data-setting]');if(!button)return;var action=button.dataset.setting;if(action==='sound'){muteBtn.click();button.textContent=sound?'الصوت: شغّال':'الصوت: مقفول';}if(action==='close')settingsDialog.close();if(action==='restart'&&window.confirm('تبدأ اللعبة من جديد؟ ده هيمسح تقدم اللعبة دي بس.'))restartPlatform();});
+      settingsDialog.addEventListener('click',function(e){var button=e.target.closest('[data-setting]');if(!button)return;var action=button.dataset.setting;if(action==='sound'){muteBtn.click();button.textContent=sound?'الصوت: شغّال':'الصوت: مقفول';}if(action==='close')settingsDialog.close();if(action==='restart')askConfirm('تبدأ اللعبة من جديد؟ ده هيمسح تقدم اللعبة دي بس.',restartPlatform);});
       settingsDialog.addEventListener('close',function(){setPlatformPause(false);});
     }
     settingsDialog.querySelector('[data-setting="sound"]').textContent=sound?'الصوت: شغّال':'الصوت: مقفول';

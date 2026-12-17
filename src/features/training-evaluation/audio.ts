@@ -1,5 +1,6 @@
 import parkingWhistleAsset from "./assets/parking-whistle.mp3.asset.json";
 import streetTrafficAsset from "./assets/street-traffic.mp3.asset.json";
+import { assetUrl } from "./assetLoader";
 
 let muted = false;
 let bgmAudio: HTMLAudioElement | null = null;
@@ -12,7 +13,7 @@ const effects = new Set<HTMLAudioElement>();
 let voicePosition: { file: string; time: number } | null = null;
 
 export function audioPosition() {
-  return currentVoice ? { file: currentVoice.src.split("/").pop() ?? "", time: currentVoice.currentTime } : voicePosition;
+  return currentVoice ? { file: currentVoice.dataset.voice ?? "", time: currentVoice.currentTime } : voicePosition;
 }
 export function restoreVoicePosition(value: unknown) {
   if (value && typeof value === "object" && "file" in value && "time" in value && typeof value.file === "string" && typeof value.time === "number") voicePosition = { file: value.file, time: value.time };
@@ -40,8 +41,8 @@ export function preloadVoices(files: string[]) {
   if (typeof Audio === "undefined") return;
   for (const file of files) {
     if (voices.has(file)) continue;
-    const sound = new Audio(`${AUDIO}${file}`); sound.preload = "auto";
-    voices.set(file, sound); sound.load();
+    const sound = new Audio(assetUrl(`${AUDIO}${file}`)); sound.preload = "auto"; sound.dataset.voice = file;
+    voices.set(file, sound);
   }
 }
 const BGM_NORMAL_VOL = 0.6;
@@ -87,7 +88,8 @@ export function playVoice(file: string, onEnded?: () => void) {
   }
 
   preloadVoices([file]);
-  const sound = voices.get(file) ?? new Audio(`${AUDIO}${file}`);
+  const sound = voices.get(file) ?? new Audio(assetUrl(`${AUDIO}${file}`));
+  sound.dataset.voice = file;
   sound.currentTime = 0;
   currentVoice = sound;
   sound.volume = 0.95;
@@ -121,7 +123,7 @@ function duckBgm(durationMs = 900) {
 function playUrl(url: string, volume = 0.5, duck = true) {
   if (muted || suspended || typeof Audio === "undefined") return;
   if (duck) duckBgm();
-  const sound = new Audio(url);
+  const sound = new Audio(assetUrl(url));
   sound.volume = volume;
   sound.muted = muted;
   effects.add(sound);
@@ -136,7 +138,7 @@ function play(file: string, volume = 0.5, duck = true) {
 export function startStreetAmbience() {
   streetWanted = true;
   if (typeof Audio === "undefined") return;
-  streetAudio ??= new Audio(streetTrafficAsset.url);
+  streetAudio ??= new Audio(assetUrl(streetTrafficAsset.url));
   streetAudio.loop = true;
   streetAudio.volume = 0.7;
   streetAudio.muted = muted;
@@ -152,7 +154,7 @@ export function stopStreetAmbience() {
 
 export function startBgm() {
   if (suspended || typeof Audio === "undefined") return;
-  bgmAudio ??= new Audio(`${AUDIO}bgm.mp3`);
+  bgmAudio ??= new Audio(assetUrl(`${AUDIO}bgm.mp3`));
   bgmAudio.loop = true;
   bgmAudio.volume = BGM_NORMAL_VOL;
   bgmAudio.muted = muted;
@@ -167,7 +169,7 @@ export function stopBgm() {
 
 export function startRingtone() {
   if (muted || suspended || typeof Audio === "undefined") return () => {};
-  const sound = new Audio("/sounds/interaction_phone_ringtone.mp3");
+  const sound = new Audio(assetUrl("/sounds/interaction_phone_ringtone.mp3"));
   sound.loop = true;
   sound.volume = 0.8;
   effects.add(sound);

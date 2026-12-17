@@ -52,7 +52,7 @@ export function RunProvider({ userId, children }: { userId: string; children: Re
     }
   }, []);
   const ownerKey = `the-analyst:training-evaluation:owner:${userId}`;
-  const token = useRef(crypto.randomUUID());
+  const token = useRef(typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
   const claim = useCallback(() => { owns.current = true; setOtherTab(false);
     try { localStorage.setItem(ownerKey, token.current); } catch { /* save warning handles storage */ }
   }, [ownerKey]);

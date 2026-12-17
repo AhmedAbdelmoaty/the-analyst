@@ -17,6 +17,7 @@ import { GameOptions, SettingsButton } from "./GameOptions";
 import { IncomingCall } from "./IncomingCall";
 import { NarrativeLine, SceneGate } from "./Narrative";
 import { preloadVoices } from "./audio";
+import { retryAssetLoad, startAssetLoad, useAssetLoad } from "./assetLoader";
 import "./game.css";
 import { RunProvider, useActiveTimer, useRuntime, useSavedState } from "./runtime";
 import { useNavigate } from "react-router-dom";
@@ -81,7 +82,12 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, [isIntro, pause]);
-  useEffect(() => { preloadAll(PRELOAD_GROUPS.start); preloadVoices([...BRIEF, ...MEETING, ...WIN.lines].flatMap(l => l.voice ? [l.voice] : []).concat(["sayes-park.wav", "sayes-ask.wav", "sayes-timeout.wav"], SAYES_CHOICES.map(c => c.voice), Object.values(SAYES_LOSS_CALL).flatMap(lines => lines.map(l => l.voice)))); }, []);
+  const assets = useAssetLoad();
+  const assetLabel = assets.failed ? "النت ضعيف — اضغط لإعادة التحميل" : `جاري تجهيز الصوت والصور… ${Math.round(assets.progress * 100)}%`;
+  useEffect(() => { startAssetLoad(); }, []);
+  // After a failed download keep trying in the background, so Start/Resume never stay blocked until a manual tap.
+  useEffect(() => { if (!assets.failed) return; const id = window.setTimeout(retryAssetLoad, 4000); return () => clearTimeout(id); }, [assets.failed]);
+  useEffect(() => { if (!assets.ready) return; preloadAll(PRELOAD_GROUPS.start); preloadVoices([...BRIEF, ...MEETING, ...WIN.lines].flatMap(l => l.voice ? [l.voice] : []).concat(["sayes-park.mp3", "sayes-ask.mp3", "sayes-timeout.mp3"], SAYES_CHOICES.map(c => c.voice), Object.values(SAYES_LOSS_CALL).flatMap(lines => lines.map(l => l.voice)))); }, [assets.ready]);
   useEffect(() => { if (state.phase === "brief" || state.phase === "road") preloadAll(PRELOAD_GROUPS.road); if (state.phase === "meeting") preloadAll(PRELOAD_GROUPS.meeting); if (state.phase === "office") { preloadAll(PRELOAD_GROUPS.office); preloadAll(PRELOAD_GROUPS.endings); } }, [state.phase]);
   const cine: CineKey | null = state.phase === "intro" ? null
     : state.phase === "brief" ? "briefing"
@@ -100,7 +106,7 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
       {state.phase !== "intro" && <Hud state={state} muted={muted} elapsed={elapsed} timerVisible={timerVisible} onMute={() => setMute((v) => !v)} onSettings={openSettings} />}
       <AnimatePresence mode="wait">
         <motion.main key={`${state.phase}-${state.view}`} className="g-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
-          {state.phase === "intro" && <Cover go={() => { resumeAudio(); startBgm(); sfx.tap(); travel({ type: "start" }); onStart?.(); }} />}
+          {state.phase === "intro" && <Cover ready={assets.ready} label={assetLabel} onBlocked={assets.failed ? retryAssetLoad : undefined} go={() => { resumeAudio(); startBgm(); sfx.tap(); travel({ type: "start" }); onStart?.(); }} />}
           {state.phase === "brief" && (briefComplete ? <SceneGate label="روح لمكتب التدريب" onGo={() => travel({ type: "next", phase: "brief", line: state.line })} /> : <Dialogue line={BRIEF[state.line] ?? BRIEF[0] ?? { who: "seif", text: "" }} index={state.line} total={BRIEF.length} onPrevious={state.line > 0 ? () => dispatch({ type: "previous", phase: "brief", line: state.line }) : undefined} onNext={() => state.line + 1 < BRIEF.length ? dispatch({ type: "next", phase: "brief", line: state.line }) : setBriefComplete(true)} nextLabel="التالي" />)}
           {state.phase === "road" && <Road step={roadStep} setStep={setRoadStep} whistlePlayed={roadWhistlePlayed} onWhistle={markRoadWhistle} pay={(pay) => dispatch({ type: "paySayes", pay })} next={() => travel({ type: "next", phase: "road", line: state.line })} />}
           {state.phase === "meeting" && <Dialogue line={MEETING[state.line] ?? MEETING[0] ?? { who: "tarek", text: "" }} index={state.line} total={MEETING.length} onPrevious={state.line > 0 ? () => dispatch({ type: "previous", phase: "meeting", line: state.line }) : undefined} onNext={() => dispatch({ type: "next", phase: "meeting", line: state.line })} nextLabel="التالي" />}
@@ -111,7 +117,7 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
       <AnimatePresence>{fade && <motion.div className="g-dip" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .35 }} />}</AnimatePresence>
       </div>
       {unavailable && <p className="g-save-warning" role="alert">الحفظ مش متاح في المتصفح ده. ماتقفلش اللعبة قبل ما تخلص.</p>}
-      <GameOptions open={paused} title={otherTab ? "اللعبة مفتوحة في صفحة تانية" : exitPrompt ? "الخروج من اللعبة" : settingsOpen ? "إعدادات اللعبة" : "اللعبة متوقفة مؤقتاً"} onResume={() => { setSettingsOpen(false); resume(); }} onHome={exit} onRestart={restart} onPause={settingsOpen ? () => setSettingsOpen(false) : undefined} />
+      <GameOptions open={paused} title={otherTab ? "اللعبة مفتوحة في صفحة تانية" : exitPrompt ? "الخروج من اللعبة" : settingsOpen ? "إعدادات اللعبة" : "اللعبة متوقفة مؤقتاً"} resumeBlockedLabel={assets.ready ? undefined : assetLabel} onResume={() => { if (!assets.ready) return; setSettingsOpen(false); resume(); }} onHome={exit} onRestart={restart} onPause={settingsOpen ? () => setSettingsOpen(false) : undefined} />
     </div>
   );
 }
@@ -129,7 +135,7 @@ function Hud({ state, muted, elapsed, timerVisible, onMute, onSettings }: { stat
   return <header className="g-hud"><div className="g-hud-tools"><SettingsButton onClick={onSettings} /><GameButton aria-label={muted ? "تشغيل الصوت" : "كتم الصوت"} onClick={onMute}>{muted ? <VolumeX /> : <Volume2 />}</GameButton></div><div className="g-hud-place"><small>{TITLE}</small><b>{STATION[state.phase]}</b></div>{timerVisible ? <div className={`g-timer is-counting${elapsed <= 30 ? " is-low" : ""}${elapsed <= 10 ? " is-critical" : ""}`} role="timer" aria-label={`الوقت المتبقي ${minutes} دقيقة و${seconds} ثانية`}><small>الوقت المتبقي</small><b>{minutes}:{seconds}</b><i aria-hidden><em /></i></div> : null}</header>;
 }
 
-function Cover({ go }: { go: () => void }) {
+function Cover({ go, ready, label, onBlocked }: { go: () => void; ready: boolean; label: string; onBlocked?: () => void }) {
   return (
     <section className="g-cover">
       <motion.h1
@@ -163,8 +169,10 @@ function Cover({ go }: { go: () => void }) {
       </div>
       <motion.button
         className="g-btn primary big g-cover-start-btn"
-        onClick={go}
-        dir="ltr"
+        onClick={ready ? go : onBlocked}
+        aria-disabled={!ready && !onBlocked}
+        data-loading={!ready || undefined}
+        dir={ready ? "ltr" : "rtl"}
         initial={{ y: 20, opacity: 0, scale: 0.96 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.06, y: -2 }}
@@ -177,7 +185,7 @@ function Cover({ go }: { go: () => void }) {
           damping: 24,
         }}
       >
-        Start now
+        {ready ? "Start now" : label}
       </motion.button>
     </section>
   );
@@ -197,7 +205,7 @@ function useSyncedTypewriter(text: string, voice?: string) {
     const tick = () => {
       const sound = getCurrentVoice();
       if (voice && !fallback) {
-        if (sound?.src.endsWith(voice) && sound.duration > 0) setShown(Math.min(chars.length, Math.ceil(sound.currentTime / sound.duration * chars.length)));
+        if (sound?.dataset.voice === voice && sound.duration > 0) setShown(Math.min(chars.length, Math.ceil(sound.currentTime / sound.duration * chars.length)));
         else if (!sound) setShown(chars.length);
       } else setShown(Math.min(chars.length, Math.ceil((1 - left / duration) * chars.length)));
     };
@@ -227,7 +235,7 @@ function ParkingLine({ played, onWhistle, onNext }: { played: boolean; onWhistle
     return () => window.clearTimeout(id);
   }, [paused, played, onWhistle]);
   if (!voiceReady) return <div className="g-stage center" role="status" aria-label="صفارة السايس" />;
-  return <NarrativeLine text={SAYES_PARK} voice="sayes-park.wav" name={SAYES_NAME} image={SAYES_ART.whistle} onNext={onNext} />;
+  return <NarrativeLine text={SAYES_PARK} voice="sayes-park.mp3" name={SAYES_NAME} image={SAYES_ART.whistle} onNext={onNext} />;
 }
 
 function Road({ step, setStep, whistlePlayed, onWhistle, pay, next }: { step: RoadStep; setStep: (s: RoadStep) => void; whistlePlayed: boolean; onWhistle: () => void; pay: (p: "later" | "ten" | "fifty") => void; next: () => void }) {
@@ -239,7 +247,7 @@ function Road({ step, setStep, whistlePlayed, onWhistle, pay, next }: { step: Ro
   if (step === "arrive" && choice) return <SceneGate label="الدخول لمكتب التدريب" onGo={next} />;
   if (step === "park") return <ParkingLine played={whistlePlayed} onWhistle={onWhistle} onNext={() => setStep("ask")} />;
   if (step === "ask" || !choice) return <div className="g-road-conversation">
-    <NarrativeLine text={SAYES_ASK} voice="sayes-ask.wav" name={SAYES_NAME} image={SAYES_ART.money}
+    <NarrativeLine text={SAYES_ASK} voice="sayes-ask.mp3" name={SAYES_NAME} image={SAYES_ART.money}
       autoAdvance={!choicesReady || Boolean(choice)} canNext={!choicesReady || Boolean(choice)} transitionSound={Boolean(choice)}
       onPrevious={() => { setChoicesReady(false); setStep("park"); }} onNext={() => choice ? setStep("reply") : setChoicesReady(true)} />
     {choicesReady && !choice && <div className="g-sayes-choices" aria-label="اختيار حساب الباركنج">{SAYES_CHOICES.map(c => <GameButton key={c.pay} className="secondary" onClick={() => {

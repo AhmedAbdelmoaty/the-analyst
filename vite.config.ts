@@ -45,11 +45,21 @@ export default defineConfig(({ mode }) => ({
           },
         },
         {
-          urlPattern: ({ url }) => /^\/(?:__l5e|assets\/behind-dots|crack-the-code\/assets|decision-matrix\/assets|investigation-file\/assets|profit-paradox)\/.*\.(png|webp|jpg|jpeg|svg)$/.test(url.pathname),
+          urlPattern: ({ url }) => /^\/(?:__l5e|assets\/behind-dots|crack-the-code\/assets|decision-matrix\/assets|investigation-file\/assets|profit-paradox|training-evaluation)\/.*\.(png|webp|jpg|jpeg|svg)$/.test(url.pathname),
           handler: 'CacheFirst',
           options: {
             cacheName: 'analyst-static-media',
             expiration: { maxEntries: 150, maxAgeSeconds: 604800 },
+          },
+        },
+        {
+          // Training Evaluation audio is downloaded whole before play (assetLoader); cache it so repeat visits start instantly.
+          urlPattern: ({ url }) => /^\/(?:game-audio\/[^/]+|sounds\/interaction_phone_ringtone|__l5e\/.*)\.(mp3|ogg)$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'analyst-game-audio',
+            expiration: { maxEntries: 60, maxAgeSeconds: 604800 },
+            cacheableResponse: { statuses: [200] },
           },
         },
       ],
