@@ -12,6 +12,25 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const inRound = () => isGameRoute(location.pathname);
 
+/*
+ * An installed app often reopens straight onto the game route the player left. If an update that is found
+ * there always waited for the player to leave the game, an app that is closed from inside a game would keep
+ * reopening on the old version. Until the player touches this page (a tap, a key, focus moving into a game
+ * frame, or the app going to the background) nothing has been played in it yet, so the update applies at once:
+ * saved progress lives in storage and the game restores it after the reload.
+ */
+const BOOT_WINDOW_MS = 15000;
+let touched = false;
+if (typeof window !== 'undefined') {
+  const markTouched = () => { touched = true; };
+  window.addEventListener('pointerdown', markTouched, { once: true, capture: true });
+  window.addEventListener('keydown', markTouched, { once: true, capture: true });
+  window.addEventListener('blur', markTouched, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') markTouched(); });
+  window.setTimeout(markTouched, BOOT_WINDOW_MS);
+}
+const untouchedBoot = () => !touched;
+
 export const isUpdatePending = () => pending;
 export function subscribeUpdate(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
@@ -21,9 +40,9 @@ export function applyPendingUpdate() {
   void apply(true);
   return true;
 }
-/** Applies a pending update only when no round is on screen. */
+/** Applies a pending update only when no round is on screen, or when the app has just opened untouched. */
 export function applyUpdateIfSafe() {
-  if (!inRound()) return applyPendingUpdate();
+  if (!inRound() || untouchedBoot()) return applyPendingUpdate();
   return false;
 }
 

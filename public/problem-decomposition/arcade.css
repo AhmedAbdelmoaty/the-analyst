@@ -123,3 +123,22 @@
 .tile::before{display:none!important}
 .ev{padding-inline-start:48px!important;border:2px solid #8a6a2e!important;box-shadow:3px 5px 0 #8a6a2e!important;font-weight:700}
 .why-opts .btn,.opts .btn{text-align:center}
+/* ---- Home: the mission cards are the buttons ---- */
+.mission-card{appearance:none;display:flex;flex-direction:column;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:center;transition:transform .12s ease,box-shadow .12s ease}
+.mission-card:not([disabled]):active{transform:translateY(4px);box-shadow:0 1px 0 #0c0b2a}
+.mission-card .mc-title{display:block;padding:6px 6px 2px;font-weight:800;font-size:.85rem;color:#fff6dc;line-height:1.35}
+.mission-card .mc-cta{display:block;margin:4px 8px 8px;padding:6px 4px;border-radius:10px;font:400 1rem/1.2 "Lalezar","Almarai",sans-serif;background:linear-gradient(#ffe48a,#f2b632);color:#2a1d05;box-shadow:0 3px 0 #9a6a12}
+.mission-card.is-open{animation:mc-glow 1.8s ease-in-out infinite}
+.mission-card.is-done .mc-cta{background:linear-gradient(#9af0bf,#3fc47b);color:#0d3320;box-shadow:0 3px 0 #1c6a42}
+.mission-card.is-locked{cursor:not-allowed;border-color:#5b5786}
+.mission-card.is-locked .mc-cta{background:#3a3768;color:#c9c5ee;box-shadow:none}
+.mission-card[disabled]{opacity:1}
+@keyframes mc-glow{50%{box-shadow:0 5px 0 #0c0b2a,0 0 0 4px rgba(255,212,94,.35),0 0 22px rgba(255,212,94,.45)}}
+.home-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+.home-link{appearance:none;background:none;border:0;padding:8px 4px;color:#6b64a8;font:700 .85rem/1.3 "Almarai",sans-serif;text-decoration:underline;cursor:pointer}
+.final-trophy{font-size:3.2rem;text-align:center;line-height:1;filter:drop-shadow(0 6px 10px rgba(242,182,50,.55))}
+.final-summary h2,.final-summary .pts,.final-summary .final-stars{text-align:center}
+.final-cases{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.final-cases li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(44,39,87,.08);font-weight:800}
+.final-summary .outcome-actions{display:grid;gap:8px}
+@media(prefers-reduced-motion:reduce){.mission-card.is-open{animation:none}}

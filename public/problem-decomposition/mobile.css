@@ -1,0 +1,117 @@
+/* Phone layout layer (loaded last). Presentation only: no colour, order or effect here may hint at an answer.
+   Goals: the city scene and the mission bar stay on screen, nested frames give their room back to content,
+   and the next action is always visible without hunting for it. */
+@media(max-width:899px){
+  :root{--stage-h:clamp(128px,21vh,190px);--hud-h:54px}
+
+  /* ---- one flat surface instead of frame-in-frame-in-frame ---- */
+  html body .app{padding:4px 6px 90px!important;gap:0!important}
+  html body .play-column{margin-top:0!important;padding:0 2px 10px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  html body .play-column .panel.mt,html body .panel.mt{margin-top:8px!important}
+
+  /* ---- the city stays pinned at the top, compact ---- */
+  html body .stage{position:sticky!important;top:0!important;z-index:30;height:var(--stage-h)!important;max-height:none!important;overflow:hidden!important;
+    border-width:3px!important;border-bottom-width:5px!important;border-radius:0 0 18px 18px!important;margin:0 -6px!important;box-shadow:0 6px 14px rgba(0,0,0,.45)!important}
+  html body .stage svg#sky{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important}
+  html body .stage h1{font-size:1.2rem!important;top:8px!important}
+  html body .stage .round{top:auto!important;bottom:8px!important;inset-inline-start:8px!important;max-width:calc(100% - 70px)!important;font-size:.68rem!important;padding:3px 8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .mute{top:8px!important;width:38px!important;height:38px!important;font-size:.95rem!important}
+  .in-platform .mute{top:62px!important}
+  html body .actor{height:58%!important;width:auto!important;max-width:30%!important}
+  html body .bubble{bottom:auto!important;top:8px!important;font-size:.74rem!important;padding:6px 10px!important;max-width:62%!important;line-height:1.45!important}
+  .app:not([data-view="home"]) .stage h1{display:none}
+  /* outside home the title is hidden, so the sound button takes its corner and the speech bubbles keep clear of it
+     and of the platform menu button (top-left of the frame) */
+  html body .app:not([data-view="home"]) .mute{top:8px!important;inset-inline-end:auto!important;inset-inline-start:8px!important}
+  html body .app .bubble.tr{right:54px!important}
+  .in-platform .app .bubble:not(.tr){left:62px!important}
+  html body .bubble{max-width:calc(100% - 124px)!important}
+
+  /* ---- the mission bar sits right under the city and never leaves ---- */
+  html body .mission-hud{position:sticky!important;top:calc(var(--stage-h) - 2px)!important;z-index:29!important;display:flex!important;align-items:center!important;gap:6px!important;
+    width:auto!important;margin:0 -4px 8px!important;padding:6px 8px!important;min-height:var(--hud-h);box-sizing:border-box!important;
+    background:linear-gradient(#24225a,#1b1946)!important;border:0!important;border-radius:0 0 16px 16px!important;box-shadow:0 8px 14px rgba(0,0,0,.4)!important}
+  .in-platform .mission-hud{padding-left:8px!important}
+  html body .mission-hud>*{flex:none}
+  html body .hud-button{width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;display:grid!important;place-items:center;border-radius:13px!important;font-size:1.15rem}
+  html body .hud-button b{display:none!important}
+  html body .hud-energy{flex:1 1 auto!important;min-width:0!important;height:42px!important;min-height:42px!important;display:flex!important;align-items:center;gap:7px!important;padding:0 10px!important;border-radius:13px!important;justify-content:flex-start!important}
+  html body .hud-energy-label{flex:none;gap:4px!important}
+  html body .hud-crew-name{display:none!important}
+  html body .hud-energy-label strong{font-size:1.1rem!important}
+  /* crews shrink to fit: 9 never spill into the timer */
+  html body .mission-hud .breaker-rail{flex:1 1 auto;min-width:0;display:flex!important;gap:3px!important;overflow:hidden}
+  html body .mission-hud .breaker-rail .pip{flex:1 1 0!important;min-width:5px!important;max-width:15px!important;width:auto!important;height:12px!important;border-radius:8px 8px 3px 3px!important}
+  html body .mission-hud .timer{height:42px!important;min-height:42px!important;border-radius:13px!important;padding:0 10px 0 6px!important;padding-inline-start:40px!important}
+  html body .mission-hud .timer::before{width:26px!important;height:26px!important;inset-inline-start:7px!important}
+  html body .mission-hud .timer::after{inset-inline-start:15px!important}
+  html body .mission-hud .timer .tnum{font-size:1.2rem!important}
+
+  /* ---- breadcrumbs scroll with the page (the back button already lives in the bar) ---- */
+  html body .crumbs,html body .power-route{position:relative!important;top:auto!important;margin:0 0 6px!important;padding:3px 4px!important;font-size:.8rem!important;gap:3px!important;box-shadow:none!important}
+  html body .crumbs button{min-height:32px;padding:2px 8px!important;font-size:.8rem!important}
+
+  /* ---- the meter: one compact row instead of three nested boxes ---- */
+  html body .gauge-panel{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t f" "u f";align-items:center;column-gap:10px;row-gap:2px;
+    padding:8px 12px!important;background:linear-gradient(#262869,#191a4c)!important;border-color:#0f0e2b!important;box-shadow:0 4px 0 #0f0e2b,0 8px 14px rgba(0,0,0,.3)!important}
+  html body .gauge-panel h2{grid-area:t;margin:0!important;color:#fff3d6!important;font-size:1.02rem!important;line-height:1.3!important}
+  html body .gauge-panel .unit{grid-area:u;margin:0!important;color:#aab0e8!important;font-size:.68rem!important}
+  html body .gauge-panel .figs{grid-area:f;display:grid!important;grid-template-columns:auto auto;grid-auto-rows:auto;align-items:center;gap:3px 8px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  html body .gauge-panel .now{grid-row:1/3;font-size:1.9rem!important}
+  html body .gauge-panel .now::before{font-size:.6rem!important}
+  html body .gauge-panel .usual,html body .gauge-panel .diff{font-size:.72rem!important;padding:2px 8px!important;white-space:nowrap}
+
+  /* ---- copy, evidence and choices: same words, less air ---- */
+  html body .say{margin:6px 2px 4px!important;font-size:.88rem!important;line-height:1.55!important}
+  html body .clues{gap:6px!important;margin:8px 0 6px!important;padding-top:4px!important}
+  html body .clues li{padding:14px 10px 6px!important;font-size:.84rem!important}
+  html body .clue-label{top:-8px!important;font-size:.7rem!important;padding:1px 8px!important}
+  html body .clue-copy{line-height:1.5!important}
+  html body .opts{display:grid;gap:8px;margin-top:4px}
+  html body .opts .btn{margin:0!important;min-height:46px;padding:8px 10px!important;font-size:.92rem!important;border-radius:14px!important;box-shadow:0 4px 0 var(--arc-ink,#2c2757)!important}
+  html body .btn{min-height:46px;padding:8px 12px!important;font-size:.95rem!important}
+  html body .ev{padding:10px 12px!important;padding-inline-start:44px!important;font-size:.86rem!important;margin:8px 0!important}
+  html body .msg:not(:empty){margin:8px 0 0!important;padding:7px 10px!important;font-size:.85rem!important}
+
+  /* ---- cards ---- */
+  html body .grid{gap:8px!important;margin-top:6px!important}
+  html body .tile{min-height:58px!important;padding:7px 9px!important;border-radius:14px!important;box-shadow:0 4px 0 var(--arc-ink,#2c2757)!important}
+  html body .tile .n{font-size:.82rem!important}
+  html body .tile .ti{width:22px!important;height:22px!important;font-size:11px!important}
+  html body .tile .v{font-size:1.2rem!important}
+  html body .tile .u{font-size:.68rem!important;padding-inline-start:27px!important}
+  html body .tile .tag{font-size:.68rem!important}
+
+  /* ---- panels ---- */
+  html body .panel{padding:9px 11px!important;border-radius:16px!important}
+  html body .panel h2{font-size:1.1rem!important;margin-bottom:4px!important}
+  html body .panel p{margin:4px 0!important}
+
+  /* ---- results: compact, and the next step is always on screen ---- */
+  html body .outcome-panel .stars{font-size:1.6rem!important;margin:0!important}
+  html body .outcome-panel .pts{font-size:1.5rem!important;margin:0!important}
+  html body .found{margin:4px 0!important;padding-inline-start:18px!important;font-size:.82rem!important}
+  html body .lesson{padding:8px 10px!important;margin:6px 0!important;font-size:.88rem!important;line-height:1.55!important}
+  html body .outcome-actions{position:sticky!important;bottom:8px!important;z-index:5;margin-top:6px!important;padding-top:10px!important}
+
+  /* ---- home: everything fits on one screen ---- */
+  .app[data-view="home"]{--stage-h:clamp(160px,28vh,250px)}
+  html body .home-panel h2{font-size:1.12rem!important;min-height:38px;display:flex;align-items:center;padding-inline-end:46px}
+  html body .app #game .home-panel::after{top:12px!important;width:34px!important;height:34px!important;font-size:.95rem}
+  html body .home-panel>p{font-size:.86rem!important;line-height:1.55!important}
+  html body .mission-cards{gap:8px!important;margin:8px 0 4px!important}
+  html body .mission-card img{aspect-ratio:16/10!important}
+  html body .mission-card .mc-title{font-size:.8rem}
+}
+@media(max-width:899px) and (max-height:700px){
+  :root{--stage-h:clamp(118px,19vh,150px)}
+}
+/* Wide screens: the mission bar shares the same overflow-proof crews row (9 crews never collide with back/timer). */
+@media(min-width:900px){
+  html body .mission-hud{display:flex!important;align-items:center!important;gap:8px!important}
+  html body .mission-hud>*{flex:none}
+  html body .hud-energy{flex:1 1 auto!important;min-width:0!important;justify-content:flex-start!important}
+  html body .hud-crew-name{display:none!important}
+  html body .mission-hud .breaker-rail{flex:1 1 auto;min-width:0;display:flex!important;gap:3px!important;overflow:hidden}
+  html body .mission-hud .breaker-rail .pip{flex:1 1 0!important;min-width:5px!important;max-width:15px!important;width:auto!important}
+}

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مين طفّى المدينة؟</title>
-<link rel="stylesheet" href="fonts.css?v=20261217">
-<link rel="stylesheet" href="game-feel.css?v=20261217">
-<link rel="stylesheet" href="guided-tutorial.css?v=20261217">
-<script src="persistence.js?v=20261217"></script>
-<script src="scene-art.js?v=20261217"></script>
-<script src="game-images.js?v=20261217"></script>
+<link rel="stylesheet" href="fonts.css?v=20261218">
+<link rel="stylesheet" href="game-feel.css?v=20261218">
+<link rel="stylesheet" href="guided-tutorial.css?v=20261218">
+<script src="persistence.js?v=20261218"></script>
+<script src="scene-art.js?v=20261218"></script>
+<script src="game-images.js?v=20261218"></script>
 <style>
 :root{
   --bg:#E7EAF6; --surface:#FFFFFF; --ink:#141B3A; --muted:#56608A; --line:#C9CFE6;
@@ -293,13 +293,15 @@ button:focus-visible,.field:focus-visible{outline:3px solid var(--lamp);outline-
 html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,html[data-platform-paused="true"] *::after{animation-play-state:paused!important}
 .app{padding-bottom:80px}
 </style>
-<link rel="stylesheet" href="look.css?v=20261217">
-<link rel="stylesheet" href="arcade.css?v=20261217">
+<link rel="stylesheet" href="look.css?v=20261218">
+<link rel="stylesheet" href="arcade.css?v=20261218">
+<link rel="stylesheet" href="mobile.css?v=20261218">
+<link rel="stylesheet" href="scenes.css?v=20261218">
 </head>
 <body>
 <div class="app" id="app">
   <div class="stage" id="stage">
-    <svg id="sky" viewBox="0 0 360 250" role="img" aria-label="منظر المدينة بالليل"></svg>
+    <svg id="sky" viewBox="0 0 360 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="منظر المدينة بالليل"></svg>
     <h1 id="stageTitle">مين طفّى المدينة؟</h1>
     <div class="round" id="round"></div>
     <button class="mute" id="mute" aria-label="تشغيل أو كتم الصوت">🔊</button>
@@ -346,7 +348,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function fmt(n){return n.toLocaleString('en-US');}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function store(k,v){k=window.DCPersistence.prefix+k;try{if(v===undefined) return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
-  function loadProgress(){try{return Object.assign({tutorial_completed:false,level1_cleared:false,current_level:0},JSON.parse(store('problem_solver_progress')||'{}'));}catch(e){return {tutorial_completed:false,level1_cleared:false,current_level:0};}}
+  function loadProgress(){try{return Object.assign({tutorial_completed:false,level1_cleared:false,sales_cleared:false,current_level:0},JSON.parse(store('problem_solver_progress')||'{}'));}catch(e){return {tutorial_completed:false,level1_cleared:false,sales_cleared:false,current_level:0};}}
   function saveProgress(change){var progress=loadProgress();Object.keys(change).forEach(function(key){progress[key]=change[key];});store('problem_solver_progress',JSON.stringify(progress));return progress;}
 
   /* ---------- shared leaderboard (lights up only where the viewer may use it) ---------- */
@@ -934,9 +936,8 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
           'إلغاء عرض التقسيط بدون فوايد','صنف ناقص في المخازن','فرع واحد زباينه قلّت');})];
     });
   }
-  function level5(){return level4(pick(['product','branch','pay']));}
   var FEAT={why:true,shop:true,reflect:true};
-  var MAKERS=FEAT.shop?[level1,level2,level3,level4,level5]:[level1,level2,level3];
+  var MAKERS=FEAT.shop?[level1,level2,level3,level4]:[level1,level2,level3];
   var NL=MAKERS.length;
 
   /* ---------- state ---------- */
@@ -1039,12 +1040,12 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     ],
     business:[
       {who:'موظفة المحل',role:'cashier',t:'من الصبح وإحنا فاتحين، ومفيش حركة.',audio:'businessNoMovement'},
-      {who:'صاحب المحل',role:'shopkeeper',t:'المحل مفتوح من بدري ولسه أول فاتورة ما اتعملتش.',audio:'businessFirstInvoice'},
-      {who:'صاحب المحل',role:'shopkeeper',t:'الفرع ده كان شغال كويس الأسبوع اللي فات.',audio:'businessBranchLastWeek'},
+      {who:'مشرف الفروع',role:'shopkeeper',t:'المحل مفتوح من بدري ولسه أول فاتورة ما اتعملتش.',audio:'businessFirstInvoice'},
+      {who:'مشرف الفروع',role:'shopkeeper',t:'الفرع ده كان شغال كويس الأسبوع اللي فات.',audio:'businessBranchLastWeek'},
       {who:'راجل متعصب',role:'angryResident',t:'يا عم خلّصنا، الفروع مستنية، في حاجة مستخبية في التفاصيل.',audio:'businessDetails'},
-      {who:'صاحب المحل',role:'shopkeeper',t:'يا باشا! لو مش عارف، قول لنا نجيب حد يساعدنا!',audio:'businessAngryFindHelp'},
+      {who:'مشرف الفروع',role:'shopkeeper',t:'يا باشا! لو مش عارف، قول لنا نجيب حد يساعدنا!',audio:'businessAngryFindHelp'},
       {who:'زبونة',role:'customer',t:'معلش أنا هرجع أبص تاني بعد شوية.',audio:'businessCustomerReturn'},
-      {who:'صاحب المحل',role:'shopkeeper',t:'يا أستاذ إحنا مش هنقضي اليوم كله مستنيين كده.',audio:'businessWaiting'},
+      {who:'مشرف الفروع',role:'shopkeeper',t:'يا أستاذ إحنا مش هنقضي اليوم كله مستنيين كده.',audio:'businessWaiting'},
       {who:'موظفة المحل',role:'cashier',t:'من بدري وإحنا بنقول يمكن الدنيا تتحرك… مفيش فايدة.',audio:'businessNoHope'}
     ]
   };
@@ -1234,11 +1235,13 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(L&&!L.city&&v==='play'){bubble.hidden=true;actor.hidden=true;}
     if(v==='home') roundEl.textContent='';
     else if(v==='reflect'||v==='board') roundEl.textContent='المدينة منوّرة';
-    else roundEl.textContent='المهمة '+(G.li+1)+' من '+NL+': '+L.title;
+    else roundEl.textContent=missionLabel();
     paintScene();
   }
 
   /* ---------- rendering ---------- */
+  // Training, then the city case (2 missions), then the sales case (1 mission).
+  function missionLabel(){if(!L)return '';if(G.li===0)return 'تدريب: '+L.title;if(L.city)return 'أزمة المدينة · مهمة '+G.li+' من 2: '+L.title;return 'أزمة المبيعات: '+L.title;}
   function pips(){
     return '';
   }
@@ -1277,7 +1280,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     return '<section class="panel gauge-panel"><h2>'+esc(title)+'</h2><div class="figs">'+
       '<span class="now">'+fmt(n.actual)+'</span>'+
       '<span class="usual">المعتاد '+fmt(n.normal)+'</span>'+diffHtml(n)+
-      '</div><div class="unit">وحدة القياس: '+L.unit+'</div></section>';
+      '</div><div class="unit">'+L.unit+'</div></section>';
   }
   // Decorative icon by place/kind name only; it is the same for every option of a kind, so it never hints at the answer.
   var ICONS=[[/^شارع/,'🛣️'],[/^مبنى/,'🏢'],[/المصانع|مصانع/,'🏭'],[/وسط البلد/,'🏙️'],[/السكني/,'🏘️'],[/الميناء/,'⚓'],[/الجامعة/,'🎓'],[/^من |^الساعة/,'🕒'],[/البيوت|شقق|فيلات|سكن|عمارات/,'🏠'],[/المحلات|مولات|مطاعم|سوبرماركت|ورش/,'🏪'],[/^فرع/,'🏬'],[/^الدور/,'🏢'],[/لابتوب/,'💻'],[/موبايل/,'📱'],[/شاشات/,'🖥️'],[/إكسسوار/,'🎧'],[/^الفئة/,'🏷️'],[/كاش|في الفرع|عند الاستلام/,'💵'],[/بطاقات|خصم|ائتمان/,'💳'],[/تقسيط|^على /,'🧾'],[/محافظ|محفظة|QR/,'📲']];
@@ -1300,14 +1303,19 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
   function IMG(k){return (window.DC_IMG||{})[k]||'';}
   function charImg(k,cls){return '<img class="char-art '+(cls||'')+'" src="'+IMG(k)+'" alt="">';}
-  function renderHome(){
-    var progress=loadProgress(), lock=!G.learned;
-    return '<section class="panel mt"><h2>مستشفى المدينة على المولّد!</h2>'+
+ function renderHome(){
+    var progress=loadProgress(), learned=!!G.learned, city=!!progress.level1_cleared, sales=!!progress.sales_cleared;
+    var c1=!learned?{attr:' data-tutorial-start',cta:'▶ ابدأ المهمة'}:{attr:' data-act="mode" data-m="race"',cta:city?'✓ اتحلّت · العب تاني':'▶ ابدأ التحدي'};
+    var c2=!city?{attr:' disabled aria-disabled="true"',cta:'🔒 تتفتح بعد المدينة'}:{attr:' data-act="resume-sales"',cta:sales?'✓ اتحلّت · العب تاني':'▶ كمّل'};
+    var card=function(cls,img,title,o,state){return '<button type="button" class="mission-card '+cls+' is-'+state+'"'+o.attr+'><img src="'+IMG(img)+'" alt=""><span class="mc-title">'+title+'</span><span class="mc-cta">'+o.cta+'</span></button>';};
+    return '<section class="panel mt home-panel"><h2>مستشفى المدينة على المولّد!</h2>'+
       '<p>الكهربا قطعت عن المدينة ومولّد المستشفى بيخلص. دورك كمحلل تفكّك الأرقام وتكشف سبب العطل قبل فوات الأوان.</p>'+
-      '<div class="mission-cards"><figure class="mission-card"><img src="'+IMG('egyptian_blackout_original_hospital_clear')+'" alt=""><figcaption>المستوى 1: أزمة المدينة</figcaption></figure><figure class="mission-card'+(progress.level1_cleared?'':' is-locked')+'"><img src="'+IMG('retail_sales_crash_in_electronics_warehouse')+'" alt=""><figcaption>'+(progress.level1_cleared?'':'🔒 ')+'المستوى 2: أزمة المبيعات</figcaption></figure></div>'+
-      '<button class="btn '+(lock?'btn-hero':'ghost')+'" id="btn-practice" data-tutorial-start>'+(lock?'▶ ابدأ المهمة':'↺ العب التدريب تاني')+'</button>'+
-      (progress.level1_cleared?'<p class="progress-complete">✅ المستوى الأول: مكتمل</p><button class="btn" data-act="resume-sales">استكمال اللعب: أزمة المبيعات</button>':'<button class="btn '+(lock?'challenge-locked':'')+'" id="btn-challenge" data-act="mode" data-m="race"'+(lock?' disabled':'')+'>'+(lock?'🔒 وضع التحدي: المدينة ثم المبيعات (يفتح بعد التدريب)':'وضع التحدي')+'</button>')+
-      '<button class="progress-reset" data-act="reset-progress">إعادة تعيين التقدم</button></section>';
+      '<div class="mission-cards">'+
+        card('mc-city','egyptian_blackout_original_hospital_clear','المستوى 1: أزمة المدينة',c1,city?'done':'open')+
+        card('mc-sales','retail_sales_crash_in_electronics_warehouse','المستوى 2: أزمة المبيعات',c2,!city?'locked':(sales?'done':'open'))+
+      '</div>'+
+      '<div class="home-links">'+(learned?'<button type="button" class="home-link" data-tutorial-start>↺ العب التدريب تاني</button>':'')+
+      '<button type="button" class="home-link" data-act="reset-progress">إعادة تعيين التقدم</button></div></section>';
   }
 
   function renderPlay(){
@@ -1342,7 +1350,6 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       }else{
         h+='<p class="say note">قارن كل رقم بالمعتاد بتاعه، ودوس على اللي عايز تفكّكه'+(kids[0].zone!=null?'. تقدر كمان تدوس على الحي في صورة المدينة':'')+'.</p>';
       }
-      if(S.good) h+='<aside class="mayor-alert" role="status"><b>رئيس المدينة:</b> عاش! صلحنا سبب.. بس الاستهلاك لسه عالي والمستشفى في خطر! ارجع ودوّر على السبب التاني بسرعة!</aside>';
       h+='<div class="grid">'+kids.map(tile).join('')+'</div>';
       if(kids[0].inert) h+='<button class="btn" data-act="up" data-i="0">ارجع للأدلة وجرّب بُعد تاني</button>';
     }
@@ -1379,13 +1386,33 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function renderLost(){
     var shop=L&&!L.city;
     var title=shop?'البضاعة باظت والمحل بيخسر!':'المولد فصل والمستشفى ضلمت!';
-    var speakerName=shop?'أ/ طارق':'رئيس المدينة';
+    var speakerName=shop?'أ/ طارق':'رئيس الحي';
     var quote=shop?'«ضيعت شقايا يا باشا! البضاعة عَفّنت في المخازن وإنت بتقولي كله تمام؟! ركّز في الفروع اللي واقعة قبل ما نعلّق لافتة للإيجار!»':'«يا فالح! المستشفى غرقت في الضلمة والأجهزة وقفت وإنت لسه بتخمن؟! التحليل مش حادي بادي، بص في الأدلة الأول!»';
-    return '<section class="panel mt outcome-panel outcome-loss '+(shop?'outcome-loss-shop':'outcome-loss-city')+'">'+
-      '<h2 class="loss-title">'+title+'</h2><div class="loss-novel-stage"><div class="loss-avatar-box">'+charImg(shop?'03_defeat_furious_red':'04_defeat_furious_red')+'</div><div class="loss-speech-bubble"><span class="loss-speaker-badge">'+speakerName+'</span><p class="loss-quote-text">'+quote+'</p></div></div>'+
-      '<p class="lesson">'+(shop?'قارن أرقام الفروع والمنتجات بالمعتاد قبل ما تختار.':'اقرأ الأدلة كويس، وقارن الرقم بالمعتاد.. ما تفتحش كل مكان عشوائي.')+'</p><div class="outcome-actions"><button class="btn btn-loss-retry" data-auto-focus data-act="retry">'+(shop?'راجع الحسابات وجرّب تاني':'شغّل المولد وجرّب تاني')+'</button></div></section>';
+    return bossScene({tone:'loss',who:shop?'tarek':'mayor',bg:shop?'retail_sales_crash_in_electronics_warehouse':'moonlit_city_power_outage',img:shop?'03_defeat_furious_red':'04_defeat_furious_red',name:speakerName,text:quote,
+      body:'<h2 class="loss-title">'+title+'</h2><p class="lesson">'+(shop?'قارن أرقام الفروع والمنتجات بالمعتاد قبل ما تختار.':'اقرأ الأدلة كويس، وقارن الرقم بالمعتاد.. ما تفتحش كل مكان عشوائي.')+'</p>',
+      actions:'<button class="btn btn-loss-retry" data-auto-focus data-act="retry">'+(shop?'راجع الحسابات وجرّب تاني':'شغّل المولد وجرّب تاني')+'</button>'});
   }
-  function renderCityComplete(){return '<section class="city-cleared" role="status"><div class="city-cleared-medal">⭐⭐⭐<span>وسام محلل المدينة</span></div><div class="city-cleared-stage"><div class="city-cleared-mayor">'+charImg('06_victory_celebrating')+'</div><div class="city-cleared-speech"><b>رئيس المدينة</b><p>«الله ينور عليك يا بطل! المستشفى رجع لها النور والمرضى في أمان بفضلك!»</p></div></div><button class="btn city-cleared-button" data-act="ring">استلم الوسام 🏅</button></section>';}
+ function missionResult(){
+    var h=starsHtml(G.stars[G.li])+'<div class="pts">'+fmt(G.pts[G.li])+' نقطة</div>'+
+      '<p class="result-line">'+S.used+' تفكيكات (أقل عدد ممكن '+L.opt+')'+(race()?'، وفاضل '+S.secLeft+' ثانية':'')+'.</p><ul class="found">';
+    S.fixed.forEach(function(f){h+='<li>'+esc(f.where)+': '+esc(f.cause)+'.</li>';});
+    return h+'</ul><p class="lesson">'+esc(L.lesson)+'</p>';
+  }
+  function bossScene(o){
+    return '<section class="scene boss-scene boss-'+o.tone+' boss-'+o.who+'" role="status"><div class="scene-bg" aria-hidden="true" style="background-image:url(\''+IMG(o.bg)+'\')"></div><div class="scene-shade" aria-hidden="true"></div>'+
+      '<div class="scene-body"><div class="scene-bubble boss-bubble"><b>'+o.name+'</b><p>'+o.text+'</p></div>'+
+      '<div class="scene-cast"><div class="scene-char boss-char is-speaking">'+charImg(o.img)+'</div></div>'+
+      (o.body?'<div class="scene-panel boss-result">'+o.body+'</div>':'')+
+      '<div class="scene-actions boss-actions">'+o.actions+'</div></div></section>';
+  }
+  function renderCityComplete(){return bossScene({tone:'win',who:'mayor',bg:'moonlit_city_power_outage',img:'06_victory_celebrating',name:'رئيس الحي',
+    text:'«الله ينور عليك يا بطل! المستشفى رجع لها النور والمرضى في أمان بفضلك!»',
+    body:'<div class="boss-medal">⭐ وسام محلل المدينة</div>'+missionResult(),
+    actions:'<button class="btn" data-auto-focus data-act="ring">استلم الوسام 🏅</button>'});}
+  function renderSalesComplete(){return bossScene({tone:'win',who:'tarek',bg:'retail_sales_crash_in_electronics_warehouse',img:'04_victory_joyful_relief',name:'أ/ طارق',
+    text:'«الله ينور عليك يا أستاذ! عرفت العيب فين وليه، والفروع رجعت تبيع تاني. جميلك ده مش هنساه!»',
+    body:missionResult(),
+    actions:'<button class="btn" data-auto-focus data-act="final">شوف نتيجتك النهائية 🏆</button>'});}
   var CALL=[
     {who:'tarek',img:'02_intro_phone_explaining',name:'أ/ طارق',text:'ألو يا أستاذ! أنا طارق صاحب سلسلة معارض الأجهزة. سمعت إنك نوّرت المدينة… الحقني، مبيعات الفروع بتنهار ومش عارف ليه!'},
     {who:'analyst',img:'02_shopkeeper_call_listening',name:'المحلل',text:'اهدى يا أستاذ طارق، احكيلي: الرقم الإجمالي بيقول إيه؟ والفرق بيبان فين؟'},
@@ -1397,11 +1424,25 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function startRing(){if(!sound||platformPaused)return;try{if(!ringAudio){ringAudio=new Audio(IMG('ringtone'));ringAudio.loop=true;ringAudio.volume=.7;}ringAudio.currentTime=0;var p=ringAudio.play();if(p&&p.catch)p.catch(function(){});}catch(e){}if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);}
   function renderCall(){
     var st=G.callStep||0;
-    if(st===0) return '<section class="phone-call ringing" role="dialog" aria-label="مكالمة واردة"><div class="phone-device"><p class="call-label">مكالمة طارئة واردة… 📞</p><div class="call-avatar">'+charImg('01_intro_phone_panic')+'</div><h2>أ/ طارق</h2><p class="call-sub">صاحب سلسلة معارض الأجهزة</p><button class="btn call-answer" data-act="answer">🟢 رد على المكالمة</button></div></section>';
+    var bg='<div class="scene-bg" aria-hidden="true" style="background-image:url(\''+IMG('retail_sales_crash_in_electronics_warehouse')+'\')"></div><div class="scene-shade" aria-hidden="true"></div>';
+    if(st===0) return '<section class="scene call-scene ringing" role="dialog" aria-label="مكالمة واردة">'+bg+'<div class="scene-body"><p class="call-label">📞 مكالمة طارئة واردة…</p><div class="call-avatar"><i></i><i></i>'+charImg('01_intro_phone_panic')+'</div><h2 class="call-name">أ/ طارق</h2><p class="call-sub">صاحب سلسلة معارض الأجهزة</p><div class="scene-actions"><button class="btn call-answer" data-auto-focus data-act="answer">🟢 رد على المكالمة</button></div></div></section>';
     var b=CALL[st-1], last=st===CALL.length;
-    return '<section class="phone-call talking" role="dialog" aria-label="المكالمة"><div class="call-stage"><div class="call-char tarek'+(b.who==='tarek'?' is-speaking':'')+'">'+charImg(b.who==='tarek'?b.img:'02_intro_phone_explaining')+'</div><div class="call-char analyst'+(b.who==='analyst'?' is-speaking':'')+'">'+charImg(b.who==='analyst'?b.img:'02_shopkeeper_call_listening')+'</div></div><article class="call-bubble" data-speaker="'+b.who+'" key="'+st+'"><b>'+b.name+'</b><p>'+b.text+'</p>'+(last?'<button class="btn" data-act="start-sales">ابدأ أزمة المبيعات ➔</button>':'<button class="btn" data-act="call-next">كمّل</button>')+'</article></section>';
+    return '<section class="scene call-scene talking" role="dialog" aria-label="المكالمة" data-speaker="'+b.who+'">'+bg+'<div class="scene-body">'+
+      '<article class="scene-bubble call-bubble" data-speaker="'+b.who+'" key="'+st+'"><b>'+b.name+'</b><p>'+b.text+'</p></article>'+
+      '<div class="scene-cast"><div class="scene-char tarek'+(b.who==='tarek'?' is-speaking':'')+'">'+charImg(b.who==='tarek'?b.img:'02_intro_phone_explaining')+'</div><div class="scene-char analyst'+(b.who==='analyst'?' is-speaking':'')+'">'+charImg(b.who==='analyst'?b.img:'02_shopkeeper_call_listening')+'</div></div>'+
+      '<div class="scene-actions">'+(last?'<button class="btn" data-auto-focus data-act="start-sales">ابدأ أزمة المبيعات ➔</button>':'<button class="btn" data-auto-focus data-act="call-next">كمّل ←</button>')+'</div></div></section>';
   }
-  function renderFinalVictory(){var stars=G.stars.reduce(function(a,b){return a+b;},0),points=G.pts.reduce(function(a,b){return a+b;},0);return '<section class="panel mt outcome-panel outcome-win"><h2>كبير المحللين 👑</h2><div class="pts">'+fmt(points)+' نقطة</div><p>'+stars+' من '+((NL-1)*3)+' نجمة</p><div class="final-art">'+charImg('04_victory_joyful_relief')+'</div><p class="lesson">أنقذت المدينة وفهمت أزمة المبيعات. التحليل الصح يبدأ بالأدلة وينتهي بالسبب.</p><div class="outcome-actions"><button class="btn" data-auto-focus data-act="home">الرئيسية</button></div></section>';}
+ function renderFinalVictory(){
+    var sum=function(a,from,to){var t=0;for(var i=from;i<=to;i++)t+=a[i]||0;return t;};
+    var stars=sum(G.stars,1,NL-1), points=sum(G.pts,1,NL-1), max=(NL-1)*3;
+    return '<section class="scene final-scene" role="status"><div class="scene-bg" aria-hidden="true" style="background-image:url(\''+IMG('moonlit_city_power_outage')+'\')"></div><div class="scene-shade" aria-hidden="true"></div><div class="scene-body">'+
+      '<div class="final-hero"><div class="final-trophy" aria-hidden="true">🏆</div><h2>كبير المحللين 👑</h2>'+
+      '<div class="pts">'+fmt(points)+' نقطة</div><p class="final-stars">'+stars+' من '+max+' نجمة</p></div><div class="scene-panel final-summary">'+
+      '<ul class="final-cases"><li><span>أزمة المدينة</span><b>'+fmt(sum(G.pts,1,2))+' نقطة · '+sum(G.stars,1,2)+'/6 ⭐</b></li>'+
+      '<li><span>أزمة المبيعات</span><b>'+fmt(sum(G.pts,3,NL-1))+' نقطة · '+sum(G.stars,3,NL-1)+'/3 ⭐</b></li></ul>'+
+      '<p class="lesson">أنقذت المدينة وحلّيت أزمة المبيعات. التحليل الصح يبدأ بالأدلة وينتهي بالسبب.</p>'+
+      '</div><div class="scene-actions"><button class="btn" data-auto-focus data-act="again">العب التحدي من الأول</button><button class="btn ghost" data-act="home">الرئيسية</button></div></div></section>';
+  }
 
   var IDEAS=['الرقم العام ممكن يبان طبيعي وهو مخبّي مشكلة، فلازم أفكّكه.',
              'أختار بُعد التفكيك (مكان، وقت، نوع) حسب الأدلة، مش بالتخمين.',
@@ -1461,14 +1502,36 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function render(){
     if(G.view==='home'&&window.DCTutorialClose) window.DCTutorialClose();
     var v=G.view;
+    app.dataset.view=v;
     game.innerHTML=v==='home'?renderHome():v==='play'?renderPlay():v==='why'?renderWhy():
-      v==='won'?renderWon():v==='lost'?renderLost():v==='cityComplete'?renderCityComplete():v==='call'?renderCall():v==='final'?renderFinalVictory():v==='reflect'?renderReflect():renderBoard();
+      v==='won'?renderWon():v==='lost'?renderLost():v==='cityComplete'?renderCityComplete():v==='salesComplete'?renderSalesComplete():v==='call'?renderCall():v==='final'?renderFinalVictory():v==='reflect'?renderReflect():renderBoard();
     paintStage();
     paintHud();
     paintTimer();
+    document.documentElement.classList.toggle('scene-open',!!game.querySelector('.scene'));
+    if(v!=='play') closeMayorPop(false);
+    else if(S.good&&!S.goodShown){S.goodShown=true;showMayorPop();}
     revealNextAction();
     syncNavigationHistory();
     if(platformReady) persistPlatform();
+  }
+
+  // After the first cause is fixed the district head steps in once; a tap anywhere sends him away
+  // and the back button glows, because the second cause is in another branch.
+  var mayorPop=null, mayorPopTimer=0;
+  function closeMayorPop(hint){
+    clearTimeout(mayorPopTimer);
+    if(!mayorPop) return;
+    var el=mayorPop;mayorPop=null;el.classList.add('is-out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},260);
+    if(hint&&backNav){backNav.classList.add('pulse-back');setTimeout(function(){backNav.classList.remove('pulse-back');},5000);}
+  }
+  function showMayorPop(){
+    closeMayorPop(false);
+    var el=document.createElement('div');el.className='mayor-pop';el.setAttribute('role','status');
+    el.innerHTML='<div class="mayor-pop-char">'+charImg('02_intro_emphasizing')+'</div><div class="mayor-pop-bubble"><b>رئيس الحي</b><p>عاش! صلحنا سبب.. بس الاستهلاك لسه عالي والمستشفى في خطر! ارجع ودوّر على السبب التاني بسرعة!</p><span class="mayor-pop-tap">دوس في أي حتة ←</span></div>';
+    el.addEventListener('click',function(){closeMayorPop(true);});
+    document.body.appendChild(el);mayorPop=el;
+    mayorPopTimer=setTimeout(function(){closeMayorPop(true);},7000);
   }
 
   var lastRevealKey='';
@@ -1520,17 +1583,21 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     var st=starsFor(), firsts=S.fixed.filter(function(f){return f.first;}).length;
     G.stars[G.li]=st;
     G.pts[G.li]=st*100+firsts*50+S.secLeft*10;
-    G.view='won';
+    var caseEnd=G.mode!=='learn'&&(G.li===2||G.li===NL-1);
+    G.view=!caseEnd?'won':(L.city?'cityComplete':'salesComplete');
+    if(caseEnd&&L.city) saveProgress({tutorial_completed:true,level1_cleared:true,current_level:2});
+    if(caseEnd&&!L.city) saveProgress({tutorial_completed:true,level1_cleared:true,sales_cleared:true,current_level:3});
     if(G.mode==='learn'){G.learned=true;store('dc_learned','1');store('tutorial_completed','true');}
     hush();
-    if(L.city){
+    if(caseEnd){}
+    else if(L.city){
       var o=pick(CITY_WIN_LINES);
       playVoice(o.audio,function(){showBubble(o,true,0);},hideBubble);
     }else{
       var bo=pick([
         {who:'موظفة المحل',role:'cashier',t:'أهو البيع اتحرك تاني، الحمد لله، ربنا يكرمك يا باشا.',audio:'businessWin'},
-        {who:'صاحب المحل',role:'shopkeeper',t:'تسلم إيدك يا باشا، كده نقدر نكمّل اليوم بدل ما نقفله بخسارة.',audio:'businessWinSaveDay'},
-        {who:'صاحب المحل',role:'shopkeeper',t:'أهو الفروع بدأت تبيع تاني! ربنا يفتحها في وشّك يا راجل!',audio:'businessWinBranches'}
+        {who:'مشرف الفروع',role:'shopkeeper',t:'تسلم إيدك يا باشا، كده نقدر نكمّل اليوم بدل ما نقفله بخسارة.',audio:'businessWinSaveDay'},
+        {who:'مشرف الفروع',role:'shopkeeper',t:'أهو الفروع بدأت تبيع تاني! ربنا يفتحها في وشّك يا راجل!',audio:'businessWinBranches'}
       ]);
       playVoice(bo.audio,function(){showBubble(bo,true,0);},hideBubble);
     }
@@ -1578,7 +1645,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     L.remaining--;
     if(L.remaining<=0){win();return;}
     G.view='play';S.good=true;
-    S.msg='اتصلّح سبب، بس '+L.metric+' لسه بعيد عن المعتاد. فيه سبب تاني.';
+    S.msg='';
     sfx('fix');
   }
   function afterMove(){
@@ -1599,17 +1666,18 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(act==='next'){
       if(G.li===2){saveProgress({tutorial_completed:true,level1_cleared:true,current_level:2});G.view='cityComplete';render();window.scrollTo({top:0,behavior:motionScroll});return;}
       if(G.li<NL-1){startLevel(G.li+1);return;}
-      G.view='final';
+      G.view='salesComplete';
       render();window.scrollTo({top:0,behavior:motionScroll});return;
     }
+    if(act==='final'){saveProgress({sales_cleared:true});G.view='final';render();window.scrollTo({top:0,behavior:motionScroll});return;}
     if(act==='ring'){G.callStep=0;G.view='call';render();startRing();return;}
     if(act==='answer'){stopRing();G.callStep=1;render();return;}
     if(act==='call-next'){G.callStep=Math.min(CALL.length,(G.callStep||1)+1);render();return;}
-    if(act==='start-sales'||act==='resume-sales'){stopRing();saveProgress({tutorial_completed:true,level1_cleared:true,current_level:3});startLevel(3);return;}
+    if(act==='start-sales'||act==='resume-sales'){stopRing();G.mode='race';saveProgress({tutorial_completed:true,level1_cleared:true,current_level:3});startLevel(3);return;}
     if(act==='retry'){startLevel(G.li);return;}
     if(act==='compare'){var ta=document.getElementById('answer');G.answer=ta?String(ta.value||'').trim():'';G.compared=true;render();return;}
     if(act==='unlock'){G.learned=true;store('dc_learned','1');store('tutorial_completed','true');G.view='home';L=null;drawSky(null);render();return;}
-    if(act==='reset-progress'){store('problem_solver_progress',JSON.stringify({tutorial_completed:false,level1_cleared:false,current_level:0}));store('tutorial_completed','false');store('dc_learned','0');G.learned=false;G.view='home';L=null;drawSky(null);render();return;}
+    if(act==='reset-progress'){store('problem_solver_progress',JSON.stringify({tutorial_completed:false,level1_cleared:false,sales_cleared:false,current_level:0}));store('tutorial_completed','false');store('dc_learned','0');G.learned=false;G.view='home';L=null;drawSky(null);render();return;}
     if(act==='save'){
       var inp=document.getElementById('nick'), nm=inp?String(inp.value||'').trim().slice(0,20):'';
       if(!nm) nm='لاعب';
@@ -1704,6 +1772,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
   window.dcDebug={state:function(){return {G:G,S:S,L:L};}};
   window.DCTutorialBridge={
+    cue:function(){tone(880,0.06,'sine',0.035);tone(1320,0.09,'sine',0.03,0.06);},
     startTutorial:function(){G.mode='learn';G.pts=[0,0,0,0,0];G.stars=[0,0,0,0,0];startLevel(0);},
     startChallenge:function(){G.learned=true;store('dc_learned','1');store('tutorial_completed','true');saveProgress({tutorial_completed:true,current_level:1});G.mode='race';G.pts=[0,0,0,0,0];G.stars=[0,0,0,0,0];startLevel(1);}
   };
@@ -1713,11 +1782,11 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   /* True once the final victory was reached; leaving to the in-game home must not erase the completed state. */
   var finishedRun=false;
   var embedded=window.parent!==window;
-  function platformState(){return {canPause:inPlay()&&!platformPaused,paused:platformPaused&&!(settingsDialog&&settingsDialog.open),canSettings:!platformPaused,canRestart:true,progress:G.view==='final'||(finishedRun&&G.view==='home')?'complete':G.view==='home'?'new':'resumable'};}
+  function platformState(){return {canPause:inPlay()&&!platformPaused,paused:platformPaused&&!(settingsDialog&&settingsDialog.open),canSettings:!platformPaused,canRestart:true,progress:G.view==='final'||G.view==='salesComplete'||(finishedRun&&G.view==='home')?'complete':G.view==='home'?'new':'resumable'};}
   function notifyPlatform(type,id){if(embedded)window.parent.postMessage({channel:'the-analyst-game',version:1,type:type||'state',id:id,state:platformState()},location.origin);}
   function persistPlatform(){
     if(!platformReady)return;
-    if(G.view==='final')finishedRun=true;else if(G.view==='play')finishedRun=false;
+    if(G.view==='final'||G.view==='salesComplete')finishedRun=true;else if(G.view==='play')finishedRun=false;
     try{
       var remaining=S.deadline?Math.max(0,remMs()):null;
       store('snapshot',JSON.stringify({version:1,status:platformState().progress,remaining:remaining,graph:window.DCPersistence.pack({G:G,S:S,L:L})}));
@@ -1751,7 +1820,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function restartPlatform(){
     if(settingsDialog&&settingsDialog.open)settingsDialog.close();
     stopSamples();stopRing();
-    store('problem_solver_progress',JSON.stringify({tutorial_completed:false,level1_cleared:false,current_level:0}));
+    store('problem_solver_progress',JSON.stringify({tutorial_completed:false,level1_cleared:false,sales_cleared:false,current_level:0}));
     store('tutorial_completed','false');store('dc_learned','0');store('dc_guided_onboarding_v1','0');
     finishedRun=false;
     G={view:'home',mode:null,li:0,pts:[0,0,0,0,0],stars:[0,0,0,0,0],learned:false,answer:'',compared:false};S={};L=null;
@@ -1775,7 +1844,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     var snapshot=JSON.parse(store('snapshot')||'null');
     if(snapshot&&snapshot.version===1){
       var restored=window.DCPersistence.unpack(snapshot.graph);
-      if(restored.G&&['home','play','why','won','lost','cityComplete','call','final','reflect','board'].indexOf(restored.G.view)>=0&&restored.S&&Number.isInteger(restored.G.li)&&restored.G.li>=0&&restored.G.li<NL){
+      if(restored.G&&['home','play','why','won','lost','cityComplete','salesComplete','call','final','reflect','board'].indexOf(restored.G.view)>=0&&restored.S&&Number.isInteger(restored.G.li)&&restored.G.li>=0&&restored.G.li<NL){
         G=restored.G;S=restored.S;L=restored.L;
         finishedRun=snapshot.status==='complete';
         if(snapshot.remaining!==null&&Number.isFinite(snapshot.remaining)){S.deadline=Date.now()+snapshot.remaining;S.pausedAt=Date.now();}
@@ -1790,9 +1859,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
 })();
 </script>
-<script src="game-feel.js?v=20261217"></script>
-<script src="ambient-audio.js?v=20261217"></script>
-<script src="guided-tutorial.js?v=20261217"></script>
-<script src="arcade.js?v=20261217"></script>
+<script src="game-feel.js?v=20261218"></script>
+<script src="ambient-audio.js?v=20261218"></script>
+<script src="guided-tutorial.js?v=20261218"></script>
+<script src="arcade.js?v=20261218"></script>
 </body>
 </html>

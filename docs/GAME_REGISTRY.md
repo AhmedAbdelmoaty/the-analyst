@@ -64,7 +64,8 @@ Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, land
 - Tests: `tests/profit-paradox.test.mts`.
 
 ## Problem Decomposition — مين طفّى المدينة؟
-- Imported complete source from Problem Decomposition snapshot `04fe2358`, preserving all five internal levels, dialogue, scoring, randomization, sound and tutorial.
+- Imported complete source from Problem Decomposition snapshot `04fe2358`, preserving dialogue, scoring, randomization, sound and tutorial.
+- Structure (2026-12): training, then the city case with 2 challenge missions, then the sales case with 1 mission. The duplicate fifth sales maker was removed; the final shows the challenge total out of 9 stars. Each case ends on one boss scene (رئيس الحي / أ/ طارق). Progress tracks `level1_cleared` and `sales_cleared`; the home mission cards are the start buttons. Presentation layers load in order: inline → `game-feel.css` → `guided-tutorial.css` → `look.css` → `arcade.css` → `mobile.css` (phones) → `scenes.css` (character scenes).
 - Source: `public/problem-decomposition/`, `src/pages/ProblemDecompositionRoute.tsx`. All 19 project-scoped assets re-uploaded here.
 - Save: per-user v1 graph snapshot (shared tree/path identities), one-second active timer checkpoints; reload pauses until resumed. No legacy standalone progress is imported across users.
 - Controls: same-origin Home/Pause/Settings/Restart and final-result rating dock. No shared external leaderboard integration or Cloud mutation.
