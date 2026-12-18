@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مين طفّى المدينة؟</title>
-<link rel="stylesheet" href="fonts.css?v=20261218">
-<link rel="stylesheet" href="game-feel.css?v=20261218">
-<link rel="stylesheet" href="guided-tutorial.css?v=20261218">
-<script src="persistence.js?v=20261218"></script>
-<script src="scene-art.js?v=20261218"></script>
-<script src="game-images.js?v=20261218"></script>
+<link rel="stylesheet" href="fonts.css?v=20261219">
+<link rel="stylesheet" href="game-feel.css?v=20261219">
+<link rel="stylesheet" href="guided-tutorial.css?v=20261219">
+<script src="persistence.js?v=20261219"></script>
+<script src="scene-art.js?v=20261219"></script>
+<script src="game-images.js?v=20261219"></script>
 <style>
 :root{
   --bg:#E7EAF6; --surface:#FFFFFF; --ink:#141B3A; --muted:#56608A; --line:#C9CFE6;
@@ -114,9 +114,13 @@ body{
 .stage.on .bats,.stage.on .cloud,.stage.lit .bats,.stage.lit .cloud{opacity:0}
 .stage.on .wire{animation:run var(--t) linear forwards}
 .stage.on .spark{animation:pop .7s ease-out forwards}
-.stage.on .w{animation:flick .8s steps(1,end) var(--d) forwards}
-.stage.on .w.tv{animation-name:flickTv}
-.stage.on .st{animation:tw 1.4s ease-in-out var(--d) infinite alternate}
+.stage .lights{display:none}
+.stage.on .lights{display:inline}
+.stage .wl{fill:var(--lamp)}
+.stage .wl.tv{fill:#BFE3FF}
+.stage.on .wv{opacity:0;animation:flick .8s steps(1,end) var(--d) forwards}
+.stage.on .st{opacity:.9}
+.stage.on .stg{animation:tw 1.4s ease-in-out var(--d) infinite alternate}
 .stage.on .fw,.stage.party .fw{animation:boom 1.1s ease-out var(--d) 2 both}
 .stage.on h1,.stage.lit h1{color:#FFE9A8;text-shadow:0 0 18px rgba(255,194,71,.75)}
 .stage.lit .w{fill:var(--lamp)}
@@ -125,8 +129,7 @@ body{
 .stage.lit .st{opacity:.9}
 @keyframes run{to{transform:scaleX(1)}}
 @keyframes pop{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(7)}}
-@keyframes flick{0%{fill:var(--window)}15%{fill:#FFF3C4}28%{fill:var(--window)}42%{fill:#FFF3C4}52%{fill:var(--window)}66%,100%{fill:var(--lamp)}}
-@keyframes flickTv{0%{fill:var(--window)}20%{fill:#FFFFFF}35%{fill:var(--window)}60%,100%{fill:#BFE3FF}}
+@keyframes flick{0%{opacity:0}15%{opacity:1}28%{opacity:0}42%{opacity:1}52%{opacity:0}66%,100%{opacity:1}}
 @keyframes tw{from{opacity:.25}to{opacity:1}}
 @keyframes boom{0%{opacity:1;transform:scale(.08)}65%{opacity:1}100%{opacity:0;transform:scale(1)}}
 
@@ -278,11 +281,10 @@ button:focus-visible,.field:focus-visible{outline:3px solid var(--lamp);outline-
 @media(max-width:480px){.app{padding:8px 8px 25px}.stage h1{font-size:1.65rem}.stage .round{top:47px;font-size:.68rem}.actor{width:24%;height:44%}.bubble{font-size:.73rem;padding:6px 8px;max-width:68%}.grid{gap:8px}.tile{min-height:88px;padding:8px}.tile .v{font-size:1.5rem}}
 @media (prefers-reduced-motion: reduce){
   .stage,.stage .b,.stage .glow,.stage h1{transition:none}
-  .stage.on .w{animation:none;fill:var(--lamp)}
-  .stage.on .w.tv{fill:#BFE3FF}
+  .stage.on .wv{animation:none;opacity:1}
   .stage.on .wire{animation:none;transform:none}
   .stage.on .spark,.stage.on .fw,.stage.party .fw{animation:none}
-  .stage.on .st{animation:none;opacity:.9}
+  .stage.on .stg{animation:none}
   .stage.hot,.timer.hot .tnum,.app.shake{animation:none}
   .stage .bat,.stage .flap,.stage .cloud,.stage .hw,.bubble{animation:none}
   .tile:active{transform:none}
@@ -293,10 +295,10 @@ button:focus-visible,.field:focus-visible{outline:3px solid var(--lamp);outline-
 html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,html[data-platform-paused="true"] *::after{animation-play-state:paused!important}
 .app{padding-bottom:80px}
 </style>
-<link rel="stylesheet" href="look.css?v=20261218">
-<link rel="stylesheet" href="arcade.css?v=20261218">
-<link rel="stylesheet" href="mobile.css?v=20261218">
-<link rel="stylesheet" href="scenes.css?v=20261218">
+<link rel="stylesheet" href="look.css?v=20261219">
+<link rel="stylesheet" href="arcade.css?v=20261219">
+<link rel="stylesheet" href="mobile.css?v=20261219">
+<link rel="stylesheet" href="scenes.css?v=20261219">
 </head>
 <body>
 <div class="app" id="app">
@@ -591,8 +593,11 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     var out='<defs><radialGradient id="gl" cx="50%" cy="100%" r="100%">'+
       '<stop offset="0" stop-color="#FFC247" stop-opacity=".9"/><stop offset="1" stop-color="#FFC247" stop-opacity="0"/></radialGradient></defs>'+
       '<g class="sky-layer" data-feel-layer="far">';
-    for(var s=0;s<26;s++){
-      out+='<circle class="st" cx="'+ri(W)+'" cy="'+(4+ri(130))+'" r="'+(Math.random()<0.25?1.3:0.8)+'" style="--d:'+(Math.random()*1.5).toFixed(2)+'s"/>';
+    // Stars twinkle in three groups (three animations, not one per star) so phones stay smooth.
+    for(var sg=0;sg<3;sg++){
+      out+='<g class="stg" style="--d:'+(sg*0.5).toFixed(2)+'s">';
+      for(var s=0;s<9;s++) out+='<circle class="st" cx="'+ri(W)+'" cy="'+(4+ri(130))+'" r="'+(Math.random()<0.25?1.3:0.8)+'"/>';
+      out+='</g>';
     }
     out+='<circle class="halo" cx="76" cy="88" r="66"/><circle class="halo" cx="76" cy="88" r="40"/>'+
       '<circle class="moon" cx="76" cy="88" r="23"/>'+
@@ -603,6 +608,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       '<path class="depth-back" d="M0 171l19-23 20 13 20-31 27 22 21-36 25 23 20-18 31 27 22-25 24 18 23-34 28 25 21-16 26 30 33-22v100H0Z"/>'+
       '<path d="M0 208Q80 190 150 207T360 203v47H0Z" fill="#33375f" opacity=".7"/></g>'+
       '<g class="city-mid" data-feel-layer="mid">';
+    // Lit copies of the windows, bucketed by distance from the repaired spot: the light still runs
+    // outward along the wire, but as ~12 group animations instead of one per window.
+    var waves={};
     while(x<W){
       var w=23+ri(19), h=55+ri(98), z=Math.min(4,Math.floor((x+w/2)/72)), kind=ri(4), by=H-h;
       out+='<path d="M'+(x+w)+' '+by+'l5 7v'+(h-9)+'h-5Z" fill="#0d1437" opacity=".85"/>';
@@ -619,13 +627,17 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       for(var wy=H-h+8; wy<H-22; wy+=11){
         for(var wx=x+4; wx<x+w-6; wx+=8){
           if(Math.random()<0.78){
-            var d=Math.abs(wx-src)*speed+Math.random()*0.25;
-            out+='<rect class="w zz z'+z+(Math.random()<0.12?' tv':'')+'" x="'+wx+'" y="'+wy+'" width="4" height="6" style="--d:'+d.toFixed(2)+'s"/>';
+            var d=Math.abs(wx-src)*speed+Math.random()*0.25, cls=' zz z'+z+(Math.random()<0.12?' tv':''), key=Math.round(d/0.15);
+            out+='<rect class="w'+cls+'" x="'+wx+'" y="'+wy+'" width="4" height="6"/>';
+            (waves[key]=waves[key]||[]).push('<rect class="wl'+cls+'" x="'+wx+'" y="'+wy+'" width="4" height="6"/>');
           }
         }
       }
       x+=w+2;
     }
+    out+='<g class="lights" aria-hidden="true">';
+    Object.keys(waves).forEach(function(k){out+='<g class="wv" style="--d:'+(k*0.15).toFixed(2)+'s">'+waves[k].join('')+'</g>';});
+    out+='</g>';
     out+='<g class="street-life" data-feel-layer="front"><path class="street" d="M0 246h360v4H0Z"/><path class="street-line" d="M0 248h360"/>'+
       '<path class="tree-trunk" d="M54 244v-17M185 244v-20M290 244v-17"/>'+
       '<circle class="tree-top" cx="54" cy="226" r="9"/><circle class="tree-top" cx="185" cy="220" r="10"/><circle class="tree-top" cx="290" cy="226" r="9"/>'+
@@ -1277,10 +1289,11 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   }
   function panel(n){
     var title=n.kind==='dim'?L.rootName+' مفككة '+n.name:n.name;
-    return '<section class="panel gauge-panel"><h2>'+esc(title)+'</h2><div class="figs">'+
-      '<span class="now">'+fmt(n.actual)+'</span>'+
-      '<span class="usual">المعتاد '+fmt(n.normal)+'</span>'+diffHtml(n)+
-      '</div><div class="unit">'+L.unit+'</div></section>';
+    // A comparison board: the place and its unit on top with the verdict, then today next to its normal day.
+    return '<section class="panel gauge-panel meter"><div class="m-head"><div class="m-title"><h2>'+esc(title)+'</h2><span class="m-unit">'+L.unit+'</span></div>'+
+      '<div class="m-state">'+diffHtml(n)+'</div></div>'+
+      '<div class="m-row"><div class="m-box m-today"><small>النهارده</small><b>'+fmt(n.actual)+'</b></div>'+
+      '<div class="m-box m-usual"><small>المعتاد</small><b>'+fmt(n.normal)+'</b></div></div></section>';
   }
   // Decorative icon by place/kind name only; it is the same for every option of a kind, so it never hints at the answer.
   var ICONS=[[/^شارع/,'🛣️'],[/^مبنى/,'🏢'],[/المصانع|مصانع/,'🏭'],[/وسط البلد/,'🏙️'],[/السكني/,'🏘️'],[/الميناء/,'⚓'],[/الجامعة/,'🎓'],[/^من |^الساعة/,'🕒'],[/البيوت|شقق|فيلات|سكن|عمارات/,'🏠'],[/المحلات|مولات|مطاعم|سوبرماركت|ورش/,'🏪'],[/^فرع/,'🏬'],[/^الدور/,'🏢'],[/لابتوب/,'💻'],[/موبايل/,'📱'],[/شاشات/,'🖥️'],[/إكسسوار/,'🎧'],[/^الفئة/,'🏷️'],[/كاش|في الفرع|عند الاستلام/,'💵'],[/بطاقات|خصم|ائتمان/,'💳'],[/تقسيط|^على /,'🧾'],[/محافظ|محفظة|QR/,'📲']];
@@ -1400,7 +1413,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   }
   function bossScene(o){
     return '<section class="scene boss-scene boss-'+o.tone+' boss-'+o.who+'" role="status"><div class="scene-bg" aria-hidden="true" style="background-image:url(\''+IMG(o.bg)+'\')"></div><div class="scene-shade" aria-hidden="true"></div>'+
-      '<div class="scene-body"><div class="scene-bubble boss-bubble"><b>'+o.name+'</b><p>'+o.text+'</p></div>'+
+      '<div class="scene-body"><div class="scene-bubble boss-bubble" data-who="'+o.who+'"><span class="scene-speaker">'+o.name+'</span><p>'+o.text+'</p></div>'+
       '<div class="scene-cast"><div class="scene-char boss-char is-speaking">'+charImg(o.img)+'</div></div>'+
       (o.body?'<div class="scene-panel boss-result">'+o.body+'</div>':'')+
       '<div class="scene-actions boss-actions">'+o.actions+'</div></div></section>';
@@ -1427,10 +1440,14 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     var bg='<div class="scene-bg" aria-hidden="true" style="background-image:url(\''+IMG('retail_sales_crash_in_electronics_warehouse')+'\')"></div><div class="scene-shade" aria-hidden="true"></div>';
     if(st===0) return '<section class="scene call-scene ringing" role="dialog" aria-label="مكالمة واردة">'+bg+'<div class="scene-body"><p class="call-label">📞 مكالمة طارئة واردة…</p><div class="call-avatar"><i></i><i></i>'+charImg('01_intro_phone_panic')+'</div><h2 class="call-name">أ/ طارق</h2><p class="call-sub">صاحب سلسلة معارض الأجهزة</p><div class="scene-actions"><button class="btn call-answer" data-auto-focus data-act="answer">🟢 رد على المكالمة</button></div></div></section>';
     var b=CALL[st-1], last=st===CALL.length;
+    // Same bubble as the opening story: the speaker's coloured name tag, progress dots and "continue" inside the bubble.
+    var dots=CALL.map(function(_,i){return '<i class="'+(i===st-1?'active':(i<st-1?'done':''))+'"></i>';}).join('');
     return '<section class="scene call-scene talking" role="dialog" aria-label="المكالمة" data-speaker="'+b.who+'">'+bg+'<div class="scene-body">'+
-      '<article class="scene-bubble call-bubble" data-speaker="'+b.who+'" key="'+st+'"><b>'+b.name+'</b><p>'+b.text+'</p></article>'+
+      '<article class="scene-bubble call-bubble" data-who="'+b.who+'" data-speaker="'+b.who+'"><span class="scene-speaker">'+b.name+'</span><p>'+b.text+'</p>'+
+      '<div class="dc-dialogue-footer"><span class="dc-story-progress" aria-label="'+st+' من '+CALL.length+'">'+dots+'</span>'+
+      (last?'<button class="dc-story-start" type="button" data-auto-focus data-act="start-sales">ابدأ أزمة المبيعات ➔</button>':'<button class="dc-story-next" type="button" data-auto-focus data-act="call-next">كمّل ←</button>')+'</div></article>'+
       '<div class="scene-cast"><div class="scene-char tarek'+(b.who==='tarek'?' is-speaking':'')+'">'+charImg(b.who==='tarek'?b.img:'02_intro_phone_explaining')+'</div><div class="scene-char analyst'+(b.who==='analyst'?' is-speaking':'')+'">'+charImg(b.who==='analyst'?b.img:'02_shopkeeper_call_listening')+'</div></div>'+
-      '<div class="scene-actions">'+(last?'<button class="btn" data-auto-focus data-act="start-sales">ابدأ أزمة المبيعات ➔</button>':'<button class="btn" data-auto-focus data-act="call-next">كمّل ←</button>')+'</div></div></section>';
+      '</div></section>';
   }
  function renderFinalVictory(){
     var sum=function(a,from,to){var t=0;for(var i=from;i<=to;i++)t+=a[i]||0;return t;};
@@ -1441,7 +1458,8 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       '<ul class="final-cases"><li><span>أزمة المدينة</span><b>'+fmt(sum(G.pts,1,2))+' نقطة · '+sum(G.stars,1,2)+'/6 ⭐</b></li>'+
       '<li><span>أزمة المبيعات</span><b>'+fmt(sum(G.pts,3,NL-1))+' نقطة · '+sum(G.stars,3,NL-1)+'/3 ⭐</b></li></ul>'+
       '<p class="lesson">أنقذت المدينة وحلّيت أزمة المبيعات. التحليل الصح يبدأ بالأدلة وينتهي بالسبب.</p>'+
-      '</div><div class="scene-actions"><button class="btn" data-auto-focus data-act="again">العب التحدي من الأول</button><button class="btn ghost" data-act="home">الرئيسية</button></div></div></section>';
+      // Inside the platform its finish bar is the one way out (rating, play again, back to games).
+      '</div>'+(embedded?'':'<div class="scene-actions"><button class="btn" data-auto-focus data-act="again">العب التحدي من الأول</button><button class="btn ghost" data-act="home">الرئيسية</button></div>')+'</div></section>';
   }
 
   var IDEAS=['الرقم العام ممكن يبان طبيعي وهو مخبّي مشكلة، فلازم أفكّكه.',
@@ -1516,7 +1534,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(platformReady) persistPlatform();
   }
 
-  // After the first cause is fixed the district head steps in once; a tap anywhere sends him away
+  // After the first cause is fixed the district head steps in once; the ✕ (or a tap anywhere) sends him away
   // and the back button glows, because the second cause is in another branch.
   var mayorPop=null, mayorPopTimer=0;
   function closeMayorPop(hint){
@@ -1528,7 +1546,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function showMayorPop(){
     closeMayorPop(false);
     var el=document.createElement('div');el.className='mayor-pop';el.setAttribute('role','status');
-    el.innerHTML='<div class="mayor-pop-char">'+charImg('02_intro_emphasizing')+'</div><div class="mayor-pop-bubble"><b>رئيس الحي</b><p>عاش! صلحنا سبب.. بس الاستهلاك لسه عالي والمستشفى في خطر! ارجع ودوّر على السبب التاني بسرعة!</p><span class="mayor-pop-tap">دوس في أي حتة ←</span></div>';
+    el.innerHTML='<div class="mayor-pop-bubble scene-bubble" data-who="mayor"><button type="button" class="mayor-pop-x" aria-label="إغلاق">✕</button><span class="scene-speaker">رئيس الحي</span><p>عاش! صلحنا سبب.. بس الاستهلاك لسه عالي والمستشفى في خطر! ارجع ودوّر على السبب التاني بسرعة!</p></div><div class="mayor-pop-char">'+charImg('02_intro_emphasizing')+'</div>';
     el.addEventListener('click',function(){closeMayorPop(true);});
     document.body.appendChild(el);mayorPop=el;
     mayorPopTimer=setTimeout(function(){closeMayorPop(true);},7000);
@@ -1654,7 +1672,8 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
       else if(S.deadline&&remMs()<=0) lose('time');
     }
     render();
-    if(!inPlay()) window.scrollTo({top:0,behavior:motionScroll});
+    // Scroll in the next frame so the tap never waits for a forced page layout.
+    if(!inPlay()) requestAnimationFrame(function(){window.scrollTo({top:0,behavior:motionScroll});});
   }
 
   game.addEventListener('click',function(e){
@@ -1781,12 +1800,15 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   var platformReady=false, platformPaused=false, settingsDialog=null;
   /* True once the final victory was reached; leaving to the in-game home must not erase the completed state. */
   var finishedRun=false;
+  /* A restored round keeps its clock frozen only until the game is actually shown (no pause box on entry). */
+  var bootHold=false;
+  function releaseBootHold(){if(!bootHold)return;bootHold=false;if(!platformPaused&&!document.hidden)resumeGameTimer();}
   var embedded=window.parent!==window;
-  function platformState(){return {canPause:inPlay()&&!platformPaused,paused:platformPaused&&!(settingsDialog&&settingsDialog.open),canSettings:!platformPaused,canRestart:true,progress:G.view==='final'||G.view==='salesComplete'||(finishedRun&&G.view==='home')?'complete':G.view==='home'?'new':'resumable'};}
+  function platformState(){return {canPause:inPlay()&&!platformPaused,paused:platformPaused&&!(settingsDialog&&settingsDialog.open),canSettings:!platformPaused,canRestart:true,progress:G.view==='final'||(finishedRun&&G.view==='home')?'complete':G.view==='home'?'new':'resumable',sound:sound};}
   function notifyPlatform(type,id){if(embedded)window.parent.postMessage({channel:'the-analyst-game',version:1,type:type||'state',id:id,state:platformState()},location.origin);}
   function persistPlatform(){
     if(!platformReady)return;
-    if(G.view==='final'||G.view==='salesComplete')finishedRun=true;else if(G.view==='play')finishedRun=false;
+    if(G.view==='final')finishedRun=true;else if(G.view==='play')finishedRun=false;
     try{
       var remaining=S.deadline?Math.max(0,remMs()):null;
       store('snapshot',JSON.stringify({version:1,status:platformState().progress,remaining:remaining,graph:window.DCPersistence.pack({G:G,S:S,L:L})}));
@@ -1817,6 +1839,11 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     settingsDialog.querySelector('[data-setting="sound"]').textContent=sound?'الصوت: شغّال':'الصوت: مقفول';
     settingsDialog.showModal();setPlatformPause(true);
   }
+  // After the final result, "play again" replays the challenge; the training stays learned.
+  function replayChallenge(){
+    stopSamples();stopRing();finishedRun=false;setPlatformPause(false);
+    G.mode='race';G.pts=[0,0,0,0,0];G.stars=[0,0,0,0,0];startLevel(1);window.scrollTo(0,0);
+  }
   function restartPlatform(){
     if(settingsDialog&&settingsDialog.open)settingsDialog.close();
     stopSamples();stopRing();
@@ -1832,7 +1859,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(data.action==='pause')setPlatformPause(true);
     else if(data.action==='resume')setPlatformPause(false);
     else if(data.action==='settings')openPlatformSettings();
-    else if(data.action==='restart')restartPlatform();
+    else if(data.action==='sound')muteBtn.click();
+    else if(data.action==='restart'){if(platformState().progress==='complete')replayChallenge();else restartPlatform();}
+    else if(data.action==='state')releaseBootHold();
     else if(data.action==='prepareExit'){setPlatformPause(true);stopSamples();stopRing();if(window.DCAmbience)window.DCAmbience.destroy();}
     notifyPlatform('ack',data.id);
   });
@@ -1848,7 +1877,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
         G=restored.G;S=restored.S;L=restored.L;
         finishedRun=snapshot.status==='complete';
         if(snapshot.remaining!==null&&Number.isFinite(snapshot.remaining)){S.deadline=Date.now()+snapshot.remaining;S.pausedAt=Date.now();}
-        if(inPlay())platformPaused=true;
+        bootHold=!!S.pausedAt;
       }
     }
   }catch(e){}
@@ -1856,12 +1885,13 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   platformReady=true;
   if(L&&!L.city)drawShop();else drawSky(L?L.srcZone:null);
   render();
+  if(!embedded)window.addEventListener('load',releaseBootHold);
 
 })();
 </script>
-<script src="game-feel.js?v=20261218"></script>
-<script src="ambient-audio.js?v=20261218"></script>
-<script src="guided-tutorial.js?v=20261218"></script>
-<script src="arcade.js?v=20261218"></script>
+<script src="game-feel.js?v=20261219"></script>
+<script src="ambient-audio.js?v=20261219"></script>
+<script src="guided-tutorial.js?v=20261219"></script>
+<script src="arcade.js?v=20261219"></script>
 </body>
 </html>

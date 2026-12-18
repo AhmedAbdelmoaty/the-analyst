@@ -4,8 +4,8 @@ import { PlatformGameControls } from './PlatformGameControls';
 import { PostGameRating } from '@/features/feedback/PostGameRating';
 import type { GameId } from '@/features/discovery/catalog';
 
-type Action = 'state' | 'pause' | 'resume' | 'settings' | 'restart' | 'prepareExit';
-type GameState = { canPause: boolean; paused: boolean; canSettings: boolean; canRestart: boolean; progress: 'new' | 'resumable' | 'complete' | 'unavailable' };
+type Action = 'state' | 'pause' | 'resume' | 'settings' | 'sound' | 'restart' | 'prepareExit';
+type GameState = { canPause: boolean; paused: boolean; canSettings: boolean; canRestart: boolean; progress: 'new' | 'resumable' | 'complete' | 'unavailable'; sound?: boolean };
 type Reply = { channel: 'the-analyst-game'; version: 1; type: 'state' | 'ack'; id?: number; state?: GameState };
 
 /** The iframe owns gameplay and persistence. The host exposes only acknowledged capabilities. */
@@ -72,11 +72,10 @@ export function IframeGameShell({ userId, gameId, title, src, background, cover 
         {slow && <><p className="mt-2 text-sm text-white/80">النت بطيء. لسه بنحاول.</p><button type="button" className="mt-4 min-h-11 rounded-xl border-2 border-black/30 bg-amber-300 px-6 font-bold text-slate-900 shadow-[0_4px_0_rgba(0,0,0,.45)] active:translate-y-1 active:shadow-none" onClick={() => { setLoaded(false); setAttempt((n) => n + 1); }}>أعد المحاولة</button></>}
       </div>
     </div>}
-    <PlatformGameControls onHome={exit} onPause={state?.canPause && !state.paused ? () => command('pause') : undefined} onResume={() => command('resume')} onRestart={state?.canRestart && state.progress !== 'complete' ? () => command('restart') : undefined} onSettings={state?.canSettings ? () => command('settings') : undefined} canPause={Boolean(state?.canPause && !state.paused)} canSettings={Boolean(state?.canSettings)} />
+    <PlatformGameControls onHome={exit} onPause={state?.canPause && !state.paused ? () => command('pause') : undefined} onResume={() => command('resume')} onRestart={state?.canRestart && state.progress !== 'complete' ? () => command('restart') : undefined} onSettings={state?.canSettings ? () => command('settings') : undefined} canPause={Boolean(state?.canPause && !state.paused)} canSettings={Boolean(state?.canSettings)} paused={Boolean(state?.paused)} sound={state?.sound} onToggleSound={typeof state?.sound === 'boolean' ? () => command('sound') : undefined} />
     {state?.progress === 'complete' && <div className="gf-iframe-finish-dock" dir="rtl"><PostGameRating gameId={gameId}>
       {state.canRestart && <button type="button" className="gf-endflow-action is-primary" onClick={() => command('restart')}>العب مرة تانية</button>}
       <button type="button" className="gf-endflow-action" onClick={exit}>العودة إلى الألعاب</button>
     </PostGameRating></div>}
-    {state?.paused && <div className="absolute inset-0 z-40 grid place-items-center bg-black/55 p-4" dir="rtl"><div role="dialog" aria-modal="true" aria-label="اللعبة متوقفة مؤقتًا" className="w-full max-w-sm rounded-xl bg-white p-5 text-center text-slate-900 shadow-xl"><h2 className="text-xl font-bold text-slate-900">اللعبة متوقفة مؤقتًا</h2><button type="button" autoFocus className="mt-4 min-h-11 rounded-lg bg-slate-900 px-6 font-bold text-white" onClick={() => command('resume')}>كمّل اللعب</button></div></div>}
   </main>;
 }

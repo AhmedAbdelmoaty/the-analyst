@@ -48,7 +48,7 @@
   html body .mission-hud .timer .tnum{font-size:1.2rem!important}
 
   /* ---- breadcrumbs scroll with the page (the back button already lives in the bar) ---- */
-  html body .crumbs,html body .power-route{position:relative!important;top:auto!important;margin:0 0 6px!important;padding:3px 4px!important;font-size:.8rem!important;gap:3px!important;box-shadow:none!important}
+  html body .crumbs,html body .power-route{position:relative!important;top:auto!important;z-index:1!important;margin:0 0 6px!important;padding:3px 4px!important;font-size:.8rem!important;gap:3px!important;box-shadow:none!important}
   html body .crumbs button{min-height:32px;padding:2px 8px!important;font-size:.8rem!important}
 
   /* ---- the meter: one compact row instead of three nested boxes ---- */
@@ -115,3 +115,21 @@
   html body .mission-hud .breaker-rail{flex:1 1 auto;min-width:0;display:flex!important;gap:3px!important;overflow:hidden}
   html body .mission-hud .breaker-rail .pip{flex:1 1 0!important;min-width:5px!important;max-width:15px!important;width:auto!important}
 }
+
+/* ---- The meter as a comparison board (all screen sizes): title + unit and the verdict on top,
+        "today" next to "normal" underneath. Same numbers and words as before, only arranged. ---- */
+html body .gauge-panel.meter{display:block!important;padding:10px 12px!important;background:linear-gradient(#262869,#191a4c)!important;border-color:#0f0e2b!important;box-shadow:0 4px 0 #0f0e2b,0 8px 14px rgba(0,0,0,.3)!important}
+html body .gauge-panel.meter h2{color:#fff3d6!important}
+html body .meter .m-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+html body .meter .m-title{flex:1;min-width:0}
+html body .meter .m-title h2{margin:0!important;font-size:1.02rem!important;line-height:1.25!important}
+html body .meter .m-unit{display:block;margin-top:1px;font-size:.7rem;font-weight:700;color:#aab0e8}
+html body .meter .m-state{flex:none}
+html body .meter .m-state .diff{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem!important;font-weight:800;white-space:nowrap;background:rgba(255,93,77,.2);color:#ffb3a8!important}
+html body .meter .m-state .diff.calm{background:rgba(79,214,138,.2);color:#9ff0c2!important}
+html body .meter .m-row{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+html body .meter .m-box{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 11px;border-radius:12px;border:2px solid rgba(255,255,255,.08);background:rgba(10,12,40,.45)}
+html body .meter .m-box small{font:800 .7rem/1.1 "Almarai",Tahoma,sans-serif;color:#b9bce8}
+html body .meter .m-box b{font:400 1.9rem/1 "Lalezar","Almarai",sans-serif;font-variant-numeric:tabular-nums}
+html body .meter .m-today b{color:#ffd45e;text-shadow:0 0 14px rgba(255,212,94,.4)}
+html body .meter .m-usual b{font-size:1.5rem;color:#e9e7ff}

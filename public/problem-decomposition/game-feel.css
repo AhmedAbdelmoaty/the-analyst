@@ -478,9 +478,9 @@
 }
 
 @keyframes feel-city-rise{
-  0%{transform:translateY(4px);filter:brightness(.75)}
-  55%{transform:translateY(-1px);filter:brightness(1.35)}
-  100%{transform:translateY(0);filter:brightness(1)}
+  0%{transform:translateY(4px)}
+  55%{transform:translateY(-1px)}
+  100%{transform:translateY(0)}
 }
 
 @keyframes feel-loss-settle{

@@ -47,7 +47,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.26;b
 .stage .zl{font-size:9px;fill:#fff6c7;stroke:#25264f;stroke-width:3.5px}
 .stage[data-zone] .zz{transition:opacity .6s ease}
 .stage.on,.stage.lit{background:linear-gradient(#34326b,#946a8b 70%,#e29469)}
-.stage.on .w,.stage.lit .w{filter:drop-shadow(0 0 3px #ffd763)}
+.stage.lit .w{filter:drop-shadow(0 0 3px #ffd763)}
 .stage.party::before{animation:partyFall 2.7s linear infinite}
 .stage .depth-back{fill:#3b3968;opacity:.8}
 .stage .street{fill:#272c56}
