@@ -49,24 +49,28 @@ export default function EventOffer() {
       : <motion.section key="offer" className="offer-sheet" exit={{ opacity: 0, y: -20 }}>
         <Logos />
         <motion.div className="o-badge" {...rise(.05)}><Gamepad className="o-pad" /><div className="pill"><span>You’ve Played<br />the Game.</span></div></motion.div>
-        <motion.h2 className="o-h1" {...rise(.12)}>Now Master <b>AI-Driven Data Analysis.</b></motion.h2>
+        {/* Names below follow the company landing page word for word: imanagementpro.com/en/our_courses/data-analysis-diploma/ */}
+        <motion.h2 className="o-h1 o-h1-name" {...rise(.12)}><small>Now Join IMP’s</small><b>AI-Driven Data Analytics &amp; Business Intelligence Diploma</b></motion.h2>
         {/* The two choices come first, so every player sees them without scrolling. */}
         <motion.div className="o-ctas" {...rise(.2)}>
-          <span className="o-gift">🎁 Exclusive event discount for today’s players</span>
-          <button className="o-cta solid" disabled={busy} onClick={() => choose("individual")}><Person /><span><small>For Yourself</small>Apply for the Diploma</span><Arrow /></button>
+          <button className="o-cta solid" disabled={busy} onClick={() => choose("individual")}><Person /><span><small>For Yourself</small>Register for the Diploma</span><Arrow /></button>
           <button className="o-cta ghost" disabled={busy} onClick={() => choose("organization")}><Team /><span><small>For Your Organization</small>Book a Demo Meeting</span><Arrow /></button>
         </motion.div>
         {err && <p className="o-err" dir="rtl">{err}</p>}
-        <p className="o-with">IMP’s <b>AI-Driven Data Analysis Diploma</b> combines:</p>
+        <p className="o-with">Master Data Analysis with Excel &amp; Power BI, <b>Enhanced by AI Assistant &amp; Automation.</b></p>
         <motion.div className="o-card" {...rise(.28)}>
-          <div className="o-tools"><img src={excel.url} alt="Excel" /><img src={powerbi.url} alt="Power BI" /><img src={sql.url} alt="SQL" /><img src={automate.url} alt="Power Automate" /></div>
-          <span className="o-sep" /><div><div className="o-ct">Data Analysis Tools</div><div className="o-cs">Excel • Power BI • SQL • Power Automate</div></div>
+          <div className="o-tools"><img src={excel.url} alt="Microsoft Excel" /><img src={powerbi.url} alt="Power BI" /><img src={sql.url} alt="SQL" /><img src={automate.url} alt="Microsoft Power Automate" /></div>
+          <span className="o-sep" /><div><div className="o-ct">Data Analytics &amp; Business Intelligence With AI</div><div className="o-cs">Microsoft Excel • Power BI • SQL • Microsoft Power Automate • ChatGPT • Claude AI</div></div>
         </motion.div>
         <div className="o-plus"><hr /><span>+</span><hr /></div>
         <motion.div className="o-card" {...rise(.36)}>
-          <Brain className="h-12 w-12 shrink-0 text-[#A61E25]" /><span className="o-sep" style={{ alignSelf: "center", height: 36 }} /><PadOutline className="h-11 w-14 shrink-0 text-[#A61E25]" />
-          <span className="o-sep" /><div className="o-ct">Analytical Thinking &amp; Game-Based Learning</div>
+          <Brain className="h-12 w-12 shrink-0 text-[#A61E25]" /><span className="o-sep" /><div className="o-ct">Analytical Thinking in the AI Era</div>
         </motion.div>
+        <div className="o-plus"><hr /><span>+</span><hr /></div>
+        <motion.div className="o-card o-gifts" {...rise(.44)}>
+          <PadOutline className="h-11 w-14 shrink-0 text-[#A61E25]" /><span className="o-sep" /><div><div className="o-ct">4 Additional Learning Gifts at No Extra Cost</div><div className="o-cs">Introduction to Analytical Thinking in the AI Era • SQL for Data Analysis • Power Automate for Data Analysis • Game-Based Learning</div></div>
+        </motion.div>
+        <p className="o-facts">70 Hours Core Diploma • 35 Hours Additional Courses • Certificate of Completion</p>
       </motion.section>}
     </AnimatePresence>
   </main>;

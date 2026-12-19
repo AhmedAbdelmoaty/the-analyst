@@ -45,7 +45,7 @@ export const formatEventRound = (s?: string) =>
 
 export const formatEventInterest = (s?: string | null) =>
   s === "individual"
-    ? "لنفسه (Apply for the Diploma)"
+    ? "لنفسه (Register for the Diploma)"
     : s === "organization"
       ? "للمنظمة (Book a Demo Meeting)"
       : s === "high_intent"
