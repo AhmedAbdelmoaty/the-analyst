@@ -1641,11 +1641,11 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     }
     syncCallTalk(v);
   }
-  // The Tarek call speaks line by line; each finished line moves to the next one, except the last, which waits for the player.
+  // The Tarek call speaks line by line; each finished line moves to the next one, and the last starts the sales case (the button just skips ahead).
   function syncCallTalk(v){
     var st=G.callStep||0,p=v==='call'&&st>0?game.querySelector('.call-bubble p'):null;
     if(!p){if(talk&&talk.id.indexOf('call:')===0){stopTalk();stopLine();}return;}
-    sayLine('call:'+st,CALL_LINES[st-1],p,st<CALL.length?function(){if(G.view==='call'&&G.callStep===st){G.callStep=st+1;render();}}:null);
+    sayLine('call:'+st,CALL_LINES[st-1],p,function(){if(G.view!=='call'||G.callStep!==st) return;if(st<CALL.length){G.callStep=st+1;render();return;}var go=game.querySelector('[data-act="start-sales"]');if(go) go.click();});
   }
   var mayorPop=null, mayorPopTimer=0;
   function closeMayorPop(hint){

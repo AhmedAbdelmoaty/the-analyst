@@ -77,9 +77,9 @@
       '</div></article><div class="dc-story-character mayor '+(beat.role==='mayor'?'is-speaking':'')+(swapMayor?' is-new':'')+'">'+artImg(beat.mayor)+'</div></div></section>';
     var next=root.querySelector(last?'.dc-story-start':'.dc-story-next');
     next.focus({preventScroll:true});
-    // Words appear with the voice; a finished line moves on by itself (the last one waits for "يلا بينا"). Next skips ahead, previous replays.
+    // Words appear with the voice; a finished line moves on by itself, the last one straight to the city ("يلا بينا" just skips ahead). Previous replays.
     var line=root.querySelector('.dc-dialogue p');
-    if(window.dcSay) window.dcSay.say('story:'+(++storySeq),STORY_VOICE[index],line,last?null:function(){if(line.isConnected) openStory(index+1);});
+    if(window.dcSay) window.dcSay.say('story:'+(++storySeq),STORY_VOICE[index],line,function(){if(!line.isConnected) return;if(last) playArrival();else openStory(index+1);});
     else if(window.dcLine) window.dcLine.play(STORY_VOICE[index]);
     next.addEventListener('click',function(){
       if(!last){openStory(index+1);return;}
