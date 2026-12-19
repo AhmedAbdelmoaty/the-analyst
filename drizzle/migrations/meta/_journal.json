@@ -162,6 +162,13 @@
       "when": 1795713322810,
       "tag": "0022_event_voucher_tiers",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797645987710,
+      "tag": "0023_event_round_rules",
+      "breakpoints": true
     }
   ]
 }
