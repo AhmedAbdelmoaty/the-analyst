@@ -54,11 +54,11 @@ export function IframeGameShell({ userId, gameId, title, src, background, cover 
 
   const exit = () => {
     if (waiting) return;
-    if (!frame.current?.contentWindow) { navigate('/app'); return; }
+    if (!frame.current?.contentWindow) { navigate('/app', { replace: true }); return; }
     setWaiting(true);
-    command('prepareExit', () => { if (exitTimer.current !== null) window.clearTimeout(exitTimer.current); navigate('/app'); });
+    command('prepareExit', () => { if (exitTimer.current !== null) window.clearTimeout(exitTimer.current); navigate('/app', { replace: true }); });
     // Same-origin games save synchronously. If the frame was unloaded, keep Home usable.
-    exitTimer.current = window.setTimeout(() => navigate('/app'), 800);
+    exitTimer.current = window.setTimeout(() => navigate('/app', { replace: true }), 800);
   };
 
   return <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden" style={{ background }}>

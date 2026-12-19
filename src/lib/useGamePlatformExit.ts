@@ -6,6 +6,6 @@ export function useGamePlatformExit(beforeExit?: () => void) {
   const navigate = useNavigate();
   return useCallback(() => {
     beforeExit?.();
-    navigate("/app");
+    navigate("/app", { replace: true });
   }, [beforeExit, navigate]);
 }

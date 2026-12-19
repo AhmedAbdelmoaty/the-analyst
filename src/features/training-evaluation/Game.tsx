@@ -72,7 +72,7 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
   const driveLeft = useActiveTimer("drive", 7600, () => setRoadStep("park"), state.phase === "road" && roadStep === "drive");
   const parkLeft = useActiveTimer("park", 1600, () => {}, state.phase === "road" && roadStep === "park");
   const travelBeat = roadStep === "drive" ? Number(driveLeft <= 5000) : Number(parkLeft === 0);
-  const exit = useCallback(() => { pause(); navigate("/app"); }, [pause, navigate]);
+  const exit = useCallback(() => { pause(); navigate("/app", { replace: true }); }, [pause, navigate]);
   const done = useCallback(() => { if (completionSaved) finish(); else pause(); onDone?.(); }, [finish, onDone, completionSaved, pause]);
   // Add one same-route guard while playing; browser Back pauses instead of discarding progress.
   const isIntro = state.phase === "intro";

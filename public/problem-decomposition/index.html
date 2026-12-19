@@ -1836,6 +1836,10 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
   /* Browser/mobile Back follows the current investigation instead of leaving the game. */
   var historyMoving=false, lastHistorySignature='';
+  /* Inside the platform frame, steps never add browser-history entries: those entries outlive the game in the
+     parent tab, so Back or a reload from another game used to land the player here again. The in-game back button
+     still steps back, and every step is already persisted on render. */
+  var EMBEDDED=window.parent!==window;
   var RESULT_VIEWS=['lost','final','reflect','board'], TRANSITION_VIEWS=['won','call','cityComplete'];
   function navigationSignature(){
     return [G.view,G.li,S.path?S.path.map(function(n){return n.name;}).join('>'):'',S.guessed,S.fixed?S.fixed.length:0,G.compared].join('|');
@@ -1844,7 +1848,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(!window.history||!window.history.replaceState) return;
     var sig=navigationSignature();
     try{
-      if(!lastHistorySignature||G.view==='home'||historyMoving){
+      if(EMBEDDED||!lastHistorySignature||G.view==='home'||historyMoving){
         window.history.replaceState({dcGame:true,sig:sig},'',window.location.href);
       }else if(sig!==lastHistorySignature){
         window.history.pushState({dcGame:true,sig:sig},'',window.location.href);
@@ -1896,7 +1900,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(G.view==='home'||(!L&&RESULT_VIEWS.indexOf(G.view)<0&&TRANSITION_VIEWS.indexOf(G.view)<0)) return;
     historyMoving=true;
     if(!navigateBack(true)){
-      try{window.history.pushState({dcGame:true,sig:navigationSignature()},'',window.location.href);}catch(e){}
+      if(!EMBEDDED){try{window.history.pushState({dcGame:true,sig:navigationSignature()},'',window.location.href);}catch(e){}}
       lastHistorySignature=navigationSignature();
     }
     historyMoving=false;

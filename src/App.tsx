@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,8 +13,11 @@ import GaPageViews from "@/components/analytics/GaPageViews";
 import CanonicalLink from "@/components/analytics/CanonicalLink";
 import GameGate from "@/features/entitlement/GameGate";
 import PlatformAudio from "@/features/platform-audio/PlatformAudio";
+import AppErrorBoundary from "@/components/AppErrorBoundary";
+import { lazyPage as lazy } from "@/lib/chunkRecovery";
 
-const AppEntry = lazy(() => import("@/pages/AppEntry"));
+// The hub and the event games are preloaded (second argument), so a publish during a session cannot break them.
+const AppEntry = lazy(() => import("@/pages/AppEntry"), true);
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminBoard = lazy(() => import("./pages/AdminBoard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -25,8 +28,8 @@ const MySubscription = lazy(() => import("@/pages/MySubscription"));
 const SubscriptionSummary = lazy(() => import("@/pages/SubscriptionSummary"));
 const PaymentReturn = lazy(() => import("@/pages/PaymentReturn"));
 
-const ProblemDecompositionRoute = lazy(() => import('./pages/ProblemDecompositionRoute'));
-const GameRoute = lazy(() => import('./pages/GameRoute'));
+const ProblemDecompositionRoute = lazy(() => import('./pages/ProblemDecompositionRoute'), true);
+const GameRoute = lazy(() => import('./pages/GameRoute'), true);
 const RewardDecisionRoute = lazy(() => import('./pages/RewardDecisionRoute'));
 const BehindTheDotsRoute = lazy(() => import('./pages/BehindTheDotsRoute'));
 const CrackTheCodeRoute = lazy(() => import('./pages/CrackTheCodeRoute'));
@@ -34,9 +37,9 @@ const DecisionMatrixRoute = lazy(() => import('./pages/DecisionMatrixRoute'));
 const InvestigationFileRoute = lazy(() => import('./pages/InvestigationFileRoute'));
 const TeamPerformanceRoute = lazy(() => import('./pages/TeamPerformanceRoute'));
 const ProfitParadoxRoute = lazy(() => import('./pages/ProfitParadoxRoute'));
-const TrainingEvaluationRoute = lazy(() => import('@/features/event/TrainingEvaluationRoute'));
+const TrainingEvaluationRoute = lazy(() => import('@/features/event/TrainingEvaluationRoute'), true);
 const EventArena = lazy(() => import('@/features/event/EventArena'));
-const EventOffer = lazy(() => import('@/features/event/EventOffer'));
+const EventOffer = lazy(() => import('@/features/event/EventOffer'), true);
 const AdminEventArena = lazy(() => import('@/features/event/AdminEventArena'));
 const AdminStats = lazy(() => import('./pages/AdminStats'));
 const AdminPayments = lazy(() => import('./pages/AdminPayments'));
@@ -50,6 +53,8 @@ const RequireProfile = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 /** Applies a pending installed-app update whenever the player is outside /play. */
+/** Resets the page error screen when the player moves to another route. */
+const RouteBoundary = ({ children }: { children: React.ReactNode }) => <AppErrorBoundary resetKey={useLocation().pathname}>{children}</AppErrorBoundary>;
 const UpdateGate = () => {
   const { pathname } = useLocation();
   useEffect(() => { applyUpdateIfSafe(); }, [pathname]);
@@ -60,7 +65,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster /><Sonner />
-      <BrowserRouter><GaPageViews /><CanonicalLink /><UpdateGate /><PlatformAudio /><AuthProvider><VisitTracker /><InstallProvider>
+      <BrowserRouter><GaPageViews /><CanonicalLink /><UpdateGate /><PlatformAudio /><AuthProvider><VisitTracker /><InstallProvider><RouteBoundary>
         <Suspense fallback={<div className="auth-theme flex min-h-[100dvh] items-center justify-center bg-background text-muted-foreground">جاري التحميل...</div>}>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -101,7 +106,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
-      </InstallProvider></AuthProvider></BrowserRouter>
+      </RouteBoundary></InstallProvider></AuthProvider></BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );
