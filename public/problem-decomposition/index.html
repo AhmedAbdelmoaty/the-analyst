@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مين طفّى المدينة؟</title>
-<link rel="stylesheet" href="fonts.css?v=20261219">
-<link rel="stylesheet" href="game-feel.css?v=20261219">
-<link rel="stylesheet" href="guided-tutorial.css?v=20261219">
-<script src="persistence.js?v=20261219"></script>
-<script src="scene-art.js?v=20261219"></script>
-<script src="game-images.js?v=20261219"></script>
+<link rel="stylesheet" href="fonts.css?v=20261221">
+<link rel="stylesheet" href="game-feel.css?v=20261221">
+<link rel="stylesheet" href="guided-tutorial.css?v=20261221">
+<script src="persistence.js?v=20261221"></script>
+<script src="scene-art.js?v=20261221"></script>
+<script src="game-images.js?v=20261221"></script>
 <style>
 :root{
   --bg:#E7EAF6; --surface:#FFFFFF; --ink:#141B3A; --muted:#56608A; --line:#C9CFE6;
@@ -295,10 +295,10 @@ button:focus-visible,.field:focus-visible{outline:3px solid var(--lamp);outline-
 html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,html[data-platform-paused="true"] *::after{animation-play-state:paused!important}
 .app{padding-bottom:80px}
 </style>
-<link rel="stylesheet" href="look.css?v=20261219">
-<link rel="stylesheet" href="arcade.css?v=20261219">
-<link rel="stylesheet" href="mobile.css?v=20261219">
-<link rel="stylesheet" href="scenes.css?v=20261219">
+<link rel="stylesheet" href="look.css?v=20261221">
+<link rel="stylesheet" href="arcade.css?v=20261221">
+<link rel="stylesheet" href="mobile.css?v=20261221">
+<link rel="stylesheet" href="scenes.css?v=20261221">
 </head>
 <body>
 <div class="app" id="app">
@@ -489,6 +489,25 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     ,businessWinBranches:{file:'business/12-shop-win-branches.mp3',ms:4080}
     ,cityAngryDoSomethingV2:{file:'city/18-angry-electrician-v2.mp3',ms:3680}
   };
+  /* Main characters' recorded lines (رئيس الحي، المحلل، أ/ طارق). They play over scenes whose text is already on screen, so the text never waits for them. Story lines are listed first so they download first. */
+  var CHAR_LINES={
+    mayor01:{file:'characters/mayor-01-intro-help.mp3',ms:8750},
+    analyst01:{file:'characters/analyst-01-intro-calm.mp3',ms:3720},
+    mayor02:{file:'characters/mayor-02-intro-confused.mp3',ms:7920},
+    mayor03:{file:'characters/mayor-03-intro-crews.mp3',ms:8070},
+    analyst02:{file:'characters/analyst-02-intro-plan.mp3',ms:6110},
+    mayor04:{file:'characters/mayor-04-intro-hurry.mp3',ms:4030},
+    mayor05:{file:'characters/mayor-05-mid-second-cause.mp3',ms:6550},
+    mayor06:{file:'characters/mayor-06-win.mp3',ms:5630},
+    mayor07:{file:'characters/mayor-07-loss.mp3',ms:7980},
+    tarek01:{file:'characters/tarek-01-call-help.mp3',ms:7650},
+    analyst03:{file:'characters/analyst-03-call-calm.mp3',ms:4710},
+    tarek02:{file:'characters/tarek-02-call-details.mp3',ms:5930},
+    analyst04:{file:'characters/analyst-04-call-on-my-way.mp3',ms:5140},
+    tarek03:{file:'characters/tarek-03-win.mp3',ms:6430},
+    tarek04:{file:'characters/tarek-04-loss.mp3',ms:8010}
+  };
+  var CALL_LINES=['tarek01','analyst03','tarek02','analyst04'];
   var voiceTrack=null, voiceTimers=[];
   function setVoicePlaying(on){app.setAttribute('data-voice-playing',on?'true':'false');}
   function clearVoiceTimers(){voiceTimers.forEach(function(id){clearTimeout(id);});voiceTimers=[];}
@@ -504,10 +523,10 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   /* Download every voice line in the background (one at a time, with retries) so a line is played from memory, never streamed on a weak connection. */
   function prefetchVoices(){
     if(!window.fetch||!window.URL||!URL.createObjectURL) return;
-    var keys=Object.keys(VOICE),i=0;
+    var files=Object.keys(CHAR_LINES).map(function(k){return CHAR_LINES[k].file;}).concat(Object.keys(VOICE).map(function(k){return VOICE[k].file;})),i=0;
     (function next(){
-      if(i>=keys.length) return;
-      var file=VOICE[keys[i++]].file,tries=0;
+      if(i>=files.length) return;
+      var file=files[i++],tries=0;
       if(voiceBlobs[file]){next();return;}
       (function go(){
         fetch(VOICE_DIR+file).then(function(r){if(!r.ok) throw new Error('http');return r.blob();})
@@ -517,6 +536,76 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     })();
   }
   setTimeout(prefetchVoices,300);
+  /* Warm every scene image in the background (3 at a time) so later scenes never appear late. */
+  setTimeout(function(){var map=window.DC_IMG||{},urls=Object.keys(map).map(function(k){return map[k];}),i=0;function next(){if(i>=urls.length) return;var im=new Image();im.onload=im.onerror=next;im.src=urls[i++];}next();next();next();},2500);
+  /* One character line at a time, separate from the street-voice bubble. Muted, paused or a missing file simply stays silent. */
+  var lineTrack=null, lineKey='';
+  function stopLine(){if(lineTrack){try{lineTrack.pause();}catch(e){}}lineTrack=null;lineKey='';}
+  function playLine(key){
+    stopLine();
+    var meta=CHAR_LINES[key];
+    if(!meta||!sound||platformPaused||document.hidden) return;
+    try{
+      var tr=new Audio(voiceBlobs[meta.file]||(VOICE_DIR+meta.file));lineTrack=tr;lineKey=key;tr.preload='auto';tr.volume=1;
+      tr.addEventListener('ended',function(){if(lineTrack===tr){lineTrack=null;lineKey='';}},{once:true});
+      var pr=tr.play();if(pr&&pr.catch) pr.catch(function(){if(lineTrack===tr){lineTrack=null;lineKey='';}});
+    }catch(e){lineTrack=null;lineKey='';}
+  }
+  window.dcLine={play:playLine,stop:stopLine};
+  /* Spoken dialogue: each word appears in step with its voice line, and when the line ends the dialogue moves on by itself.
+     With sound off (or a line that fails or stalls) the same pacing runs on a timer, so text never waits for audio. */
+  var talk=null;
+  function stopTalk(){if(talk){cancelAnimationFrame(talk.raf);clearTimeout(talk.wait);talk=null;}}
+  function layoutWords(t){
+    if(!t.words){
+      t.words=(t.el.getAttribute('data-say')||t.el.textContent).trim().split(/\s+/);
+      var sum=0;t.starts=t.words.map(function(w){var s=sum;sum+=w.length+1;return s;});t.total=sum||1;
+    }
+    t.el.setAttribute('data-say',t.words.join(' '));t.el.setAttribute('aria-label',t.words.join(' '));
+    t.el.classList.add('dc-say');
+    t.el.innerHTML=t.words.map(function(w){return '<span class="w" aria-hidden="true">'+esc(w)+'</span>';}).join(' ');
+    t.n=-1;
+  }
+  function paintWords(t){
+    var at=t.p*t.total,n=0;while(n<t.words.length&&t.starts[n]<=at) n++;
+    if(t.p>0&&n<1) n=1;if(n===t.n) return;t.n=n;
+    var spans=t.el.children;for(var i=0;i<spans.length;i++) spans[i].classList.toggle('on',i<n);
+  }
+  function finishTalk(t,delay){
+    if(t.done) return;t.done=true;t.p=1;paintWords(t);
+    if(!t.onDone) return;
+    (function wait(ms){t.wait=setTimeout(function(){
+      if(talk!==t) return;
+      if(platformPaused||document.hidden){wait(400);return;}
+      talk=null;t.onDone();
+    },ms);})(delay);
+  }
+  function sayLine(id,key,el,onDone){
+    if(talk&&talk.id===id){talk.el=el;talk.onDone=onDone;layoutWords(talk);paintWords(talk);return;}
+    stopTalk();
+    var meta=CHAR_LINES[key]||{ms:4000};
+    var t={id:id,el:el,onDone:onDone,p:0,ms:meta.ms,done:false,track:null,heard:-1,stuck:0};
+    talk=t;layoutWords(t);
+    playLine(key);t.track=lineTrack;
+    if(t.track) t.track.addEventListener('ended',function(){if(talk===t) finishTalk(t,650);},{once:true});
+    var last=performance.now();
+    t.raf=requestAnimationFrame(function tick(now){
+      if(talk!==t) return;
+      var dt=Math.min(120,now-last);last=now;
+      var tr=t.track,held=platformPaused||document.hidden;
+      if(tr&&tr===lineTrack){
+        if(tr.duration>0&&tr.currentTime>0) t.p=Math.max(t.p,Math.min(1,tr.currentTime/tr.duration));
+        // A line that will not start or freezes mid-way hands over to the timer instead of holding the dialogue.
+        if(!held&&!tr.paused){if(tr.currentTime===t.heard){t.stuck+=dt;if(t.stuck>3500){stopLine();t.track=null;}}else{t.heard=tr.currentTime;t.stuck=0;}}
+      }else if(!t.done&&!held){
+        t.p=Math.min(1,t.p+dt/t.ms);
+        if(t.p>=1){finishTalk(t,1800);return;}
+      }
+      if(!t.done) paintWords(t);
+      if(!t.done) t.raf=requestAnimationFrame(tick);
+    });
+  }
+  window.dcSay={say:sayLine,stop:function(){stopTalk();stopLine();}};
   function playVoice(key,onstart,onend){
     hush();
     var meta=VOICE[key];if(!meta) return;
@@ -580,7 +669,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   }
   muteBtn.addEventListener('click',function(){
     sound=!sound;paintMute();store('dc_sound',sound?'1':'0');
-    if(!sound){stopSamples();stopRing();if(window.speechSynthesis)window.speechSynthesis.cancel();}else sfx('click');
+    if(!sound){stopSamples();stopRing();stopLine();if(window.speechSynthesis)window.speechSynthesis.cancel();}else sfx('click');
   });
   paintMute();
 
@@ -982,7 +1071,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
   function inPlay(){return G.view==='play'||G.view==='why';}
   function pauseGameTimer(){if(inPlay()&&race()&&S.deadline&&!S.pausedAt) S.pausedAt=Date.now();}
   function resumeGameTimer(){if(S.pausedAt){S.deadline+=Date.now()-S.pausedAt;S.pausedAt=0;S.lastSec=null;paintTimer();}}
-  function activeAudio(){var tracks=[].slice.call(document.querySelectorAll('audio'));Object.keys(samplePools).forEach(function(key){samplePools[key].forEach(function(track){if(tracks.indexOf(track)<0) tracks.push(track);});});if(voiceTrack&&tracks.indexOf(voiceTrack)<0) tracks.push(voiceTrack);if(ringAudio&&tracks.indexOf(ringAudio)<0)tracks.push(ringAudio);return tracks;}
+  function activeAudio(){var tracks=[].slice.call(document.querySelectorAll('audio'));Object.keys(samplePools).forEach(function(key){samplePools[key].forEach(function(track){if(tracks.indexOf(track)<0) tracks.push(track);});});if(voiceTrack&&tracks.indexOf(voiceTrack)<0) tracks.push(voiceTrack);if(lineTrack&&tracks.indexOf(lineTrack)<0) tracks.push(lineTrack);if(ringAudio&&tracks.indexOf(ringAudio)<0)tracks.push(ringAudio);return tracks;}
   function pauseAll(){pauseGameTimer();activeAudio().forEach(function(audio){if(!audio.paused){audio.dataset.wasPlaying='true';audio.pause();}});try{if(window.__dcCtx&&window.__dcCtx.state==='running')window.__dcCtx.suspend();}catch(e){}}
   window.addEventListener('pagehide',pauseAll);window.addEventListener('blur',function(){if(document.hidden)pauseAll();});
   document.addEventListener('visibilitychange',function(){
@@ -1445,7 +1534,8 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     return '<section class="scene call-scene talking" role="dialog" aria-label="المكالمة" data-speaker="'+b.who+'">'+bg+'<div class="scene-body">'+
       '<article class="scene-bubble call-bubble" data-who="'+b.who+'" data-speaker="'+b.who+'"><span class="scene-speaker">'+b.name+'</span><p>'+b.text+'</p>'+
       '<div class="dc-dialogue-footer"><span class="dc-story-progress" aria-label="'+st+' من '+CALL.length+'">'+dots+'</span>'+
-      (last?'<button class="dc-story-start" type="button" data-auto-focus data-act="start-sales">ابدأ أزمة المبيعات ➔</button>':'<button class="dc-story-next" type="button" data-auto-focus data-act="call-next">كمّل ←</button>')+'</div></article>'+
+      '<span class="dc-story-nav">'+(st>1?'<button class="dc-story-prev" type="button" data-act="call-prev">→ السابق</button>':'')+
+      (last?'<button class="dc-story-start" type="button" data-auto-focus data-act="start-sales">ابدأ أزمة المبيعات ➔</button>':'<button class="dc-story-next" type="button" data-auto-focus data-act="call-next">التالي ←</button>')+'</span></div></article>'+
       '<div class="scene-cast"><div class="scene-char tarek'+(b.who==='tarek'?' is-speaking':'')+'">'+charImg(b.who==='tarek'?b.img:'02_intro_phone_explaining')+'</div><div class="scene-char analyst'+(b.who==='analyst'?' is-speaking':'')+'">'+charImg(b.who==='analyst'?b.img:'02_shopkeeper_call_listening')+'</div></div>'+
       '</div></section>';
   }
@@ -1523,6 +1613,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     app.dataset.view=v;
     game.innerHTML=v==='home'?renderHome():v==='play'?renderPlay():v==='why'?renderWhy():
       v==='won'?renderWon():v==='lost'?renderLost():v==='cityComplete'?renderCityComplete():v==='salesComplete'?renderSalesComplete():v==='call'?renderCall():v==='final'?renderFinalVictory():v==='reflect'?renderReflect():renderBoard();
+    syncSceneLine(v);
     paintStage();
     paintHud();
     paintTimer();
@@ -1536,10 +1627,31 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
   // After the first cause is fixed the district head steps in once; the ✕ (or a tap anywhere) sends him away
   // and the back button glows, because the second cause is in another branch.
+  // A scene's line plays once when the scene opens (re-renders of the same scene do not replay it) and stops when the player leaves it.
+  var sceneLineId='';
+  function syncSceneLine(v){
+    var key='';
+    if(v==='lost') key=(L&&!L.city)?'tarek04':'mayor07';
+    else if(v==='cityComplete') key='mayor06';
+    else if(v==='salesComplete') key='tarek03';
+    var id=key?v+':'+G.li:'';
+    if(id!==sceneLineId){
+      var had=sceneLineId;sceneLineId=id;
+      if(key) playLine(key);else if(had) stopLine();
+    }
+    syncCallTalk(v);
+  }
+  // The Tarek call speaks line by line; each finished line moves to the next one, except the last, which waits for the player.
+  function syncCallTalk(v){
+    var st=G.callStep||0,p=v==='call'&&st>0?game.querySelector('.call-bubble p'):null;
+    if(!p){if(talk&&talk.id.indexOf('call:')===0){stopTalk();stopLine();}return;}
+    sayLine('call:'+st,CALL_LINES[st-1],p,st<CALL.length?function(){if(G.view==='call'&&G.callStep===st){G.callStep=st+1;render();}}:null);
+  }
   var mayorPop=null, mayorPopTimer=0;
   function closeMayorPop(hint){
     clearTimeout(mayorPopTimer);
     if(!mayorPop) return;
+    if(!hint&&lineKey==='mayor05') stopLine();
     var el=mayorPop;mayorPop=null;el.classList.add('is-out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},260);
     if(hint&&backNav){backNav.classList.add('pulse-back');setTimeout(function(){backNav.classList.remove('pulse-back');},5000);}
   }
@@ -1547,8 +1659,8 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     closeMayorPop(false);
     var el=document.createElement('div');el.className='mayor-pop';el.setAttribute('role','status');
     el.innerHTML='<div class="mayor-pop-bubble scene-bubble" data-who="mayor"><button type="button" class="mayor-pop-x" aria-label="إغلاق">✕</button><span class="scene-speaker">رئيس الحي</span><p>عاش! صلحنا سبب.. بس الاستهلاك لسه عالي والمستشفى في خطر! ارجع ودوّر على السبب التاني بسرعة!</p></div><div class="mayor-pop-char">'+charImg('02_intro_emphasizing')+'</div>';
-    el.addEventListener('click',function(){closeMayorPop(true);});
-    document.body.appendChild(el);mayorPop=el;
+    el.addEventListener('click',function(){if(lineKey==='mayor05')stopLine();closeMayorPop(true);});
+    document.body.appendChild(el);mayorPop=el;playLine('mayor05');
     mayorPopTimer=setTimeout(function(){closeMayorPop(true);},7000);
   }
 
@@ -1692,6 +1804,7 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
     if(act==='ring'){G.callStep=0;G.view='call';render();startRing();return;}
     if(act==='answer'){stopRing();G.callStep=1;render();return;}
     if(act==='call-next'){G.callStep=Math.min(CALL.length,(G.callStep||1)+1);render();return;}
+    if(act==='call-prev'){G.callStep=Math.max(1,(G.callStep||1)-1);render();return;}
     if(act==='start-sales'||act==='resume-sales'){stopRing();G.mode='race';saveProgress({tutorial_completed:true,level1_cleared:true,current_level:3});startLevel(3);return;}
     if(act==='retry'){startLevel(G.li);return;}
     if(act==='compare'){var ta=document.getElementById('answer');G.answer=ta?String(ta.value||'').trim():'';G.compared=true;render();return;}
@@ -1889,9 +2002,9 @@ html[data-platform-paused="true"] *,html[data-platform-paused="true"] *::before,
 
 })();
 </script>
-<script src="game-feel.js?v=20261219"></script>
-<script src="ambient-audio.js?v=20261219"></script>
-<script src="guided-tutorial.js?v=20261219"></script>
-<script src="arcade.js?v=20261219"></script>
+<script src="game-feel.js?v=20261221"></script>
+<script src="ambient-audio.js?v=20261221"></script>
+<script src="guided-tutorial.js?v=20261221"></script>
+<script src="arcade.js?v=20261221"></script>
 </body>
 </html>

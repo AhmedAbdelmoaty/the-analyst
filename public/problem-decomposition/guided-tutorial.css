@@ -148,3 +148,12 @@ body.dc-tutorial-active .play-column{padding-bottom:var(--dc-note-space,0px)!imp
 /* the pulsing ring stays tight to the target so it never runs over the question line above */
 .dc-spot::after{inset:-4px!important;border-radius:18px!important;animation-name:dc-spot-pulse!important}
 @keyframes dc-spot-pulse{50%{opacity:.3;inset:-7px}}
+/* Spoken dialogue: words fade in with the voice, without the bubble changing size */
+.dc-say .w{opacity:0;transition:opacity .22s ease}
+.dc-say .w.on{opacity:1}
+.dc-story-nav{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dc-story-prev{min-height:46px;border:3px solid #2c2757;border-radius:15px;background:#fffaf0;color:#2a2350;font:800 .95rem "Almarai",sans-serif;padding:9px 14px;box-shadow:0 5px 0 #2c2757;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.dc-story-prev:active{transform:translateY(4px);box-shadow:0 1px 0 #2c2757}
+.scene-bubble .dc-story-prev{min-height:44px;padding:7px 12px}
+@media (max-width:420px){.dc-story-nav{gap:6px}.dc-story-prev{padding:7px 10px;font-size:.9rem}.dc-story-next,.dc-story-start{padding:7px 14px}}
+@media (prefers-reduced-motion:reduce){.dc-say .w{transition:none}}

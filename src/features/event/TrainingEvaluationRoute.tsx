@@ -40,7 +40,7 @@ export default function TrainingEvaluationRoute() {
       return !failure && data === true;
     }).then((ok) => {
       if (ok) { setResultSaved(true); saved.current?.resolve(); window.dispatchEvent(new Event("event-result-saved")); }
-      else setError(notStarted ? "التحدي لسه ما بدأش." : "حفظ النتيجة ما تمش.");
+      else setError(notStarted ? "نتيجتك ما اتحسبتش في المسابقة: لازم تدوس Start بعد ما الجولة تبدأ وتخلّص قبل إعلان النتايج." : "حفظ النتيجة ما تمش.");
     });
   }, []);
   const onCallEnd = useCallback(() => {

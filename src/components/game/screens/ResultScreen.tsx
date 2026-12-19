@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { readTimeChallenge } from "@/lib/pf-time-challenge";
 import { nativeSetTimeout, nativeClearTimeout } from "@/lib/pf-pause";
 import { motion } from "framer-motion";
-import { ArrowLeft, Brain, CircleCheck, RotateCcw, ScanSearch, Sparkles } from "lucide-react";
+import { RotateCcw, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { usePFGame } from "@/contexts/PFGameContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -194,7 +194,8 @@ export const ResultScreen = ({ onNavigate }: ResultScreenProps) => {
             view.stage
           )}
         >
-          <div className="absolute left-3 top-3 z-10 flex items-center gap-2 rounded-md border border-game-line bg-game-paper px-3 py-1.5 shadow-sm sm:left-5 sm:top-5">
+          {/* Phones: the platform menu button owns the top-left corner, so the case-file chip shows only on wider screens. */}
+          <div className="absolute left-5 top-5 z-10 hidden items-center gap-2 rounded-md border border-game-line bg-game-paper px-3 py-1.5 shadow-sm sm:flex">
             <img src={analystMark} alt="The Analyst" className="h-6 w-auto sm:h-7" draggable={false} />
             <span className="border-l border-game-line pl-2 text-[9px] font-black text-game-ink sm:text-[10px]">
               CASE FILE
@@ -202,7 +203,7 @@ export const ResultScreen = ({ onNavigate }: ResultScreenProps) => {
           </div>
           <motion.div
             className={cn(
-              "mx-auto inline-flex h-11 items-center gap-2 rounded-2xl border px-5 text-sm font-bold shadow-lg backdrop-blur-sm sm:h-12 sm:text-base",
+              "mx-auto mt-12 inline-flex h-11 max-w-full items-center gap-2 rounded-2xl border px-5 text-sm font-bold shadow-lg backdrop-blur-sm sm:mt-0 sm:h-12 sm:text-base",
               view.badgeStyle
             )}
             initial={{ opacity: 0, y: -16, scale: 0.9 }}
@@ -336,35 +337,18 @@ export const ResultScreen = ({ onNavigate }: ResultScreenProps) => {
             </div>
           </div>
 
-          <motion.section
-            aria-labelledby="full-experience-title"
-            className="mx-auto grid w-full max-w-5xl gap-3 rounded-md border border-game-line border-r-4 border-r-primary bg-white/80 p-3 text-start sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-5 sm:py-3"
+          {/* One clear finish step: rate, then replay or go back to the games. */}
+          <motion.div
+            className="mx-auto flex w-full max-w-md flex-col items-stretch"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.18, duration: 0.32 }}
           >
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold tracking-[0.12em] text-primary sm:text-xs">تجارب أخرى من The Analyst</p>
-              <h2 id="full-experience-title" className="mt-0.5 text-base font-bold leading-snug text-game-ink sm:text-lg">
-                اللعبة خلصت… وتجارب التفكير لسه مستمرة.
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-game-muted sm:text-sm sm:leading-6">
-                جرّب ألعابًا تفاعلية أخرى؛ كل لعبة تضعك في موقف مختلف لتسأل، تحلّل، وتختار قرارك.
-              </p>
-              <ul className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-game-ink sm:text-xs" aria-label="اسأل، حلّل، قرّر">
-                <li className="inline-flex items-center gap-1"><Brain aria-hidden="true" className="h-3.5 w-3.5 text-primary" />اسأل</li>
-                <li className="inline-flex items-center gap-1"><ScanSearch aria-hidden="true" className="h-3.5 w-3.5 text-primary" />حلّل</li>
-                <li className="inline-flex items-center gap-1"><CircleCheck aria-hidden="true" className="h-3.5 w-3.5 text-primary" />قرّر</li>
-              </ul>
-            </div>
-            <div className="flex min-w-0 flex-col items-stretch sm:min-w-56 sm:items-center">
-              <PostGameRating gameId="problem-framing">
-                <button type="button" onClick={() => onNavigate("company-briefing")} className="gf-endflow-action is-primary"><RotateCcw />{replayCopy[playerGender]}</button>
-                <Link to="/app" className="gf-endflow-action">العودة للألعاب</Link>
-                <Link to="/plans" className="gf-endflow-action">استكشف الألعاب والخطط<ArrowLeft aria-hidden="true" /></Link>
-              </PostGameRating>
-            </div>
-          </motion.section>
+            <PostGameRating gameId="problem-framing">
+              <button type="button" onClick={() => onNavigate("company-briefing")} className="gf-endflow-action is-primary"><RotateCcw />{replayCopy[playerGender]}</button>
+              <Link to="/app" className="gf-endflow-action">العودة للألعاب</Link>
+            </PostGameRating>
+          </motion.div>
         </section>
       </main>
     </div>

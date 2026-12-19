@@ -264,4 +264,3 @@ export const SAYES_TIMEOUT_CALL: SayesCallLine[] = [
   { text: "الديدلاين خلص يا باشا", voice: "sayes-timeout.mp3" },
 ];
 
-export const BOOTH_MESSAGE = "لو عايز تعرف الحل بشكل مفصل تعالى الـ Booth";

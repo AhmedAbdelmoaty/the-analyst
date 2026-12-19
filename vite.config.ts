@@ -41,7 +41,8 @@ export default defineConfig(({ mode }) => ({
           handler: 'CacheFirst',
           options: {
             cacheName: 'analyst-versioned-assets',
-            expiration: { maxEntries: 120, maxAgeSeconds: 604800 },
+            // Room for every game's hashed scene art plus the JS chunks, so a reload never re-downloads images.
+            expiration: { maxEntries: 260, maxAgeSeconds: 604800 },
           },
         },
         {
@@ -50,6 +51,16 @@ export default defineConfig(({ mode }) => ({
           options: {
             cacheName: 'analyst-static-media',
             expiration: { maxEntries: 150, maxAgeSeconds: 604800 },
+          },
+        },
+        {
+          // Problem Decomposition images are versioned with ?v=, so a cached copy is always the current one.
+          urlPattern: ({ url }) => url.pathname.startsWith('/problem-decomposition/') && /\.(png|webp|jpg|jpeg|svg)$/.test(url.pathname) && url.searchParams.has('v'),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'analyst-pd-media',
+            expiration: { maxEntries: 80, maxAgeSeconds: 604800 },
+            cacheableResponse: { statuses: [200] },
           },
         },
         {

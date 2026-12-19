@@ -4,7 +4,7 @@ import { CheckCircle2, ChevronLeft, DoorOpen, Home, Pause, Mail, Phone, RotateCc
 import { CinematicScene } from "./CinematicScene";
 import { PRELOAD_GROUPS, preloadAll, type CineKey } from "./cinematic";
 import { DATA_PREPARATION_SECONDS, claimsFor, initialState, isCorrect, reduce, type Action, type EvidenceId, type State } from "./engine";
-import { SAYES_ASK, SAYES_CHOICES, SAYES_NAME, SAYES_PARK, SAYES_POPUP, type SayesPose, BRIEF, CLAIM_LABELS, CONFIRM_PAIR, emailBody, GUESSES, MEETING, METRICS, METRICS_LIST, QUESTIONS, SAYES_LOSS_CALL, SAYES_TIMEOUT_CALL, BOOTH_MESSAGE, THOUGHTS, TITLE, WIN, VOICE_DURATIONS, type Line, type Metric, type Speaker } from "./content";
+import { SAYES_ASK, SAYES_CHOICES, SAYES_NAME, SAYES_PARK, SAYES_POPUP, type SayesPose, BRIEF, CLAIM_LABELS, CONFIRM_PAIR, emailBody, GUESSES, MEETING, METRICS, METRICS_LIST, QUESTIONS, SAYES_LOSS_CALL, SAYES_TIMEOUT_CALL, LOSS_GUESS, LOSS_SUPERFICIAL, TIMEOUT, THOUGHTS, TITLE, WIN, VOICE_DURATIONS, type Line, type Metric, type Speaker } from "./content";
 import { PORTRAITS, SAYES_ART, SCENES, type SceneKey } from "./assets";
 import { DashChart, InlineReportCard, OfficialReportModal } from "./Chart";
 import { getCurrentVoice, pauseAudio, resumeAudio, playVoice, setMuted, sfx, startBgm, startStreetAmbience, stopStreetAmbience, stopVoice, whoosh } from "./audio";
@@ -21,6 +21,7 @@ import { retryAssetLoad, startAssetLoad, useAssetLoad } from "./assetLoader";
 import "./game.css";
 import { RunProvider, useActiveTimer, useRuntime, useSavedState } from "./runtime";
 import { useNavigate } from "react-router-dom";
+import { GameLoadingScreen } from "@/components/game/GameLoadingScreen";
 
 const WHO: Record<Speaker, { name: string; role: string; tone: "dark" | "light" }> = {
   tarek: { name: "أ. طارق", role: "مدير التدريب والتطوير", tone: "dark" },
@@ -40,6 +41,8 @@ function GameSession(props: GameProps) {
 function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completionSaved = true }: GameProps) {
   const { run, dispatch, paused, pause, resume, finish, exitPrompt, unavailable, otherTab, restart } = useRuntime();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // A reload mid-game opens on the loading screen, then one tap continues (browsers need a tap before sound plays).
+  const [booting, setBooting] = useState(paused);
   const openSettings = () => { setSettingsOpen(true); pause(); };
   const state = run.state;
   const navigate = useNavigate();
@@ -84,6 +87,7 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
   }, [isIntro, pause]);
   const assets = useAssetLoad();
   const assetLabel = assets.failed ? "النت ضعيف — اضغط لإعادة التحميل" : `جاري تجهيز الصوت والصور… ${Math.round(assets.progress * 100)}%`;
+  const loadingScreen = !assets.ready || booting;
   useEffect(() => { startAssetLoad(); }, []);
   // After a failed download keep trying in the background, so Start/Resume never stay blocked until a manual tap.
   useEffect(() => { if (!assets.failed) return; const id = window.setTimeout(retryAssetLoad, 4000); return () => clearTimeout(id); }, [assets.failed]);
@@ -117,7 +121,9 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
       <AnimatePresence>{fade && <motion.div className="g-dip" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .35 }} />}</AnimatePresence>
       </div>
       {unavailable && <p className="g-save-warning" role="alert">الحفظ مش متاح في المتصفح ده. ماتقفلش اللعبة قبل ما تخلص.</p>}
-      <GameOptions open={paused} title={otherTab ? "اللعبة مفتوحة في صفحة تانية" : exitPrompt ? "الخروج من اللعبة" : settingsOpen ? "إعدادات اللعبة" : "اللعبة متوقفة مؤقتاً"} resumeBlockedLabel={assets.ready ? undefined : assetLabel} onResume={() => { if (!assets.ready) return; setSettingsOpen(false); resume(); }} onHome={exit} onRestart={restart} onPause={settingsOpen ? () => setSettingsOpen(false) : undefined} />
+      {loadingScreen && <GameLoadingScreen title={TITLE} cover={SCENES.cover.p} progress={assets.progress} status={assets.failed ? "النت ضعيف — بنعيد المحاولة…" : "جاري تجهيز الصوت والصور…"} slow={assets.failed} onRetry={retryAssetLoad}
+        action={assets.ready ? <div className="flex flex-col items-center gap-3"><button type="button" className="g-btn primary big" autoFocus onClick={() => { setBooting(false); setSettingsOpen(false); resume(); }}>كمّل من مكانك <ChevronLeft /></button><button type="button" className="text-sm font-bold text-white/70 underline underline-offset-4" onClick={exit}>العودة للألعاب</button></div> : undefined} />}
+      <GameOptions open={paused && !booting} title={otherTab ? "اللعبة مفتوحة في صفحة تانية" : exitPrompt ? "الخروج من اللعبة" : settingsOpen ? "إعدادات اللعبة" : "اللعبة متوقفة مؤقتاً"} resumeBlockedLabel={assets.ready ? undefined : assetLabel} onResume={() => { if (!assets.ready) return; setSettingsOpen(false); resume(); }} onHome={exit} onRestart={restart} onPause={settingsOpen ? () => setSettingsOpen(false) : undefined} />
     </div>
   );
 }
@@ -128,6 +134,7 @@ function Scene({ k }: { k: SceneKey }) {
 }
 
 const ANALYSIS_MS = 120_000;
+const BOOTH_REDIRECT_MS = 6000;
 
 function Hud({ state, muted, elapsed, timerVisible, onMute, onSettings }: { state: State; muted: boolean; elapsed: number; timerVisible: boolean; onMute: () => void; onSettings: () => void }) {
   const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
@@ -605,16 +612,19 @@ function Verdict({ state, dispatch, travel, endActions, onDone, onCallEnd }: { s
   const [i, setI] = useSavedState("verdictLine", 0);
   const [booth, setBooth] = useSavedState("verdictBooth", false);
   const [answered, setAnswered] = useSavedState("verdictAnswered", false);
-  useActiveTimer("boothRedirect", 5000, () => onDone?.(), booth && Boolean(onDone));
+  // Auto-continue to the offer only while no save error is showing, so a failed save never disappears unseen.
+  const boothLeft = useActiveTimer("boothRedirect", BOOTH_REDIRECT_MS, () => onDone?.(), booth && Boolean(onDone) && !endActions);
+  const ending = won ? WIN : state.timedOut ? TIMEOUT : state.outcome === "lossGuess" ? LOSS_GUESS : LOSS_SUPERFICIAL;
   useEffect(() => { if (booth) { if (won) sfx.win(); else sfx.lose(); } }, [booth, won]);
   useEffect(() => { if (booth) onCallEnd?.(); }, [booth, onCallEnd]);
   if (!answered && !booth) return <IncomingCall name={won ? "مستر سيف" : "السايس"} role={won ? "المدير العام" : undefined} image={won ? PORTRAITS.seif : SAYES_ART.portrait} onAnswer={() => setAnswered(true)} />;
   if (!booth) return <Dialogue line={lines[i] ?? lines[0] ?? { who: "seif", text: "" }} index={i} total={lines.length} call caller={caller} onPrevious={i > 0 ? () => setI(i - 1) : undefined} nextLabel={i + 1 < lines.length ? "التالي" : "إنهاء المكالمة"} onNext={() => i + 1 < lines.length ? setI(i + 1) : setBooth(true)} />;
   return <div className="g-stage center"><motion.section className="g-booth" initial={{ opacity: 0, scale: .9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 220, damping: 18 }}>
     <span className="g-booth-icon" aria-hidden>{won ? "🏆" : "🔍"}</span>
-    <h2>{BOOTH_MESSAGE}</h2>
+    <span className="g-booth-stamp">{ending.stamp}</span>
+    <h2>{ending.title}</h2>
     {endActions && <div className="g-booth-status">{endActions}</div>}
-    {onDone ? <><button className="g-btn primary big" onClick={onDone}>متابعة <ChevronLeft /></button><i className="g-booth-bar" aria-hidden /></>
+    {onDone ? <><button className="g-btn primary big" onClick={onDone}>كمّل <ChevronLeft /></button>{!endActions && <><small className="g-booth-count" aria-live="polite">هنكمّل تلقائيًا خلال {Math.max(1, Math.ceil(boothLeft / 1000))} ثواني</small><i className="g-booth-bar" aria-hidden /></>}</>
       : <div className="g-result-actions">{!won && <button className="g-btn primary big" onClick={() => dispatch({ type: "retry" })}>حاول تاني</button>}<button className="g-btn secondary big" onClick={() => travel({ type: "restart" })}><RotateCcw /> ابدأ من الأول</button></div>}
   </motion.section></div>;
 }

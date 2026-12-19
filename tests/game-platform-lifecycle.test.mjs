@@ -12,7 +12,7 @@ test('Problem Framing exposes an exit that saves and pauses before returning hom
   assert.match(page, /useGamePlatformExit\(doPause\)/);
   assert.match(page, /<PlatformGameControls onHome=\{exitGame\}/);
   // Home lives in the single platform menu (⏸/☰); it still calls the game's own save-and-exit handler.
-  assert.match(controls, /<House size=\{20\} \/>الرئيسية/);
+  assert.match(controls, /<House className=\{icon\} \/>العودة للألعاب/);
   assert.match(controls, /onHome\(\);/);
 });
 

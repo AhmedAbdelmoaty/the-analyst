@@ -22,6 +22,10 @@ export type EventExportRow = {
   duration_seconds: number | null;
   finished_at: string | null;
   challenge_started_at: string;
+  /** Account creation (registration) time. */
+  joined_at?: string | null;
+  /** When the player pressed Start inside that round; absent before SQL 0024 is applied. */
+  began_at?: string | null;
 };
 
 const DANGEROUS_FORMULA_PREFIX = /^(?:\s*[=+\-@]|[\t\r])/;
@@ -70,6 +74,7 @@ export async function buildEventExportBuffer(rows: EventExportRow[], hist: Event
     ["الاهتمام", 34],
     ["الحل صح؟", 10],
     ["وقت اللعب", 12],
+    ["تاريخ التسجيل", 20],
   ].map(([header, width]) => ({ header: header as string, width: width as number }));
   ws.getRow(1).font = { bold: true };
   for (const r of rows) {
@@ -85,6 +90,7 @@ export async function buildEventExportBuffer(rows: EventExportRow[], hist: Event
         formatEventInterest(r.lead_status),
         r.correct ? "نعم" : "لا",
         formatEventDuration(r.duration_seconds),
+        formatEventRound(r.joined_at ?? undefined),
       ].map(sanitizeExcelCell),
     );
     if (["individual", "organization", "high_intent"].includes(r.lead_status ?? "")) {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { preloadAudio, preloadImage, runWithConcurrency, warmAudioUnlock } from "@/lib/assetPreloader";
 import { SCREEN_ASSETS } from "@/lib/pf-case/asset-manifest";
-import analystLockup from "@/assets/brand/the-analyst-lockup.png";
+import { GameLoadingScreen } from "@/components/game/GameLoadingScreen";
+import bootCover from "@/assets/scenes/mansour-office-welcome-male.webp";
 
 interface BootLoaderProps {
   children: React.ReactNode;
@@ -88,35 +88,5 @@ export const BootLoader = ({ children }: BootLoaderProps) => {
 
   if (ready) return <>{children}</>;
 
-  const pct = Math.round(progress * 100);
-
-  return (
-    <div className="relative min-h-screen supports-[height:100dvh]:min-h-[100dvh] bg-[#f7f2e8] flex items-center justify-center overflow-hidden px-6">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,hsl(var(--primary)/0.18),transparent_42%)]" />
-      <div className="imp-panel w-full max-w-sm overflow-hidden rounded-md">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="imp-panel-header flex flex-col items-center px-6 py-6 text-center"
-        >
-          <img
-            src={analystLockup}
-            alt="The Analyst"
-            className="mb-2 h-16 w-auto drop-shadow-sm"
-            draggable={false}
-          />
-          <p className="text-game-muted text-[10px] tracking-[0.42em] uppercase">Loading</p>
-        </motion.div>
-
-        <div className="m-6 h-2 overflow-hidden rounded-full border border-black/15 bg-black/10">
-          <motion.div
-            className="h-full bg-primary"
-            initial={{ width: 0 }}
-            animate={{ width: `${pct}%` }}
-            transition={{ duration: 0.3 }}
-          />
-        </div>
-      </div>
-    </div>
-  );
+  return <GameLoadingScreen title="اسأل صح" cover={bootCover} progress={progress} status="جاري تجهيز المشاهد والأصوات…" />;
 };

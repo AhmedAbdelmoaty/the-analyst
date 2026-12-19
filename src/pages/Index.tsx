@@ -38,10 +38,9 @@ import { claimRound, releaseRound } from "@/lib/pf-round-owner";
 import { isUpdatePending, subscribeUpdate, applyPendingUpdate } from "@/lib/registerAppWorker";
 import { stopSceneAmbience, stopAllSceneAudio } from "@/hooks/useSceneAudio";
 import { TimeChallengeBar } from "@/components/game/TimeChallengeBar";
-import { PauseOverlay } from "@/components/game/PauseOverlay";
 import { TimeUpScreen } from "@/components/game/screens/TimeUpScreen";
 import { AnalystBrandIntroScreen } from "@/components/game/AnalystBrandIntroScreen";
-import { PlayerSettingsPanel } from "@/components/game/PlayerSettingsPanel";
+import { useSound } from "@/hooks/useSoundEffects";
 import { PlatformGameControls } from "@/components/game/PlatformGameControls";
 import { useGamePlatformExit } from "@/lib/useGamePlatformExit";
 import { PFGameProvider, usePFGame } from "@/contexts/PFGameContext";
@@ -83,7 +82,7 @@ const GameContent = () => {
   const uid = user?.id ?? "";
   const introStorageKey = `the-analyst-brand-intro-seen:${uid}`;
   const [{ saved, orphaned }] = useState(() => bootRound(uid));
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { isSoundEnabled, setIsSoundEnabled } = useSound();
 
   const [currentScreen, setCurrentScreen] = useState<Screen>(() => {
     const restored = saved?.screen;
@@ -392,12 +391,10 @@ const GameContent = () => {
 
       {showTimer && challenge && <TimeChallengeBar challenge={challenge} belowTimeline={showTimeline} />}
 
-      {(paused || stale) && pausable && (
-        <PauseOverlay onContinue={handleContinue} onExit={exitGame} updatePending={updatePending && !stale} onUpdate={handleUpdateNow} />
-      )}
-
-      <PlatformGameControls onHome={exitGame} onPause={doPause} onResume={handleContinue} onSettings={() => { doPause(); setSettingsOpen(true); }} canPause={pausable && !paused} canSettings={showSettings} />
-      <PlayerSettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} onResetProgress={handleResetProgress} />
+      {/* One pause menu for every pause (menu, leaving the app, a reload): restart and sound sit in it directly. */}
+      <PlatformGameControls onHome={exitGame} onPause={doPause} onResume={handleContinue} onRestart={showSettings ? handleResetProgress : undefined}
+        canPause={pausable && !paused} paused={(paused || stale) && pausable} sound={isSoundEnabled} onToggleSound={() => setIsSoundEnabled(!isSoundEnabled)}
+        updatePending={updatePending && !stale} onUpdate={handleUpdateNow} />
 
       <div key={`${currentScreen}-${resetVersion}`}>
         {showBrandIntro && currentScreen === "company-briefing" && (

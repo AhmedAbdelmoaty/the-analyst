@@ -4,13 +4,15 @@
   var KEY=window.DCPersistence.prefix+'dc_guided_onboarding_v1', root=null, currentTarget=null, cleanupTarget=null, layoutFrame=0, bubbleTimer=0;
   // Story beats: the mayor only describes the situation; he never explains game rules.
   var STORY=[
-    {mayor:'05_defeat_panicking',analyst:'01_mayor_briefing_listening',speaker:'رئيس الحي',role:'mayor',text:'يا باشمهندس الحقنا! البلد كلها ضلمة، والمستشفى قاعدة على المولد… ولو المولد فصل، فيه عيانين على أجهزة جوه.'},
+    {mayor:'05_defeat_panicking',analyst:'01_mayor_briefing_listening',speaker:'رئيس الحي',role:'mayor',text:'يا باشمهندس الحقنا! البلد كلها ضلمة، والمستشفى شغالة على المولد… ولو المولد فصل، العيانين اللي على الأجهزة حياتهم هتبقى في خطر!'},
     {mayor:'02_intro_emphasizing',analyst:'01_mayor_briefing_listening',speaker:'المحلل',role:'analyst',text:'اهدى بس يا ريس وفهّمني. شركة الكهربا قالت إيه؟'},
     {mayor:'02_intro_emphasizing',analyst:'01_mayor_briefing_listening',speaker:'رئيس الحي',role:'mayor',text:'الشركة بتحلف إن الاستهلاك كله طبيعي! طب طبيعي إزاي والتليفونات مولّعة عليّا من كل حتة؟ أنا خلاص مبقتش فاهم حاجة.'},
     {mayor:'mayor_assigning_a_mission',analyst:'01_mayor_briefing_listening',speaker:'رئيس الحي',role:'mayor',text:'وأنا معايا كام فرقة صيانة على القد… لو بعتهم يلفّوا عشوائي هنضيّع الوقت كله. لازم نعرف نبعتهم فين بالظبط.'},
     {mayor:'02_intro_emphasizing',analyst:'04_thinking_taking_notes',speaker:'المحلل',role:'analyst',text:'يبقى الرقم الكبير ده مخبّي حاجة جواه. هات لي أرقام الشركة… هنقسّمها حتة حتة لحد ما نمسك مين اللي بايظ.'},
     {mayor:'mayor_assigning_a_mission',analyst:'04_thinking_taking_notes',speaker:'رئيس الحي',role:'mayor',text:'كل اللي تطلبه تحت أمرك… بس بسرعة، المولد مش هيستنانا.'}
   ];
+  // Recorded line for each story beat (same order as STORY); played by the game page's line player.
+  var STORY_VOICE=['mayor01','analyst01','mayor02','mayor03','analyst02','mayor04'];
   var STORY_IMAGES=['05_defeat_panicking','02_intro_emphasizing','mayor_assigning_a_mission','01_mayor_briefing_listening','04_thinking_taking_notes','moonlit_city_power_outage'];
   var preloaded=null;
   // Decode every story picture before the first line appears, so characters never pop in late.
@@ -70,24 +72,29 @@
       '<button class="dc-story-skip" type="button">تخطّي القصة ⏭</button><div class="dc-briefing-stage">'+
       '<div class="dc-story-character analyst '+(beat.role==='analyst'?'is-speaking':'')+(swapAnalyst?' is-new':'')+'">'+artImg(beat.analyst)+'</div>'+
       '<article class="dc-dialogue" data-speaker="'+beat.role+'"><span class="dc-speaker">'+esc(beat.speaker)+'</span><p>'+esc(beat.text)+'</p><div class="dc-dialogue-footer"><span class="dc-story-progress" aria-label="'+(index+1)+' من '+STORY.length+'">'+dots+'</span>'+
-      (last?'<button class="dc-story-start" type="button">يلا بينا ←</button>':'<button class="dc-story-next" type="button">كمّل ←</button>')+
+      '<span class="dc-story-nav">'+(index>0?'<button class="dc-story-prev" type="button">→ السابق</button>':'')+
+      (last?'<button class="dc-story-start" type="button">يلا بينا ←</button>':'<button class="dc-story-next" type="button">التالي ←</button>')+'</span>'+
       '</div></article><div class="dc-story-character mayor '+(beat.role==='mayor'?'is-speaking':'')+(swapMayor?' is-new':'')+'">'+artImg(beat.mayor)+'</div></div></section>';
     var next=root.querySelector(last?'.dc-story-start':'.dc-story-next');
     next.focus({preventScroll:true});
-    var line=root.querySelector('.dc-dialogue p');line.setAttribute('data-full',beat.text);
-    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
-      var shown=0;line.textContent='';
-      line._typing=setInterval(function(){shown+=2;line.textContent=beat.text.slice(0,shown);if(shown>=beat.text.length) finishType(line);},24);
-    }
+    // Words appear with the voice; a finished line moves on by itself (the last one waits for "يلا بينا"). Next skips ahead, previous replays.
+    var line=root.querySelector('.dc-dialogue p');
+    if(window.dcSay) window.dcSay.say('story:'+(++storySeq),STORY_VOICE[index],line,last?null:function(){if(line.isConnected) openStory(index+1);});
+    else if(window.dcLine) window.dcLine.play(STORY_VOICE[index]);
     next.addEventListener('click',function(){
-      if(line._typing){finishType(line);return;}
       if(!last){openStory(index+1);return;}
       playArrival();
     });
-    root.querySelector('.dc-story-skip').addEventListener('click',function(){finishType(line);playArrival();});
+    var prev=root.querySelector('.dc-story-prev');
+    if(prev) prev.addEventListener('click',function(){openStory(index-1);});
+    root.querySelector('.dc-story-skip').addEventListener('click',function(){playArrival();});
   }
+  var storySeq=0;
+  // Only an open story owns the voice line; closing other panels must not cut a scene line.
+  function stopStoryTalk(){if(root&&root.querySelector('.dc-dialogue')&&window.dcSay) window.dcSay.stop();}
   // A short, skippable bridge from the talk to the investigation: the camera moves into the dark city.
   function playArrival(){
+    if(window.dcSay) window.dcSay.stop();else if(window.dcLine) window.dcLine.stop();
     ensureRoot();root.hidden=false;document.body.classList.add('dc-tutorial-open');
     var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, finished=false, timer=0;
     root.innerHTML='<section class="dc-arrival" role="dialog" aria-modal="true" aria-label="في الطريق للمدينة"><div class="dc-arrival-city" style="background-image:url(\''+((window.DC_IMG||{}).moonlit_city_power_outage||'')+'\')"></div><div class="dc-arrival-shade"></div>'+
@@ -105,7 +112,7 @@
     if(cleanupTarget){cleanupTarget();cleanupTarget=null;}
     if(currentTarget){currentTarget.classList.remove('dc-tutorial-target');currentTarget=null;}
     cancelAnimationFrame(layoutFrame);
-    if(root&&hideRoot!==false){root.hidden=true;root.innerHTML='';}
+    if(root&&hideRoot!==false){stopStoryTalk();root.hidden=true;root.innerHTML='';}
     document.body.classList.remove('dc-tutorial-open','dc-coach-talking');
   }
   function arrowSvg(){
@@ -248,7 +255,7 @@
   /* The steps, in the order the player meets them. Short lines that teach the rule, not this one case. */
   function startGuided(){
     var api=bridge();if(!api) return;pathNoted=false;
-    root.innerHTML='';document.body.classList.remove('dc-tutorial-open');
+    stopStoryTalk();root.innerHTML='';document.body.classList.remove('dc-tutorial-open');
     api.startTutorial();
     var tnum=document.getElementById('tnum'),tlabel=document.getElementById('tlabel');
     if(tnum) tnum.textContent='60ث';if(tlabel) tlabel.textContent='المولّد';

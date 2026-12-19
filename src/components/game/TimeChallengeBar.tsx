@@ -29,13 +29,13 @@ export const TimeChallengeBar = ({ challenge, belowTimeline }: { challenge: Time
 
   return (
     <div
-      className="pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top,0px)_+_4rem)] z-[58] -translate-x-1/2 sm:top-[calc(env(safe-area-inset-top,0px)_+_var(--pf-timer-top))]"
+      className="pointer-events-none fixed left-[calc(max(10px,env(safe-area-inset-left))_+_3.25rem)] top-[max(10px,env(safe-area-inset-top))] z-[58] sm:left-1/2 sm:-translate-x-1/2 sm:top-[calc(env(safe-area-inset-top,0px)_+_var(--pf-timer-top))]"
       style={{ "--pf-timer-top": belowTimeline ? "2.5rem" : "0.95rem" } as CSSProperties}
       role="timer"
       aria-label={`الوقت المتبقي ${label}`}
       data-testid="time-challenge"
     >
-      <div className={`time-challenge ${level} w-[5.25rem] rounded-md border bg-game-paper px-2 pb-1 pt-0.5 text-center shadow-md shadow-black/15 sm:w-32 sm:px-3 sm:pb-1.5 sm:pt-1`}>
+      <div className={`time-challenge ${level} flex h-11 w-[5.25rem] flex-col justify-center rounded-xl border bg-game-paper px-2 text-center shadow-md shadow-black/15 sm:block sm:h-auto sm:w-32 sm:rounded-md sm:px-3 sm:pb-1.5 sm:pt-1`}>
         <p className="hidden text-[10px] font-semibold leading-tight text-game-muted sm:block" dir="rtl">الوقت المتبقي</p>
         <p
           dir="ltr"
