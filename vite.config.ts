@@ -12,11 +12,12 @@ export default defineConfig(({ mode }) => ({
     devOptions: { enabled: false },
     manifest: false,
     workbox: {
-      skipWaiting: false,
+      // A new worker takes over as soon as it is installed; pages themselves come from the network (below), so a
+      // publish is visible on the next open instead of after a background download and a second open.
+      skipWaiting: true,
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       globPatterns: [
-        'index.html',
         'manifest.webmanifest',
         'favicon.png',
         'imp-footer-logo.png',
@@ -26,16 +27,20 @@ export default defineConfig(({ mode }) => ({
         'assets/arcade-arena-*.{png,webp}',
       ],
       globIgnores: ['**/exceljs*', '**/BarChart*'],
-      navigateFallback: '/index.html',
-      navigateFallbackDenylist: [
-        /^\/api\//,
-        /^\/crack-the-code\//,
-        /^\/decision-matrix\//,
-        /^\/investigation-file\//,
-        /^\/profit-paradox\//,
-        /^\/problem-decomposition\//,
-      ],
+      // vite-plugin-pwa otherwise adds a cache-first index.html route by default, which would serve the old version.
+      navigateFallback: null,
       runtimeCaching: [
+        {
+          // Pages (the app shell and the iframe games) are network-first: always the published version when online,
+          // the last copy only when offline. No timeout, so a slow connection never falls back to an old version.
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'analyst-pages',
+            expiration: { maxEntries: 40, maxAgeSeconds: 2592000 },
+            cacheableResponse: { statuses: [200] },
+          },
+        },
         {
           urlPattern: ({ url }) => /^\/assets\/[^/]+-[A-Za-z0-9_-]{6,}\.(js|css|woff2?|png|webp|jpeg|jpg|svg)$/.test(url.pathname),
           handler: 'CacheFirst',

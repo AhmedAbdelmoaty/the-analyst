@@ -309,3 +309,6 @@
 .discovery.platform .showcase-strip .game-cover-card:focus-visible { border-color: #a61e25; box-shadow: 0 0 0 4px #e69e9b, 0 15px 26px #2634674d; }
 @media (hover:hover) and (pointer:fine) { .discovery.platform .showcase-strip .game-cover-card:hover { transform: translateY(-4px); border-color: #e6c889; box-shadow: 0 7px 0 #7385a6, 0 18px 27px #26346754; } }
 @media (max-width:639px) { .discovery.platform .game-showcase { padding: 10px; } .discovery.platform .showcase-strip .game-cover-art { height: 150px; } }
+
+/* Sign-up and login fields on the landing page stay white like the rest of the form (the platform --input tone is a border grey). */
+.discovery-auth .bg-input, .discovery-auth select { background-color: hsl(0 0% 100%); }

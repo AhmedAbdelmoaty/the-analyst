@@ -108,7 +108,9 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
       {cine === "briefing" && <motion.figure className="g-engage-scene-logo" initial={{ opacity: 0, y: -12, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .45, ease: "easeOut" }}><img src={engageLogo} alt="Engage for Better Performance" /></motion.figure>}
       {state.phase === "intro" && <SettingsButton className="te-offer-settings" onClick={openSettings} />}
       {state.phase !== "intro" && <Hud state={state} muted={muted} elapsed={elapsed} timerVisible={timerVisible} onMute={() => setMute((v) => !v)} onSettings={openSettings} />}
-      <AnimatePresence mode="wait">
+      {/* Nothing below the loading screen: a saved popup (data prep, confirm) is a modal that would otherwise
+          block «كمّل من مكانك». The screen mounts from the snapshot on resume, exactly as after a reload. */}
+      {!loadingScreen && <AnimatePresence mode="wait">
         <motion.main key={`${state.phase}-${state.view}`} className="g-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
           {state.phase === "intro" && <Cover ready={assets.ready} label={assetLabel} onBlocked={assets.failed ? retryAssetLoad : undefined} go={() => { resumeAudio(); startBgm(); sfx.tap(); travel({ type: "start" }); onStart?.(); }} />}
           {state.phase === "brief" && (briefComplete ? <SceneGate label="روح لمكتب التدريب" onGo={() => travel({ type: "next", phase: "brief", line: state.line })} /> : <Dialogue line={BRIEF[state.line] ?? BRIEF[0] ?? { who: "seif", text: "" }} index={state.line} total={BRIEF.length} onPrevious={state.line > 0 ? () => dispatch({ type: "previous", phase: "brief", line: state.line }) : undefined} onNext={() => state.line + 1 < BRIEF.length ? dispatch({ type: "next", phase: "brief", line: state.line }) : setBriefComplete(true)} nextLabel="التالي" />)}
@@ -117,7 +119,7 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
           {state.phase === "office" && <Office state={state} dispatch={dispatch} onSend={sendRecommendation} sayesShown={sayesShown} markSayes={() => setSayesShown(true)} />}
           {state.phase === "verdict" && <Verdict state={state} dispatch={dispatch} travel={travel} endActions={endActions} onCallEnd={onCallEnd} onDone={onDone ? done : undefined} />}
         </motion.main>
-      </AnimatePresence>
+      </AnimatePresence>}
       <AnimatePresence>{fade && <motion.div className="g-dip" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .35 }} />}</AnimatePresence>
       </div>
       {unavailable && <p className="g-save-warning" role="alert">الحفظ مش متاح في المتصفح ده. ماتقفلش اللعبة قبل ما تخلص.</p>}

@@ -60,6 +60,8 @@ export const FramingScreen = ({ onComplete }: FramingScreenProps) => {
 
   const handleSelect = (sectionId: keyof typeof state.framing, optionId: string) => {
     if (confirmed || advanceTimerRef.current) return; // one pending advance at a time
+    // The previous section stays tappable while it animates out; a late tap on it must not skip the next section.
+    if (framingSections[idxRef.current]?.id !== sectionId) return;
     setFramingSelection(sectionId, optionId);
     // Removed paperRustle + tick — harsh "tssss" on every selection.
     try { playSound("click"); } catch { /* noop */ }

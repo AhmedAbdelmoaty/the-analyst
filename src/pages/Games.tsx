@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import '@/features/event/event.css';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { FROM_HUB } from '@/lib/useGamePlatformExit';
 import { ArrowLeft, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { GAME_CATALOG } from '@/features/discovery/catalog';
@@ -36,7 +37,7 @@ export default function Games() {
       <div className="hub-intro platform-heading"><div><p className="platform-kicker">مغامراتك</p><h1>اختار مغامرتك</h1></div><span className="hub-library-label">{GAME_CATALOG.length} مغامرات تحليلية تستحق التجربة<ArrowLeft /></span></div>
       <div className="hub-grid">{GAME_CATALOG.map(game => isGameComingSoon(game, isAdmin) ? <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => toast("Coming Soon — قريباً جداً 🔒")} /> : <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => {
         if (!isAdmin && cardAccess(game, progress[game.id], snapshot).decision === 'deny') { selectGame(game.id); navigate('/plans'); }
-        else navigate(`${game.route}${progress[game.id].status === 'completed' ? '?showResult=1' : ''}`);
+        else navigate(`${game.route}${progress[game.id].status === 'completed' ? '?showResult=1' : ''}`, { state: FROM_HUB });
       }} />)}</div>
       {snapshot?.enforcement === null && <footer className="hub-footer"><button className="platform-button" onClick={() => void refresh()}>إعادة التحقق من الوصول</button></footer>}
     </main>

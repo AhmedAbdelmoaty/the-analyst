@@ -70,5 +70,5 @@ test('Decision Matrix stays authenticated and keeps its owner-bound iframe as th
   assert.match(route, /<IframeGameShell userId=\{user\.id\}/);
   assert.match(shell, /name=\{userId\}/);
   assert.match(route, /src=\{`\/decision-matrix\/index\.html\$\{showResult \? '\?showResult=1' : ''\}`\}/);
-  assert.match(shell, /navigate\('\/app', \{ replace: true \}\)/);
+  assert.match(shell, /leaveToHub\(navigate, location.state\)/);
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { leaveToHub } from '@/lib/useGamePlatformExit';
 import { PlatformGameControls } from './PlatformGameControls';
 import { GameLoadingScreen } from './GameLoadingScreen';
 import { PostGameRating } from '@/features/feedback/PostGameRating';
@@ -12,6 +13,7 @@ type Reply = { channel: 'the-analyst-game'; version: 1; type: 'state' | 'ack'; i
 /** The iframe owns gameplay and persistence. The host exposes only acknowledged capabilities. */
 export function IframeGameShell({ userId, gameId, title, src, background, cover }: { userId: string; gameId: GameId; title: string; src: string; background: string; cover?: string }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const frame = useRef<HTMLIFrameElement>(null);
   const sequence = useRef(0);
   const pending = useRef(new Map<number, () => void>());
@@ -52,13 +54,16 @@ export function IframeGameShell({ userId, gameId, title, src, background, cover 
     return () => { window.removeEventListener('message', receive); callbacks.clear(); if (exitTimer.current !== null) window.clearTimeout(exitTimer.current); };
   }, []);
 
+  // Leave exactly once: the save acknowledgement and the fallback timer can both fire.
+  const left = useRef(false);
+  const leave = () => { if (left.current) return; left.current = true; leaveToHub(navigate, location.state); };
   const exit = () => {
     if (waiting) return;
-    if (!frame.current?.contentWindow) { navigate('/app', { replace: true }); return; }
+    if (!frame.current?.contentWindow) { leave(); return; }
     setWaiting(true);
-    command('prepareExit', () => { if (exitTimer.current !== null) window.clearTimeout(exitTimer.current); navigate('/app', { replace: true }); });
+    command('prepareExit', () => { if (exitTimer.current !== null) window.clearTimeout(exitTimer.current); leave(); });
     // Same-origin games save synchronously. If the frame was unloaded, keep Home usable.
-    exitTimer.current = window.setTimeout(() => navigate('/app', { replace: true }), 800);
+    exitTimer.current = window.setTimeout(leave, 800);
   };
 
   return <main className="relative flex h-[100dvh] w-full flex-col overflow-hidden" style={{ background }}>

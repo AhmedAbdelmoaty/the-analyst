@@ -80,14 +80,18 @@ export default function Landing() {
         <div className="flex min-w-0 justify-center">{loading || arrivedSignedOut === null || (user && arrivedSignedOut) ? <p role="status">جاري التحميل...</p> : user ? <div className="w-full border-t border-border py-8"><h3 className="text-2xl font-bold">أهلاً بيك من جديد</h3><Button className="mt-5 min-h-12 bg-primary px-6 text-primary-foreground" onClick={() => navigate('/app')}>متابعة اللعب <ArrowLeft className="h-4 w-4" /></Button></div> : <LandingContext.Provider value={true}><PlayerAuth /></LandingContext.Provider>}</div>
       </div>
     </section>
-    <footer className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-border/50 pb-4 text-center sm:text-right">
-        <Link to="/" aria-label="The Analyst"><img src={analystLockup} alt="The Analyst" className="h-8 sm:h-10 w-auto" /></Link>
-        <div dir="ltr" className="flex items-center gap-2"><span className="text-xs text-muted-foreground">An experience by</span><img src="/imp-footer-logo.png" alt="IMP" className="h-7 sm:h-8 w-auto" /></div>
-      </div>
-      <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground text-center">
-        <div className="flex flex-wrap items-center justify-center gap-4"><Link to="/plans" className="font-bold text-primary hover:underline">الخطط والاشتراكات</Link><Link to="/privacy" className="hover:underline">سياسة الخصوصية</Link><Link to="/terms" className="hover:underline">الشروط والأحكام</Link></div>
-        <span>جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto max-w-6xl px-5 py-7 sm:px-8">
+        <div className="flex flex-col items-center gap-5 md:flex-row md:justify-between">
+          <Link to="/" aria-label="The Analyst" className="shrink-0"><img src={analystLockup} alt="The Analyst" className="h-11 w-auto" /></Link>
+          <nav aria-label="روابط المنصة" className="flex flex-wrap items-center justify-center gap-x-6 text-sm font-semibold text-muted-foreground">
+            <Link to="/plans" className="inline-flex min-h-11 items-center hover:text-primary">الخطط والاشتراكات</Link>
+            <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-primary">سياسة الخصوصية</Link>
+            <Link to="/terms" className="inline-flex min-h-11 items-center hover:text-primary">الشروط والأحكام</Link>
+          </nav>
+          <div dir="ltr" className="flex shrink-0 items-center gap-2"><span className="text-xs text-muted-foreground">An experience by</span><img src="/imp-footer-logo.png" alt="IMP — Institute of Management Professionals" className="h-9 w-auto" /></div>
+        </div>
+        <p className="mt-5 border-t border-border/70 pt-5 text-center text-xs text-muted-foreground">جميع الحقوق محفوظة © {new Date().getFullYear()} The Analyst</p>
       </div>
     </footer>
   </div>;

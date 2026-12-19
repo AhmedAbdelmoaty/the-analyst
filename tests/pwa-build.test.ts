@@ -13,8 +13,11 @@ describe("PWA service worker build and configuration", () => {
     const worker = readFileSync(join(ROOT, "src/lib/registerAppWorker.ts"), "utf8");
 
     expect(config).not.toMatch(/\bswDest\s*:/);
-    expect(config).toContain("'index.html'");
-    expect(config).toContain("navigateFallback: '/index.html'");
+    // Pages are network-first so a publish shows on the next open; the last copy serves offline.
+    expect(config).toContain("request.mode === 'navigate'");
+    expect(config).toContain("handler: 'NetworkFirst'");
+    expect(config).toContain("navigateFallback: null");
+    expect(config).toContain("skipWaiting: true");
     expect(main).toContain("registerAppWorker()");
     expect(worker).toContain("registerSW(");
 
@@ -47,8 +50,9 @@ describe("PWA service worker build and configuration", () => {
         expect(workboxFiles.length).toBe(1);
 
         const swSource = readFileSync(swPath, "utf8");
-        expect(swSource).toContain("index.html");
-        expect(swSource).toContain("NavigationRoute");
+        expect(swSource).toContain("NetworkFirst");
+        expect(swSource).toContain("analyst-pages");
+        expect(swSource).not.toContain("NavigationRoute");
 
         const rootWorkbox = readdirSync(ROOT).filter((name) => name === "sw.js" || /^workbox-[^/]+\.js$/.test(name));
         expect(rootWorkbox).toEqual([]);

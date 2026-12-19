@@ -168,7 +168,9 @@
 .platform.player-center .audio-row input, .platform.player-center .motion-choice input { accent-color: #a61e25; }
 
 .discovery.platform .game-showcase { border-color: #a61e25; border-bottom-color: #75151b; background: linear-gradient(140deg,#18181ce8,#40191ee8), url('../../assets/world/arcade-arena.webp') center / cover; box-shadow: 0 8px 0 #4a1015, 0 19px 30px #0005; }
-.discovery.platform .showcase-strip > .game-cover-card { --tile-accent: #c0c0c5; border-color: var(--tile-accent); border-bottom-color: #616167; background: #1b1b20; box-shadow: 0 6px 0 #3b3b40, 0 13px 22px #0009; }
+.discovery.platform .showcase-strip > .game-cover-card { --tile-accent: #c0c0c5; border-color: var(--tile-accent); border-bottom-color: #616167; background: #1b1b20; box-shadow: 0 6px 0 #3b3b40, 0 10px 12px #0008; }
+/* Room for the card shadow inside the scroller, so its clip edge never shows as a dark band under the cards. */
+.discovery.platform .showcase-strip { padding-block-end: 24px; }
 .discovery.platform .showcase-strip > .game-cover-card:nth-child(3n + 2) { --tile-accent: #c42a34; border-bottom-color: #75151b; }
 .discovery.platform .showcase-strip > .game-cover-card:nth-child(3n + 3) { --tile-accent: #e1e1e4; border-bottom-color: #77777d; }
 .discovery.platform .showcase-strip .game-cover-details { background: linear-gradient(120deg,#29292f,#461a1e); }

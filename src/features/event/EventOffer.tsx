@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GameOptions, SettingsButton } from "../training-evaluation/GameOptions";
 import { clearRun } from "../training-evaluation/persistence";
@@ -27,6 +27,13 @@ export default function EventOffer() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // Back from the offer returns to the games list, not to a fresh game intro left behind in history.
+  useEffect(() => {
+    window.history.pushState({ ...(window.history.state ?? {}), offerBackGuard: true }, "", window.location.href);
+    const back = () => navigate("/app", { replace: true });
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [navigate]);
   const choose = async (kind: LeadInterest) => {
     if (!user) return navigate("/login");
     setBusy(true); setErr("");
@@ -36,7 +43,7 @@ export default function EventOffer() {
   };
   return <main className="offer" dir="ltr">
     <SettingsButton className="te-offer-settings" onClick={() => setOptionsOpen(true)} />
-    <GameOptions open={optionsOpen} onResume={() => navigate("/games/training-evaluation")} onHome={() => navigate("/app")} onRestart={() => { if (user) clearRun(user.id); navigate("/games/training-evaluation"); }} />
+    <GameOptions open={optionsOpen} onResume={() => setOptionsOpen(false)} onHome={() => navigate("/app", { replace: true })} onRestart={() => { if (user) clearRun(user.id); navigate("/games/training-evaluation"); }} />
     <AnimatePresence mode="wait">
       {done ? <motion.section key="done" className="offer-sheet o-done" initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }}>
         <Logos />

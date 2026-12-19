@@ -360,6 +360,8 @@
 
 /* Real pause: freeze CSS animations in place while the round is paused. */
 .pf-paused *, .pf-paused *::before, .pf-paused *::after { animation-play-state: paused !important; }
+/* The feedback sheet opens from the pause menu; its entry animation must run or it stays invisible. */
+.pf-paused .gf-backdrop, .pf-paused .gf-backdrop *, .pf-paused .gf-backdrop *::before, .pf-paused .gf-backdrop *::after { animation-play-state: running !important; }
 .time-challenge-fill { transition: transform 300ms linear; }
 @media (prefers-reduced-motion: reduce) { .time-challenge-fill { transition: none; } }
 

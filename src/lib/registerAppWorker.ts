@@ -2,9 +2,9 @@ import { registerSW } from 'virtual:pwa-register';
 import { isGameRoute } from './gameRoutes';
 
 /**
- * Installed-app updates: detection on open/return, kept pending while a game
- * is on screen, applied at the next safe point or by
- * the player's explicit "update now".
+ * Installed-app updates. Pages are network-first and new workers skip waiting (vite.config.ts), so a publish is
+ * picked up on the next open without a prompt. The pending/apply path below only runs if a worker ever waits
+ * again (an older worker still installed on a device); it keeps that update away from a game on screen.
  */
 let pending = false;
 let apply: ((reload?: boolean) => Promise<void>) | null = null;
