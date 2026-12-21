@@ -34,6 +34,8 @@ const fail = (error: string, extra: Record<string, unknown> = {}) => json({ ok: 
 
 const phoneSchema = z.string().trim().regex(/^\+[1-9]\d{7,14}$/);
 const passwordSchema = z.string().min(8);
+// Must match REGISTRATION_DEPARTMENTS in src/features/profile/registration.ts.
+const DEPARTMENTS = ["human_resources", "ld_training", "sales", "marketing", "finance", "operations", "it_data_bi", "customer_service", "supply_chain_procurement", "project_management", "other"] as const;
 const codeSchema = z.string().regex(/^\d{6}$/);
 const nameSchema = z.string().trim().min(1).max(50);
 
@@ -185,11 +187,13 @@ Deno.serve(async (req) => {
         const p = z.object({
           first_name: nameSchema, last_name: z.string().trim().max(50).optional().default(""), phone: phoneSchema, password: passwordSchema,
           company_name: z.string().trim().min(1).max(100).optional(),
-          department: z.enum(["ld_training", "human_resources", "other"]).optional(),
+          department: z.enum(DEPARTMENTS).optional(),
+          department_other: z.string().trim().min(1).max(80).optional(),
           email: z.string().trim().toLowerCase().email().max(254).optional(),
         }).safeParse(body);
         if (!p.success) return fail(p.error.issues.some((issue) => issue.path[0] === "password") ? "weak_password" : "invalid_input");
         const { first_name, last_name, phone, password, company_name, department, email } = p.data;
+        const department_other = department === "other" ? p.data.department_other ?? null : null;
         const existing = await findUser(phone);
         if (existing) return fail(existing.phone_confirmed ? "account_exists" : "account_pending");
         if ((await countEvents("signup", "ip", ip, 3600_000)) >= LIMITS.signupPerIpHour) return fail("rate_limited");
@@ -205,7 +209,7 @@ Deno.serve(async (req) => {
         }
         const { data: profile, error: profileError } = await admin.from("profiles").update({
           first_name, last_name: last_name || null, display_name: first_name, phone, gender: "male",
-          ...(company_name ? { company_name } : {}), ...(department ? { department } : {}), ...(email ? { email } : {}),
+          ...(company_name ? { company_name } : {}), ...(department ? { department, department_other } : {}), ...(email ? { email } : {}),
         }).eq("user_id", created.user.id).select("user_id").maybeSingle();
         if (profileError || !profile) {
           console.error("signup_profile_save_failed", profileError?.code, profileError?.message);

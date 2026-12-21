@@ -50,6 +50,6 @@
 
 - When a feature, product decision or deployment state changes, update the relevant doc in the same task. Keep `docs/CURRENT_STATE.md` short and current; history belongs in Git, not new archive files.
 - Generated test output, screenshots and preview captures are git-ignored; never commit them.
-- Event ranking and correctness are computed only in `event_*` database functions (server-side), never from browser state — so winners can't be faked or leaked before the reveal.
-- HR Café signup details are saved server-side by `phone-auth` at account creation (browser saves race navigation); its dashboard lists all registered non-admins regardless of resets.
-- HR Café ranks correct finishes by server-measured play time (event_begin at Start now → event_submit); the board stays hidden until the admin announces on the arena and later finishes do not count — so early finishers cannot be overtaken after being shown. Vouchers were retired (2026-12): no voucher UI or download exists; a timeout never submits unsent choices.
+- Sign-up details (email/company/department) are saved server-side by `phone-auth` at account creation (browser saves race navigation); its department ids must match `src/features/profile/registration.ts`.
+- Every catalog game reports plays only through `src/lib/analytics/plays.ts` → owner-bound `report_play`; the admin dashboard reads aggregates via role-checked `admin_*` RPCs — so adding a game needs no dashboard code and browser rows are never aggregated.
+- The HR Café event is retired from the app (2026-12); its `event_*` tables and functions stay untouched until an approved clean-up.

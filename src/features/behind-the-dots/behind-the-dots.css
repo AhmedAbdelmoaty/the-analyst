@@ -895,7 +895,8 @@
 .btd-app .btd-chase-track > span { display: block; width: calc(var(--chase-progress) * 100%); height: 100%; border-radius: inherit; background: #dc3764; transition: width 1s linear; }
 .btd-app .btd-chase-glitch,
 .btd-app .btd-chase-dotty { position: absolute; z-index: 2; bottom: 6px; height: 105%; filter: drop-shadow(0 4px 3px #4d285866); }
-.btd-app .btd-chase-glitch { width: clamp(78px, 9vw, 130px); transition: left .95s linear; animation: btd-chase-run .44s ease-in-out infinite alternate; }
+.btd-app .btd-chase-lane { --glitch-w: clamp(78px, 9vw, 130px); }
+.btd-app .btd-chase-glitch { width: var(--glitch-w); transition: left .95s linear; animation: btd-chase-run .44s ease-in-out infinite alternate; }
 .btd-app .btd-chase-dotty { left: 76%; width: clamp(55px, 6vw, 86px); animation: btd-dotty-run .36s ease-in-out infinite alternate; }
 .btd-app .btd-chase-glitch img,
 .btd-app .btd-chase-dotty img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
@@ -1030,7 +1031,7 @@
   .btd-app .btd-challenge-side .btd-pattern-button strong { font-size: clamp(.62rem,2.8vw,.75rem); }
   .btd-app .btd-pattern-symbol { font-size: 1.03rem; }
   .btd-app .btd-chase-lane { border-width: 3px; border-radius: 13px; }
-  .btd-app .btd-chase-glitch { width: 102px; }
+  .btd-app .btd-chase-lane { --glitch-w: 102px; }
   .btd-app .btd-chase-dotty { width: 74px; }
   .btd-app .btd-chase-callout { top: 6px; right: 8px; padding: 2px 8px; font-size: .67rem; }
   .btd-app .btd-cinema-glitch { left: 0; width: 42%; height: 68%; }
@@ -1218,3 +1219,91 @@
     min-height: 0;
   }
 }
+
+/* Mobile HUD fits one row: 4 tool buttons keep 44px touch targets, so secondary details give way.
+   Without this the row overflowed the screen, hid the feedback button and let the shell scroll sideways. */
+.btd-app .btd-shell { overflow: clip; }
+@media (max-width: 420px) {
+  .btd-app .btd-brand-mark { display: none; }
+  .btd-app .btd-hud { gap: 3px; padding: 3px 4px; }
+  .btd-app .btd-hud-tools { gap: 3px; }
+  .btd-app .btd-hud-lives svg { width: 17px; height: 17px; }
+  .btd-app .btd-hud-case { font-size: 0; padding: 4px 7px; }
+  .btd-app .btd-hud-case b { margin: 0; font-size: .74rem; }
+  .btd-app .btd-hud-clock { min-width: 50px; }
+  .btd-app .btd-hud-clock span { display: none; }
+}
+@media (max-width: 365px) {
+  .btd-app .btd-hud-case { display: none; }
+}
+
+/* ---- 2026-12 pass: story staging, tutorial steps 3-4, reaction readability, richer results ---- */
+/* Characters appear when the story brings them in: Glitch from beat 2, Dotty from beat 3. */
+.btd-app .btd-world[data-step="0"] .btd-actor-glitch,
+.btd-app .btd-world[data-step="0"] .btd-actor-dotty,
+.btd-app .btd-world[data-step="1"] .btd-actor-dotty { opacity: 0; }
+.btd-app .btd-world .btd-actor { transition: opacity .35s ease; }
+@media (max-width: 760px) {
+  /* On phones Dotty used to sit behind the speech bubble; lift her into view next to the others. */
+  .btd-app.shot-dialogue .btd-world .btd-actor-dotty { left: 33%; bottom: 37%; width: 30%; height: 30%; }
+}
+
+/* While the reaction cinema plays, the answer card waits underneath instead of showing through it. */
+.btd-app .btd-challenge.cinema-on .btd-result-reaction { visibility: hidden; }
+.btd-app .btd-why-line { margin: 4px 0 0; font-size: .8rem; line-height: 1.55; }
+.btd-app .btd-why-line strong { color: #8f2f55; }
+
+/* A wrong or late answer shakes the notebook page once. */
+@keyframes btd-sheet-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-.6deg); } 40% { transform: translateX(6px) rotate(.5deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.btd-app .btd-challenge.is-wrong .btd-chart-sheet,
+.btd-app .btd-challenge.is-timeout .btd-chart-sheet { animation: btd-sheet-shake .45s ease-in-out both; }
+
+/* Tutorial step 1: Leila reads a day, the player finds where it meets on the chart. */
+.btd-app .btd-tutorial-day-card { flex-wrap: wrap; }
+.btd-app .btd-tutorial-day-card small { flex-basis: 100%; color: #6f5468; font-size: .72rem; font-weight: 700; }
+@keyframes btd-axis-pulse { 50% { opacity: .35; } }
+.btd-app .btd-axis-mark { animation: btd-axis-pulse 1.1s ease-in-out infinite; }
+
+/* Tutorial steps 3-4 scroll on short screens instead of being clipped. */
+.btd-app .btd-ready.btd-ready-trace,
+.btd-app .btd-ready.btd-warmup { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-items: flex-start; padding-block: 8px; }
+.btd-app .btd-ready-trace .btd-ready-card,
+.btd-app .btd-warmup .btd-ready-card { display: flex; flex-direction: column; gap: 8px; margin-block: auto; }
+.btd-app .btd-ready-trace .btd-ready-card h1,
+.btd-app .btd-warmup .btd-ready-card h1 { font-size: clamp(1.5rem, 6vw, 2.4rem); }
+.btd-app .btd-trace-plot { border: 2px solid #ead1a6; border-radius: 14px; background: #fff; padding: 4px; }
+.btd-app .btd-trace-plot .btd-scatter-svg { display: block; max-height: 32dvh; }
+.btd-app .btd-dotty-speech p { font-size: .86rem; line-height: 1.6; }
+.btd-app .btd-warmup-glitch { display: flex; align-items: center; gap: 8px; margin: 0; }
+.btd-app .btd-warmup-glitch img { width: 38px; height: 38px; flex: none; object-fit: contain; }
+.btd-app .btd-warmup-instruction { margin: 0; }
+.btd-app .btd-warmup-list { display: grid; gap: 8px; }
+.btd-app .btd-warmup-row { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); align-items: center; gap: 8px; border: 2px solid #ead1a6; border-radius: 14px; background: #fff; padding: 6px; transition: border-color .2s ease, background .2s ease; }
+.btd-app .btd-warmup-row.is-solved { border-color: #3aa58a; background: #effaf5; }
+.btd-app .btd-warmup-row.is-missed { border-color: #dc3764; animation: btd-sheet-shake .4s ease-in-out; }
+.btd-app .btd-warmup-chart .btd-scatter-svg { display: block; width: 100%; height: auto; }
+.btd-app .btd-warmup-options { display: grid; gap: 4px; }
+.btd-app .btd-warmup-option { display: flex; min-height: 40px; align-items: center; gap: 6px; border: 2px solid #d9c3a0; border-radius: 10px; background: #fffaf0; padding: 4px 8px; color: #3b3048; font: inherit; font-size: .78rem; font-weight: 900; text-align: start; }
+.btd-app .btd-warmup-option span { width: 1.4em; color: #a04741; font-size: 1rem; text-align: center; }
+.btd-app .btd-warmup-option:active { transform: scale(.97); }
+.btd-app .btd-warmup-done { color: #1d7d66; font-size: .85rem; }
+
+/* Results: a win and a loss now look different at a glance. */
+.btd-app .btd-results-banner { margin: -4px -4px 6px; border-radius: 16px; padding: 10px 12px; }
+.btd-app .btd-results.is-won .btd-results-banner { background: linear-gradient(135deg, #e3f7ee, #fff3c9); }
+.btd-app .btd-results.is-lost .btd-results-banner { background: linear-gradient(135deg, #f3e6fb, #ffe2e2); }
+.btd-app .btd-results.is-won .btd-results-banner h1 { color: #16846d; }
+.btd-app .btd-results.is-lost .btd-results-banner h1 { color: #8a2a5e; }
+.btd-app .btd-results.is-won .btd-results-card { border-color: #7fcdb3; }
+.btd-app .btd-results.is-lost .btd-results-card { border-color: #c99ad8; }
+.btd-app .btd-results-dialogue { display: flex; align-items: center; gap: 6px; }
+.btd-app .btd-results-dialogue img { width: 34px; height: 34px; flex: none; object-fit: contain; }
+.btd-app .btd-ending-choice small { display: block; margin-top: 3px; color: #6c573b; font-size: .76rem; font-weight: 700; line-height: 1.5; }
+.btd-app .btd-ending-choice.is-right { border-color: #7fcdb3; }
+.btd-app .btd-ending-choice.is-wrong { border-color: #e3a0b4; }
+.btd-app .btd-results-relations .is-wrong span { color: #a0365c; }
+/* Dotty "traces" the trend: the fit line draws slowly after the dots settle. */
+.btd-app .btd-trace-plot .animate-draw { animation-duration: 1.6s; animation-delay: .35s; animation-timing-function: ease-in-out; }
+/* The score row styles its label spans brown; the hearts badge is a span too and must stay red. */
+.btd-app .btd-results-score > .btd-hearts-inline { color: #e85069; }
+.btd-app .btd-results-score > .btd-hearts-inline .is-broken { color: #c3b6b4; }

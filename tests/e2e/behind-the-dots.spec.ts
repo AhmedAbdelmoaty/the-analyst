@@ -26,18 +26,34 @@ test("active HUD exit and paused-state exit stay inside the viewport", async ({ 
 test("opening story, character dialogue, notebook, and interactive tutorial lead into challenge one", async ({ page }, testInfo) => {
   await page.goto(`${harness}?scenario=cover`);
   await page.getByRole("button", { name: "يلا نساعد ليلى!" }).click();
-  const scenes = ["يوم خلصت… ويوم فاضت", "الخطة السهلة", "نقرأ الدفتر الأول", "النقط هتفيدنا إزاي؟", "تعالى نكتشفها سوا!"];
+  const scenes = ["يوم خلصت… ويوم فاضت", "الخطة السهلة", "نقرا الدفتر الأول", "النقط هتفيدنا إزاي؟", "كل يوم = نقطة"];
   for (let index = 0; index < scenes.length; index++) {
     await expect(page.getByRole("heading", { name: scenes[index] })).toBeVisible();
     if (index === 0) await page.screenshot({ path: testInfo.outputPath("opening-leila-desktop.png") });
     await page.getByRole("button", { name: index === scenes.length - 1 ? "افتح الدفتر" : "كمّل الحكاية" }).click();
   }
   await expect(page.getByRole("heading", { name: "كل نقطة بتحكي يوم" })).toBeVisible();
-  await page.getByRole("button", { name: "حطّ النقطة في مكانها" }).click();
-  await page.getByRole("button", { name: "أظهر باقي الأيام" }).click();
+  await expect(page.getByRole("button", { name: "حطّ النقطة في مكانها" })).toHaveCount(0);
+  await page.getByRole("button", { name: /ضع نقطة اليوم/ }).press("Enter");
+  await page.getByRole("button", { name: "نزّل باقي أيام الدفتر" }).click();
   await page.getByRole("button", { name: "علاقة طردية" }).click();
-  await page.getByRole("button", { name: "ابدأ التحديات" }).click();
+  await page.getByRole("button", { name: "اتأكد من إجابتك" }).click();
   await expect(page.getByRole("heading", { name: "بالضبط!" })).toBeVisible();
+  await page.getByRole("button", { name: "آخر خطوة: اختبر عينك" }).click();
+  await expect(page.getByRole("heading", { name: "اختبر عينك" })).toBeVisible();
+  for (const row of await page.locator(".btd-warmup-row").all()) {
+    const slope = await row.evaluate((element) => {
+      const dots = [...element.querySelectorAll("circle.animate-dot")].map((dot) => [Number(dot.getAttribute("cx")), Number(dot.getAttribute("cy"))]);
+      const mx = dots.reduce((sum, [x]) => sum + x, 0) / dots.length;
+      const my = dots.reduce((sum, [, y]) => sum + y, 0) / dots.length;
+      let sxy = 0, sxx = 0, syy = 0;
+      for (const [x, y] of dots) { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2; }
+      return -sxy / Math.sqrt(sxx * syy);
+    });
+    await row.getByRole("button", { name: slope > 0.45 ? "علاقة طردية" : slope < -0.45 ? "علاقة عكسية" : "مفيش اتجاه واضح" }).click();
+  }
+  await page.getByRole("button", { name: /عينك جاهزة/ }).click();
+  await expect(page.getByText("خلص التدريب · من هنا فيه وقت وقلوب")).toBeVisible();
   await page.getByRole("button", { name: "ابدأ التحديات" }).click();
   await expect(page.getByText("صفحة 1 من 4", { exact: false })).toBeVisible();
 });

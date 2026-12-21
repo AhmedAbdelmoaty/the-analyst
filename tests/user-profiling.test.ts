@@ -1,7 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { buildXlsx, safeText, toCsv } from "../src/lib/analytics/export";
-import { audienceLabel, audienceRows, userReportArgs, EMPTY_AUDIENCE_FILTERS } from "../src/features/admin-stats/audience";
 import { buildProfileUpdatePatch, countryFromPhone, DEPARTMENTS, INDUSTRIES, hasWorkProfile, isIdentityProfileComplete, isWorkProfileSchemaUnavailable, validateWorkProfile } from "../src/features/profile/workProfile";
 
 const migration = readFileSync(new URL("../drizzle/migrations/0008_user_profiling_audience.sql", import.meta.url), "utf8");
@@ -59,17 +58,6 @@ describe("work profile", () => {
 });
 
 describe("admin audience reporting", () => {
-  it("includes server filters and preserves deterministic pagination for table and exports", () => {
-    const filters = { country: "EG", gender: "female", department: "other", industry: "technology_telecom" };
-    const page2 = userReportArgs({ _from: "2026-01-01", _to: "2026-01-31", _game: null, _include: false }, filters, "sam", { key: "created_at", dir: "desc" }, 25, 25);
-    expect(page2).toMatchObject({ _country: "EG", _gender: "female", _department: "other", _industry: "technology_telecom", _limit: 25, _offset: 25, _search: "sam" });
-    expect(userReportArgs({}, EMPTY_AUDIENCE_FILTERS, null, { key: "created_at", dir: "desc" }, 100000, 0)._offset).toBe(0);
-  });
-  it("renders unique account counts and percentages, including explicit missing categories", () => {
-    expect(audienceRows({ EG: 2, unknown: 1 })).toEqual([{ key: "EG", count: 2, percent: 67, total: 3 }, { key: "unknown", count: 1, percent: 33, total: 3 }]);
-    expect(audienceLabel("country", "unknown")).toContain("غير معروف");
-    expect(audienceLabel("country", "ambiguous")).toContain("غير محسوم");
-  });
   it("keeps the admin RPC protected, aggregates filtered unique accounts server-side, and returns profile details", () => {
     expect(migration).toContain("IF NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'forbidden'");
     expect(migration).toContain("'audience',jsonb_build_object('total',audience.total");

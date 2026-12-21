@@ -5,7 +5,6 @@ const GAME_ROUTES = [
   "/games/crack-the-code",
   "/games/decision-matrix",
   "/games/investigation-file",
-  "/games/team-performance",
   "/games/profit-paradox",
   "/games/problem-decomposition",
   "/games/training-evaluation",

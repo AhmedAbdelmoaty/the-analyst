@@ -27,9 +27,13 @@ interface Props {
   plotTarget?: { x: number; y: number };
   onPlotClick?: ((point: { x: number; y: number }) => void) | undefined;
   compact?: boolean;
+  /** How much help the tutorial gives for placing a day: 0 axis marks only, 1 + guide lines, 2 + target ring. */
+  targetHint?: 0 | 1 | 2;
+  /** Delay between dots appearing, so a page "fills in" day by day. */
+  dropStagger?: number;
 }
 
-export function ScatterPlot({ xs, ys, xLabel, yLabel, showFit, highlight, onDotClick, interactiveDot, visiblePointIndices, showGuide = true, plotTarget, onPlotClick, compact }: Props) {
+export function ScatterPlot({ xs, ys, xLabel, yLabel, showFit, highlight, onDotClick, interactiveDot, visiblePointIndices, showGuide = true, plotTarget, onPlotClick, compact, targetHint = 2, dropStagger = 25 }: Props) {
   const W = 400;
   const H = compact ? 140 : 300;
   const m = compact ? { l: 14, r: 10, t: 10, b: 14 } : { l: 46, r: 16, t: 16, b: 48 };
@@ -119,9 +123,13 @@ export function ScatterPlot({ xs, ys, xLabel, yLabel, showFit, highlight, onDotC
       )}
       {plotTarget && (
         <g aria-hidden="true" className="btd-plot-target">
-          <line x1={sx(plotTarget.x)} x2={sx(plotTarget.x)} y1={sy(plotTarget.y)} y2={H - m.b} className="stroke-primary" strokeDasharray="4 4" />
-          <line x1={m.l} x2={sx(plotTarget.x)} y1={sy(plotTarget.y)} y2={sy(plotTarget.y)} className="stroke-primary" strokeDasharray="4 4" />
-          <circle cx={sx(plotTarget.x)} cy={sy(plotTarget.y)} r="14" fill="transparent" stroke="currentColor" strokeDasharray="4 3" strokeWidth="2" className="text-primary" />
+          <path d={`M ${sx(plotTarget.x)} ${H - m.b + 2} l -7 11 h 14 z`} className="fill-primary btd-axis-mark" />
+          <path d={`M ${m.l - 2} ${sy(plotTarget.y)} l -11 -7 v 14 z`} className="fill-primary btd-axis-mark" />
+          {targetHint >= 1 && <>
+            <line x1={sx(plotTarget.x)} x2={sx(plotTarget.x)} y1={sy(plotTarget.y)} y2={H - m.b} className="stroke-primary" strokeDasharray="4 4" />
+            <line x1={m.l} x2={sx(plotTarget.x)} y1={sy(plotTarget.y)} y2={sy(plotTarget.y)} className="stroke-primary" strokeDasharray="4 4" />
+          </>}
+          {targetHint >= 2 && <circle cx={sx(plotTarget.x)} cy={sy(plotTarget.y)} r="14" fill="transparent" stroke="currentColor" strokeDasharray="4 3" strokeWidth="2" className="text-primary" />}
         </g>
       )}
       <defs>
@@ -147,9 +155,9 @@ export function ScatterPlot({ xs, ys, xLabel, yLabel, showFit, highlight, onDotC
             <circle
               cx={sx(x)}
               cy={sy(ys[i]!)}
-              r={compact ? 4 : hi ? 8 : 6.5}
+              r={compact ? 13 : hi ? 8 : 6.5}
               className={`animate-dot ${hi ? "fill-primary btd-target-dot" : "fill-chart-dot"} ${isInteractive ? "cursor-pointer" : "pointer-events-none"}`}
-              style={{ animationDelay: `${i * 25}ms`, opacity: 0.88 }}
+              style={{ animationDelay: `${i * dropStagger}ms`, opacity: 0.88 }}
               tabIndex={isInteractive ? 0 : undefined}
               role={isInteractive ? "button" : undefined}
               aria-label={isInteractive ? `يوم: ${xLabel} ${x}، ${yLabel} ${ys[i]}` : undefined}

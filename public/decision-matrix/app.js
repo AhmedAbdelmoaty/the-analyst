@@ -23,6 +23,9 @@ let home=true,modal=null,evidenceId=null,typing=null,typedFull='',typingDone=tru
 const platformEmbedded=!!window.parent&&window.parent!==window;
 if(platformEmbedded)document.body.classList.add('platform-embedded');
 function platformState(){return {canPause:!home&&c().mode!=='finished',paused:platformPaused,canSettings:!platformPaused,canRestart:true,progress:state.completed.length===levels.length?'complete':state.started?'resumable':'new'}}
+/** Play moments for the platform's activity report: one play covers every case. */
+function reportPlay(play){if(platformEmbedded)window.parent.postMessage({channel:'the-analyst-game',version:1,type:'play',play},location.origin)}
+function reportCase(){const done=state.completed.length,label=level().short;if(done>=levels.length)reportPlay({event:'finish',result:'success',step:done,steps:levels.length,label});else reportPlay({event:'progress',step:done,steps:levels.length,label})}
 function notifyPlatform(type='state',id){if(platformEmbedded)window.parent.postMessage({channel:'the-analyst-game',version:1,type,id,state:platformState()},location.origin)}
 let lastUserAction=Date.now();
 const voicePlayer=new window.DM_VoicePlayer();
@@ -985,7 +988,7 @@ function completeSuccessVoice(){stopVoice();if(c().index===levels.length-1){c().
 function exportSummary(){const output={title:'حصيلة مصفوفة القرار',createdAt:new Date().toISOString(),completed:state.completed.map(i=>({case:levels[i].title,insight:levels[i].takeaway})),currentCase:level().title,notes:c().notes,reviewCount:state.totalAttempts,hintsUsed:state.totalHints};const blob=new Blob([JSON.stringify(output,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='decision-matrix-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('تم تصدير ملخص قراراتك.');}
 document.addEventListener('click',event=>{if(platformPaused)return;const target=event.target.closest('[data-action]');if(!target||target.disabled)return;lastUserAction=Date.now();const action=target.dataset.action;
 switch(action){
- case 'start':home=false;state.started=true;persist();render();if(c().mode==='finished')openModal('finish');else if(c().mode==='success')openModal('success');else if(c().mode==='reaction')playReaction();break;
+ case 'start':if(!state.started)reportPlay({event:'start'});home=false;state.started=true;persist();render();if(c().mode==='finished')openModal('finish');else if(c().mode==='success')openModal('success');else if(c().mode==='reaction')playReaction();break;
  case 'home':stopVoice();home=true;closeModal();render();break;
  case 'next':next();break;
  case 'skip':window.DM_MEETING.finishIntro(level(),c());persist();render();break;
@@ -1036,7 +1039,7 @@ switch(action){
  case 'revealHint':if(c().hints<3){c().hints++;state.totalHints++;persist();renderModal('[data-action="revealHint"]');}break;
  case 'decision':if(!c().solved){toast('راجع الربط الأول.');break;}if(state.completed.includes(c().index)){openModal('success');}else openModal('decision');break;
  case 'choice':c().choice=+target.dataset.value;persist();renderModal(`[data-value="${c().choice}"]`);break;
- case 'submitDecision':if(!c().solved||c().choice<0)break;state.totalAttempts++;if(c().choice===level().answer){if(!state.completed.includes(c().index))state.completed.push(c().index);c().mode='success';persist();tone('success');render();openModal('success');}else{c().attempts++;tone('fail');beginReaction();}break;
+ case 'submitDecision':if(!c().solved||c().choice<0)break;state.totalAttempts++;if(c().choice===level().answer){if(!state.completed.includes(c().index)){state.completed.push(c().index);reportCase();}c().mode='success';persist();tone('success');render();openModal('success');}else{c().attempts++;tone('fail');beginReaction();}break;
  case 'sceneVoiceReplay':sceneVoiceKey='';syncSceneVoice();break;
  case 'sceneVoiceMute':prefs.voice=!prefs.voice;sceneVoiceKey='';stopVoice(prefs.voice?'paused':'muted');persist();render();if(modal)renderModal();break;
  case 'successVoiceNext':stopVoice();successVoiceIndex=Math.min(successVoiceIndex+1,level().success.length);if(successVoiceIndex>=level().success.length)completeSuccessVoice();else renderModal();break;
@@ -1049,7 +1052,7 @@ switch(action){
  case 'reactionRetry':stopVoice();c().mode='investigate';persist();render();openModal(c().solved?'decision':'analysis');break;
  case 'reactionHint':stopVoice();c().mode='investigate';persist();render();openModal('hint');break;
  case 'nextCase':if(c().index<levels.length-1){state.current=freshCase(c().index+1);persist();closeModal();render();}else{c().mode='finished';persist();openModal('finish');}break;
- case 'doReset':stopVoice();state=fresh();saved=false;home=false;state.started=true;persist();closeModal();render();break;
+ case 'doReset':stopVoice();state=fresh();saved=false;home=false;state.started=true;reportPlay({event:'start'});persist();closeModal();render();break;
  case 'export':exportSummary();break;
 }});
 document.addEventListener('input',event=>{if(event.target.id==='notes'){c().notes=event.target.value.slice(0,5000);persist();}});

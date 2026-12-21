@@ -33,8 +33,8 @@ test("tutorial plot stays within notebook in both tutorial steps", async ({ page
     expect(result.svg.y + result.svg.height).toBeLessThanOrEqual(result.frame.y + result.frame.height + 2);
   };
   await check();
-  await page.getByRole("button", { name: "حطّ النقطة في مكانها" }).click();
+  await page.getByRole("button", { name: /ضع نقطة اليوم/ }).press("Enter");
   await check();
-  await page.getByRole("button", { name: "أظهر باقي الأيام" }).click();
+  await page.getByRole("button", { name: "نزّل باقي أيام الدفتر" }).click();
   await check();
 });

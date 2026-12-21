@@ -16,10 +16,8 @@ import PlatformAudio from "@/features/platform-audio/PlatformAudio";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import { lazyPage as lazy } from "@/lib/chunkRecovery";
 
-// The hub and the event games are preloaded (second argument), so a publish during a session cannot break them.
+// The hub and the open games are preloaded (second argument), so a publish during a session cannot break them.
 const AppEntry = lazy(() => import("@/pages/AppEntry"), true);
-const AdminLogin = lazy(() => import("./pages/AdminLogin"));
-const AdminBoard = lazy(() => import("./pages/AdminBoard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
@@ -35,14 +33,17 @@ const BehindTheDotsRoute = lazy(() => import('./pages/BehindTheDotsRoute'));
 const CrackTheCodeRoute = lazy(() => import('./pages/CrackTheCodeRoute'));
 const DecisionMatrixRoute = lazy(() => import('./pages/DecisionMatrixRoute'));
 const InvestigationFileRoute = lazy(() => import('./pages/InvestigationFileRoute'));
-const TeamPerformanceRoute = lazy(() => import('./pages/TeamPerformanceRoute'));
 const ProfitParadoxRoute = lazy(() => import('./pages/ProfitParadoxRoute'));
-const TrainingEvaluationRoute = lazy(() => import('@/features/event/TrainingEvaluationRoute'), true);
-const EventArena = lazy(() => import('@/features/event/EventArena'));
-const EventOffer = lazy(() => import('@/features/event/EventOffer'), true);
-const AdminEventArena = lazy(() => import('@/features/event/AdminEventArena'));
-const AdminStats = lazy(() => import('./pages/AdminStats'));
+const TrainingEvaluationRoute = lazy(() => import('./pages/TrainingEvaluationRoute'), true);
 const AdminPayments = lazy(() => import('./pages/AdminPayments'));
+const AdminShell = lazy(() => import('./features/admin/AdminShell'));
+const AdminLogin = lazy(() => import('./features/admin/pages/AdminLoginPage'));
+const AdminOverview = lazy(() => import('./features/admin/pages/OverviewPage'));
+const AdminUsers = lazy(() => import('./features/admin/pages/UsersPage'));
+const AdminUserProfile = lazy(() => import('./features/admin/pages/UserProfilePage'));
+const AdminGames = lazy(() => import('./features/admin/pages/GamesPage'));
+const AdminVisits = lazy(() => import('./features/admin/pages/VisitsPage'));
+const AdminFeedbackPage = lazy(() => import('./features/admin/pages/FeedbackPage'));
 const queryClient = new QueryClient();
 
 const RequireProfile = ({ children }: { children: React.ReactNode }) => {
@@ -88,21 +89,25 @@ const App = () => (
             <Route path="/play" element={<RequireProfile><GameRoute /></RequireProfile>} />
             <Route path="/games/problem-decomposition" element={<RequireProfile><ProblemDecompositionRoute /></RequireProfile>} />
             <Route path="/games/training-evaluation" element={<RequireProfile><TrainingEvaluationRoute /></RequireProfile>} />
-            <Route path="/event/arena" element={<EventArena />} />
-            <Route path="/event/offer" element={<RequireProfile><EventOffer /></RequireProfile>} />
-            <Route path="/admin/event-arena" element={<AdminEventArena />} />
-            <Route path="/admin/event-dashboard" element={<AdminEventArena />} />
             <Route path="/games/reward-decision" element={<RequireProfile><GameGate game="reward-decision"><RewardDecisionRoute /></GameGate></RequireProfile>} />
             <Route path="/games/behind-the-dots" element={<RequireProfile><GameGate game="behind-the-dots"><BehindTheDotsRoute /></GameGate></RequireProfile>} />
             <Route path="/games/crack-the-code" element={<RequireProfile><GameGate game="crack-the-code"><CrackTheCodeRoute /></GameGate></RequireProfile>} />
             <Route path="/games/decision-matrix" element={<RequireProfile><GameGate game="decision-matrix"><DecisionMatrixRoute /></GameGate></RequireProfile>} />
             <Route path="/games/investigation-file" element={<RequireProfile><GameGate game="investigation-file"><InvestigationFileRoute /></GameGate></RequireProfile>} />
-            <Route path="/games/team-performance" element={<RequireProfile><GameGate game="team-performance"><TeamPerformanceRoute /></GameGate></RequireProfile>} />
             <Route path="/games/profit-paradox" element={<RequireProfile><GameGate game="profit-paradox"><ProfitParadoxRoute /></GameGate></RequireProfile>} />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin/board-9k2x" element={<AdminBoard />} />
-            <Route path="/admin/stats" element={<AdminStats />} />
             <Route path="/admin/payments" element={<AdminPayments />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminShell />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="users/:id" element={<AdminUserProfile />} />
+              <Route path="games" element={<AdminGames />} />
+              <Route path="visits" element={<AdminVisits />} />
+              <Route path="feedback" element={<AdminFeedbackPage />} />
+            </Route>
+            {/* Retired admin and event addresses lead to the new dashboard or the platform. */}
+            {["/admin/stats", "/admin/board-9k2x", "/admin/event-dashboard", "/admin/event-arena"].map((path) => <Route key={path} path={path} element={<Navigate to="/admin" replace />} />)}
+            {["/event/arena", "/event/offer"].map((path) => <Route key={path} path={path} element={<Navigate to="/games" replace />} />)}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

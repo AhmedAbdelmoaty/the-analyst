@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { decideAccess, entitlementWindowActive, GAME_ACCESS, gameTier, ROUTE_GAME } from "../src/features/entitlement/access";
 
 describe("game access configuration", () => {
-  it("maps all ten catalog games to the approved tiers", () => {
+  it("maps all nine catalog games to the approved tiers", () => {
     expect(GAME_ACCESS).toEqual({
       "problem-framing": "free",
       "problem-decomposition": "free",
@@ -12,7 +12,6 @@ describe("game access configuration", () => {
       "crack-the-code": "annual",
       "decision-matrix": "annual",
       "investigation-file": "annual",
-      "team-performance": "annual",
       "profit-paradox": "annual",
     });
   });
@@ -26,7 +25,6 @@ describe("game access configuration", () => {
       "/games/crack-the-code": "crack-the-code",
       "/games/decision-matrix": "decision-matrix",
       "/games/investigation-file": "investigation-file",
-      "/games/team-performance": "team-performance",
       "/games/profit-paradox": "profit-paradox",
     });
   });

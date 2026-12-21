@@ -509,11 +509,7 @@
 .g-booth{position:relative;overflow:hidden;width:min(92vw,30rem);text-align:center;padding:2rem 1.5rem 1.6rem;border-radius:1.4rem;background:hsl(var(--paper));color:hsl(var(--ink));border-top:6px solid #A61E25;box-shadow:0 24px 60px hsl(var(--ink)/.45);display:flex;flex-direction:column;align-items:center;gap:1rem}
 .g-booth-icon{font-size:3.4rem;line-height:1;filter:drop-shadow(0 6px 12px rgb(166 30 37/.3))}
 .g-booth h2{font-size:clamp(1.35rem,4.5vw,1.9rem);font-weight:900;line-height:1.5;color:#A61E25}
-.g-booth-status{font-size:.9rem;opacity:.8}
 .g-booth-stamp{display:inline-block;padding:.3rem .9rem;border:2px solid #A61E25;border-radius:.5rem;color:#A61E25;font-weight:900;font-size:.95rem;transform:rotate(-3deg);letter-spacing:.02em}
-.g-booth-count{font-size:.85rem;font-weight:700;opacity:.7}
-.g-booth-bar{position:absolute;bottom:0;left:0;height:5px;width:100%;background:#A61E25;transform-origin:left;animation:gBoothBar 6s linear forwards}
-@keyframes gBoothBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
 /* Compact one-row controls keep the analysis area clear on phones. */
 .g-training-eval .g-hud{grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:center}

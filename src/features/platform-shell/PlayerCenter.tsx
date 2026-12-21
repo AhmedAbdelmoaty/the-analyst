@@ -33,7 +33,7 @@ export function ProfileEditor({ onSaved }: { onSaved: () => void }) {
 }
 
 export default function PlayerCenter(_props: { snapshot: GameAccessSnapshot | null }) {
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, isAdmin } = useAuth();
   const { available, standalone, install, guidance } = useInstall();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -43,6 +43,8 @@ export default function PlayerCenter(_props: { snapshot: GameAccessSnapshot | nu
       <div className="!text-right"><Dialog.Title data-player-title className="flex items-center gap-2 !text-xl"><Settings2 className="h-5 w-5" />الإعدادات</Dialog.Title><Dialog.Description className="sr-only">إعدادات الصوت وتسجيل الخروج.</Dialog.Description></div>
       <section className="player-section" data-audio-settings><h3>الصوت والعرض</h3><AudioControls /></section>
       {!standalone && (available || guidance) && <section className="player-section"><h3>تثبيت التطبيق</h3>{available ? <button className="platform-button mt-3 w-full" onClick={() => void install()}>تثبيت التطبيق</button> : <p className="platform-muted">{guidance}</p>}</section>}
+      {/* Shown to admin accounts only; the dashboard itself checks the role on the server. */}
+      {isAdmin && <Link className="platform-button primary w-full" to="/admin">لوحة التحكم<ArrowLeft /></Link>}
       <Link className="platform-button w-full" to="/">عن The Analyst<ArrowLeft /></Link>
       <button className="platform-button w-full" onClick={async () => { await signOut(); navigate('/'); }}><LogOut />تسجيل الخروج</button>
     </Dialog.Content></Dialog.Portal>

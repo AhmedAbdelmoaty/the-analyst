@@ -451,9 +451,9 @@ const dialogue = [
   ['المدير المالي', 'ماشي، عندك لحد ما الشاي يبرد. بعدها القلم هيشتغل!'],
 ];
 $('nextIntro').addEventListener('click', () => {
-  if (state.introStep === -1) beginRun(playerId);
+  if (state.introStep === -1) { beginRun(playerId); reportPlay({ event: 'start' }); }
   state.introStep++;
-  if (state.introStep >= dialogue.length) { sound('officeEntry'); scene('investigation'); return; }
+  if (state.introStep >= dialogue.length) { reportPlay({ event: 'progress', step: 1, steps: 3, label: 'فحص الملفات' }); sound('officeEntry'); scene('investigation'); return; }
   sound('sceneChange');
   renderIntroStep();
 });
@@ -492,7 +492,7 @@ $('faceCfo').addEventListener('click', () => {
   resetMeeting(); $('verdictMessage').textContent = '';
   actorAsset('meetingCfo', 'cfo-presenting'); actorAsset('meetingHr', 'hr-presenting');
   reactFelfel('thinking', 'meetingFelfel');
-  sound('sceneChange'); scene('confrontation');
+  reportPlay({ event: 'progress', step: 2, steps: 3, label: 'المواجهة' }); sound('sceneChange'); scene('confrontation');
 });
 $('backToDesk').addEventListener('click', () => { sound('sceneChange'); scene('investigation'); });
 document.querySelectorAll('[data-decision]').forEach(button => button.addEventListener('click', () => {
@@ -584,6 +584,7 @@ $('submitVerdict').addEventListener('click', () => {
   if (!$('confrontation').classList.contains('hidden') && !state.labVisited) return;
   const result = resolveVerdict(state.decision, state.reason);
   if (result.status === 'needs-choice') { $('verdictMessage').textContent = 'اختار القرار والتبرير قبل التأكيد.'; return; }
+  reportPlay({ event: 'finish', result: result.status === 'success' ? 'success' : 'fail', step: 3, steps: 3, label: 'الحكم', ending: result.status === 'success' ? 'success' : result.reason });
   showEnding(result.status, result.reason);
 });
 function restartGame() { beginRun(playerId); sound('sceneChange'); window.setTimeout(() => location.reload(), 220); }
@@ -624,6 +625,8 @@ if (savedRun.status === 'in-progress' && savedRun.checkpoint) {
   }
 }
 function platformState() { const run = readRun(playerId); return { canPause: currentSceneId !== 'intro' && currentSceneId !== 'ending', paused: platformPaused, canSettings: !platformPaused, canRestart: true, progress: run.status === 'completed' ? 'complete' : run.status === 'in-progress' ? run.checkpoint ? 'resumable' : 'unavailable' : 'new' }; }
+/** Play moments for the platform's activity report (start, progress, finish). */
+function reportPlay(play) { if (platformEmbedded) window.parent.postMessage({ channel: 'the-analyst-game', version: 1, type: 'play', play }, location.origin); }
 function notifyPlatform(type = 'state', id) { if (platformEmbedded) window.parent.postMessage({ channel: 'the-analyst-game', version: 1, type, id, state: platformState() }, location.origin); }
 const settingsDialog = document.createElement('dialog');
 settingsDialog.className = 'platform-settings';

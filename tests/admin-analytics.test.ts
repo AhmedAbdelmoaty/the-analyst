@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { nextVisitState, VISIT_IDLE_MS, enqueue, type RoundEvent } from "../src/lib/analytics/core";
 import { safeText, toCsv } from "../src/lib/analytics/export";
-import { presetRange } from "../src/features/admin-stats/dates";
+import { customRange, periodRange } from "../src/features/admin/periods";
 import { evaluateReport, type FinalReport } from "../src/features/reward-decision/engine/model";
 
 let i = 0;
@@ -68,13 +68,17 @@ describe("exports", () => {
   });
 });
 
-describe("filters", () => {
-  test("ranges use Cairo calendar days", () => {
-    // 22:30 UTC on Oct 12 is already Oct 13 in Cairo (UTC+3)
-    const now = new Date("2026-10-12T22:30:00Z");
-    expect(presetRange("today", now)).toEqual({ from: "2026-10-13", to: "2026-10-13" });
-    expect(presetRange("7", now)).toEqual({ from: "2026-10-07", to: "2026-10-13" });
-    expect(presetRange("30", now).from).toBe("2026-09-14");
+describe("periods", () => {
+  test("ranges use Cairo calendar days and never start before launch", () => {
+    // 22:30 UTC on Dec 12 is already Dec 13 in Cairo (UTC+2)
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date("2026-12-12T22:30:00Z"));
+    expect(today).toBe("2026-12-13");
+    expect(periodRange("today", today)).toEqual({ key: "today", from: "2026-12-13", to: "2026-12-13" });
+    expect(periodRange("7d", today)).toEqual({ key: "7d", from: "2026-12-07", to: "2026-12-13" });
+    expect(periodRange("30d", today).from).toBe("2026-11-14");
+    expect(periodRange("month", today).from).toBe("2026-12-01");
+    expect(periodRange("3m", today).from).toBe("2026-11-01");
+    expect(customRange("2026-12-20", "2026-10-01", today)).toEqual({ key: "custom", from: "2026-11-01", to: "2026-12-13" });
   });
 });
 

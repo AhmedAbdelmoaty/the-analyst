@@ -5,7 +5,7 @@ import { useCallback, useEffect, useReducer, useRef, useState, type CSSPropertie
 import { useNavigate } from "react-router-dom";
 import analystMark from "@/assets/brand/the-analyst-mark.png";
 import { CASES, TUTORIAL, type Pattern } from "./data/cases";
-import { BRIEFING, CASE_LINES, CHOICES, ENDING_COPY, MEETING_LINE, REACTION_LINES, RELATION_LABELS, TUTORIAL_LINES } from "./data/dialogue";
+import { BRIEFING, CASE_LINES, CHOICES, ENDING_COPY, GLITCH_TAUNTS, MEETING_LINE, REACTION_LINES, RELATION_LABELS, TUTORIAL_LINES, WARMUP_CHARTS, WARMUP_GLITCH, WARMUP_HINT } from "./data/dialogue";
 import { ScatterPlot } from "./components/ScatterPlot";
 import { EndingSequence } from "./components/EndingSequence";
 import { currentCase, initialState, reducer, ROUND_SECONDS, totalScore, type Action, type Ending, type GameState } from "./engine/gameState";
@@ -15,6 +15,7 @@ import { patternFor, pearson } from "./engine/correlation";
 import { gameAudio, type AudioBus, type SoundKind } from "./engine/sound";
 import { nextCountdownTick } from "./engine/audioManifest";
 import { useGamePlatformExit } from "@/lib/useGamePlatformExit";
+import { usePlayTracker } from "@/lib/analytics/usePlayTracker";
 
 function seededOrder<T>(items: readonly T[], seed: number): T[] {
   const out = [...items]; let x = (Math.abs(Math.floor(seed)) % 2147483646) + 1;
@@ -89,7 +90,7 @@ function Actor({ name, state, pose, className = "" }: { name: ActorName; state: 
 
 function MarketStage({ mood = "calm", className = "", speaker, briefingStep }: { mood?: string; className?: string; speaker?: ActorName; briefingStep?: number }) {
   return (
-    <div className={`btd-market-stage mood-${mood} ${className}`} data-speaker={speaker} aria-hidden="true">
+    <div className={`btd-market-stage mood-${mood} ${className}`} data-speaker={speaker} data-step={briefingStep} aria-hidden="true">
       <div className="btd-market-sky" />
       <img className="btd-market-art" src="/assets/behind-dots/market-v5.png" alt="" draggable="false" />
       <div className="btd-market-clouds" />
@@ -101,7 +102,6 @@ function MarketStage({ mood = "calm", className = "", speaker, briefingStep }: {
       <Actor name="leila" state={briefingStep === undefined ? mood : "story"} pose={actorPoseFor("leila", mood, briefingStep)} />
       <div className="btd-counter-front" />
       <div className="btd-confetti" />
-      {mood === "timeout" && <div className="btd-capture-bubble">دوتّي بأمان!<span>🫧</span></div>}
     </div>
   );
 }
@@ -124,20 +124,25 @@ function HeartsBadge({ count }: { count: number }) {
   return <span className="btd-hearts-inline" aria-label={`${count} قلوب متبقية`}>{[0, 1, 2].map((i) => <Heart key={i} aria-hidden="true" fill="currentColor" className={i < count ? "is-alive" : "is-broken"} />)}</span>;
 }
 
-function ChaseLane({ seconds, paused }: { seconds: number; paused: boolean }) {
+function ChaseLane({ seconds, paused, running, hearts, taunt }: { seconds: number; paused: boolean; running: boolean; hearts: number; taunt: string }) {
   const [frame, setFrame] = useState(0);
   useEffect(() => {
     if (paused) return;
     const id = window.setInterval(() => setFrame((current) => (current + 1) % 4), 180);
     return () => window.clearInterval(id);
   }, [paused]);
-  const progress = Math.min(1, Math.max(0, (ROUND_SECONDS - seconds) / ROUND_SECONDS));
+  // While the clock runs, Glitch heads for the next second's spot (the 1s CSS transition lands him there as it ticks),
+  // so he touches Dotty exactly when the time runs out instead of still being a step behind.
+  const elapsed = ROUND_SECONDS - seconds + (running && !paused ? 1 : 0);
+  // Every lost heart lets Glitch start the next page a step closer, so mistakes stay visible in the chase.
+  const head = Math.min(2, Math.max(0, 3 - hearts)) * 0.12;
+  const progress = Math.min(1, head + (1 - head) * Math.max(0, elapsed / ROUND_SECONDS));
   const frameName = String(frame + 1).padStart(2, "0");
   return <div className={`btd-chase-lane ${seconds <= 5 ? "is-urgent" : ""} ${paused ? "is-paused" : ""}`} aria-label={`جليتش يقترب من دوتّي، باقي ${seconds} ثانية`} style={{ "--chase-progress": progress } as CSSProperties}>
     <div className="btd-chase-track"><span /></div>
-    <div className="btd-chase-glitch" style={{ left: `${3 + progress * 55}%` }} aria-hidden="true"><img src={`/assets/behind-dots/v6/glitch_run_${frameName}.png`} alt="" /></div>
+    <div className="btd-chase-glitch" style={{ left: `calc(3% + (73% - var(--glitch-w) + 18px) * ${progress})` }} aria-hidden="true"><img src={`/assets/behind-dots/v6/glitch_run_${frameName}.png`} alt="" /></div>
     <div className="btd-chase-dotty" aria-hidden="true"><img src={`/assets/behind-dots/v6/dotty_run_${frameName}.png`} alt="" /></div>
-    <span className="btd-chase-callout">{seconds <= 5 ? "جليتش قرب!" : "دوتّي بتجري!"}</span>
+    <span className="btd-chase-callout">{seconds <= 5 ? "جليتش قرب!" : taunt || "دوتّي بتجري!"}</span>
   </div>;
 }
 
@@ -151,18 +156,23 @@ function ReactionCinema({ kind, practiceCapture, onSkip }: { kind: "win" | "wron
     <div className="btd-cinema-dotty" aria-hidden="true"><img src={`/assets/behind-dots/v6/dotty_${dottyPose}.png`} alt="" /></div>
     {(kind === "timeout" || practiceCapture) && <div className="btd-cinema-net" aria-hidden="true" />}
     <div className="btd-cinema-stamp">{practiceCapture ? "جليتش لحق دوتّي!" : kind === "win" ? "صح جدًا!" : kind === "wrong" ? "جليتش قرب!" : "خلص الوقت!"}</div>
-    <div className="btd-cinema-impact">{practiceCapture ? "القلوب خلصت! 💔" : kind === "win" ? "+25 نقطة ✦" : kind === "timeout" ? "لقطتها! 💥" : "قلب اتكسر ♡"}</div>
+    <div className="btd-cinema-impact">{practiceCapture ? "القلوب خلصت! 💔" : kind === "win" ? "+20 نقطة ✦" : kind === "timeout" ? "لقطتها! 💥" : "قلب اتكسر ♡"}</div>
     <button type="button" className="btd-cinema-skip" onClick={onSkip}>كمّل ←</button>
   </div>;
 }
 
 export function BehindTheDotsGame({ userId }: { userId: string }) {
   const [loaded, setLoaded] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
   const [state, rawDispatch] = useReducer(reducer, initialState);
   const [meta, setMeta] = useState<Meta>({ tutorialDone: false, bestScore: 0, muted: false, musicVolume: 0.8, sfxVolume: 0.85, ambienceVolume: 0.18 });
   const [legacyNotice, setLegacyNotice] = useState(false);
   const [spokenChars, setSpokenChars] = useState(0);
   const [tutorialPlacementError, setTutorialPlacementError] = useState(false);
+  const [tutorialMisses, setTutorialMisses] = useState(0);
+  const [readyStage, setReadyStage] = useState<"trace" | "warmup" | "go">("trace");
+  const [warmupSolved, setWarmupSolved] = useState<Pattern[]>([]);
+  const [warmupMiss, setWarmupMiss] = useState<{ chart: Pattern; guess: Pattern } | null>(null);
   const [readyCase, setReadyCase] = useState<number | null>(null);
   const [reactionVisible, setReactionVisible] = useState(false);
   const [settledTime, setSettledTime] = useState(ROUND_SECONDS);
@@ -215,7 +225,8 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
   }, [userId]);
 
   useEffect(() => { if (loaded) saveState(window.localStorage, userId, state); }, [state, loaded, userId]);
-  useEffect(() => { setTutorialPlacementError(false); }, [state.phase, state.tutorialStep]);
+  useEffect(() => { setTutorialPlacementError(false); setTutorialMisses(0); }, [state.phase, state.tutorialStep]);
+  useEffect(() => { if (state.phase === "tutorialReady") { setReadyStage("trace"); setWarmupSolved([]); setWarmupMiss(null); } }, [state.phase]);
   useEffect(() => {
     const onVisibility = () => {
       if (!document.hidden) return;
@@ -311,6 +322,18 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
     if (action.type === "skipTutorial" && after.phase === "puzzle" && !meta.tutorialDone) updateMeta({ tutorialDone: true });
     rawDispatch(action);
   };
+  // Play reporting for the admin dashboard: one step per chart, the recommendation, then the ending.
+  const play = usePlayTracker("behind-the-dots");
+  const solvedCharts = Object.keys(state.results).length;
+  useEffect(() => {
+    if (state.phase === "reveal" && solvedCharts > 0) play.progress({ step: solvedCharts, steps: CASES.length + 1, label: `الرسم ${solvedCharts}` });
+    if (state.phase === "recommendationFeedback") play.progress({ step: CASES.length + 1, steps: CASES.length + 1, label: "التوصية" });
+  }, [play, state.phase, solvedCharts]);
+  useEffect(() => {
+    if ((state.phase !== "ending" && state.phase !== "debrief") || !state.ending) return;
+    const correct = Object.values(state.results).filter((r) => r && r.guess === r.actual).length;
+    play.finish({ result: state.ending === "perfect" || state.ending === "saved" ? "success" : "fail", ending: state.ending, score: correct, scoreMax: CASES.length, step: CASES.length + 1, steps: CASES.length + 1, label: "النهاية" });
+  }, [play, state.phase, state.ending]); // eslint-disable-line react-hooks/exhaustive-deps
   const exitGame = useGamePlatformExit(() => {
     const pausedState = reducer(stateRef.current, { type: "pause" });
     saveState(window.localStorage, userId, pausedState);
@@ -373,11 +396,22 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
       <div className="btd-shell">
         <MarketStage mood={worldMood} speaker={speaker} briefingStep={state.phase === "cover" ? -1 : state.phase === "briefing" ? state.briefingStep : undefined} className="btd-world" />
         {state.phase !== "cover" && state.phase !== "debrief" && (
-          <GameHeader state={state} time={state.phase === "reveal" ? settledTime : time} paused={state.paused} muted={meta.muted} audioVolumes={{ music: meta.musicVolume, sfx: meta.sfxVolume, ambience: meta.ambienceVolume }} onPause={() => dispatch({ type: "pause" })} onExit={exitGame} onMute={() => updateMeta({ muted: !meta.muted })} onRestart={() => { if (window.confirm("تبدأ من الأول؟ تقدم الجولة الحالية هيتمسح.")) dispatch({ type: "replay" }); }} onVolumeChange={(bus, value) => {
+          <GameHeader state={state} time={state.phase === "reveal" ? settledTime : time} paused={state.paused} muted={meta.muted} audioVolumes={{ music: meta.musicVolume, sfx: meta.sfxVolume, ambience: meta.ambienceVolume }} onPause={() => dispatch({ type: "pause" })} onExit={exitGame} onMute={() => updateMeta({ muted: !meta.muted })} onRestart={() => setConfirmRestart(true)} onVolumeChange={(bus, value) => {
             if (bus === "music") updateMeta({ musicVolume: value });
             else if (bus === "sfx") updateMeta({ sfxVolume: value });
             else updateMeta({ ambienceVolume: value });
           }} />
+        )}
+        {confirmRestart && (
+          <div role="alertdialog" aria-modal="true" aria-labelledby="btd-restart-title" style={{ position: "fixed", inset: 0, zIndex: 200, display: "grid", placeItems: "center", background: "rgba(0,0,0,.6)", padding: 16 }}>
+            <div style={{ background: "#fff8ec", color: "#2a2118", borderRadius: 16, padding: 20, maxWidth: 340, width: "100%", textAlign: "center" }}>
+              <p id="btd-restart-title" style={{ fontWeight: 700, marginBottom: 14 }}>تبدأ من الأول؟ تقدم الجولة الحالية هيتمسح.</p>
+              <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+                <button type="button" className="btd-button btd-button-primary" style={{ minHeight: 44 }} onClick={() => { setConfirmRestart(false); dispatch({ type: "replay" }); }}>ابدأ من الأول</button>
+                <button type="button" className="btd-button" style={{ minHeight: 44 }} onClick={() => setConfirmRestart(false)}>كمّل اللعب</button>
+              </div>
+            </div>
+          </div>
         )}
         {(state.phase === "cover" || state.phase === "debrief") && <div className="btd-corner-home"><IconButton label="العودة إلى الألعاب" onClick={exitGame}><House /></IconButton></div>}
 
@@ -389,8 +423,8 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
               <p className="btd-cover-tagline">أنقذ عربية ليلى</p>
               <p>ساعدها تقرأ دفتر الأيام وتختار خطة تستاهل التجربة.</p>
               {legacyNotice && <div className="btd-legacy-note" role="status">اتحدّثت قواعد اللعبة. تقدم جولتك القديمة لسه محفوظ زي ما هو؛ ابدأ جولة جديدة بالقواعد الحالية.</div>}
-              <button className="btd-button btd-button-primary" data-audio-kind="menuOpen" onClick={() => dispatch({ type: "start", seed: createRunSeed(state.runSeed) })}>يلا نساعد ليلى! <ArrowLeft /></button>
-              {meta.tutorialDone && <button className="btd-button btd-button-quiet" data-audio-kind="menuOpen" onClick={() => { dispatch({ type: "start", seed: createRunSeed(state.runSeed) }); window.setTimeout(() => dispatch({ type: "skipTutorial", tutorialEverDone: true }), 0); }}>ابدأ التحديات مباشرة <ArrowLeft /></button>}
+              <button className="btd-button btd-button-primary" data-audio-kind="menuOpen" onClick={() => { play.start(); dispatch({ type: "start", seed: createRunSeed(state.runSeed) }); }}>يلا نساعد ليلى! <ArrowLeft /></button>
+              {meta.tutorialDone && <button className="btd-button btd-button-quiet" data-audio-kind="menuOpen" onClick={() => { play.start(); dispatch({ type: "start", seed: createRunSeed(state.runSeed) }); window.setTimeout(() => dispatch({ type: "skipTutorial", tutorialEverDone: true }), 0); }}>ابدأ التحديات مباشرة <ArrowLeft /></button>}
               <a className="btd-return-link" href="/app"><ArrowRight /> ارجع للألعاب</a>
             </div>
           </section>
@@ -428,10 +462,10 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
 
         {state.phase === "tutorial" && (
           <section className="btd-tutorial screen-enter">
-            <div className="btd-section-heading"><span className="btd-eyebrow">تدريب من غير وقت</span><h1>كل نقطة بتحكي يوم</h1><p>{TUTORIAL_LINES[0]}</p></div>
+            <div className="btd-section-heading"><span className="btd-eyebrow">تدريب من غير وقت</span><h1>كل نقطة بتحكي يوم</h1>{state.tutorialStep === 0 && <p>{TUTORIAL_LINES[0]}</p>}</div>
             <div className="btd-tutorial-sheet">
-              <div className="btd-tutorial-step"><span>الخطوة {state.tutorialStep === 0 ? "1" : "2"} من 2</span><b>{state.tutorialStep === 0 ? "حطّ نقطة اليوم على الرسم" : "أظهر باقي الأيام"}</b></div>
-              {state.tutorialStep === 0 && <div className="btd-tutorial-day-card"><span>من دفتر ليلى · اليوم ٦</span><b><i>عدد الزوار</i> {TUTORIAL.xs[5]} <i>الكوبايات المباعة</i> {TUTORIAL.ys[5]}</b></div>}
+              <div className="btd-tutorial-step"><span>الخطوة {state.tutorialStep === 0 ? 1 : 2} من 4</span><b>{state.tutorialStep === 0 ? "حطّ يوم من الدفتر على الرسم" : state.tutorialStep === 1 ? "نزّل باقي الأيام" : "الأيام كلها… ماشية فين؟"}</b></div>
+              {state.tutorialStep === 0 && <div className="btd-tutorial-day-card"><span>ليلى بتقرا من الدفتر</span><b>«اليوم ده جالنا {TUTORIAL.xs[5]} زوار… وبعنا {TUTORIAL.ys[5]} كوبايات»</b><small>دوّر على {TUTORIAL.xs[5]} تحت، و{TUTORIAL.ys[5]} على الجنب، والمس مكان ما يتقابلوا.</small></div>}
               <div className="btd-plot-frame btd-tutorial-plot">
                 <ScatterPlot
                   xs={TUTORIAL.xs}
@@ -441,44 +475,90 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
                   highlight={state.tutorialStep === 0 ? 5 : null}
                   visiblePointIndices={state.tutorialStep === 0 ? [] : state.tutorialStep === 1 ? [5] : undefined}
                   plotTarget={state.tutorialStep === 0 ? { x: TUTORIAL.xs[5]!, y: TUTORIAL.ys[5]! } : undefined}
+                  targetHint={Math.min(2, tutorialMisses) as 0 | 1 | 2}
+                  dropStagger={state.tutorialStep === 2 ? 110 : 25}
                   onPlotClick={state.tutorialStep === 0 ? (point) => {
                     const xTolerance = (Math.max(...TUTORIAL.xs) - Math.min(...TUTORIAL.xs)) * 0.12;
                     const yTolerance = (Math.max(...TUTORIAL.ys) - Math.min(...TUTORIAL.ys)) * 0.12;
                     if (Math.abs(point.x - TUTORIAL.xs[5]!) <= xTolerance && Math.abs(point.y - TUTORIAL.ys[5]!) <= yTolerance) {
                       setTutorialPlacementError(false);
                       dispatch({ type: "revealTutorialPoint" });
-                    } else setTutorialPlacementError(true);
+                    } else {
+                      setTutorialMisses((misses) => misses + 1);
+                      setTutorialPlacementError(true);
+                    }
                   } : undefined}
                   showGuide={state.tutorialStep > 0}
                 />
               </div>
-              {state.tutorialStep === 0 && <>
-                {tutorialPlacementError && <p className="btd-tutorial-hint" role="status">قرب النقطة من مكان اليوم ٦ في الدفتر وجرّب تاني.</p>}
-                <button className="btd-button btd-button-sun btd-tutorial-action" onClick={() => { setTutorialPlacementError(false); dispatch({ type: "revealTutorialPoint" }); }}>حطّ النقطة في مكانها <ArrowLeft /></button>
-              </>}
+              {state.tutorialStep === 0 && tutorialPlacementError && <p className="btd-tutorial-hint" role="status">{tutorialMisses >= 2 ? "المس جوه الدايرة." : "قريب! مشّي صباعك على الخطين اللي ظهروا وجرّب تاني."}</p>}
               {state.tutorialStep === 1 && <div className="btd-tutorial-coordinate" role="status">{TUTORIAL_LINES[1]} <b>الزوار: {TUTORIAL.xs[5]} · الكوبايات: {TUTORIAL.ys[5]}</b></div>}
-              {state.tutorialStep === 1 && <button className="btd-button btd-button-primary btd-tutorial-action" onClick={() => dispatch({ type: "showTutorialDays" })}>أظهر باقي الأيام <ArrowLeft /></button>}
+              {state.tutorialStep === 1 && <button className="btd-button btd-button-primary btd-tutorial-action" onClick={() => dispatch({ type: "showTutorialDays" })}>نزّل باقي أيام الدفتر <ArrowLeft /></button>}
               {state.tutorialStep === 2 && <>
                 <p className="btd-tutorial-question">{TUTORIAL_LINES[2]}</p>
                 <div className="btd-pattern-options btd-tutorial-options">
                   {patternChoices.map((choice) => <button key={choice.id} type="button" className={`btd-pattern-button ${state.tutorialGuess === choice.id ? "is-selected" : ""}`} aria-pressed={state.tutorialGuess === choice.id} onClick={() => dispatch({ type: "setGuess", value: choice.id })}><span className="btd-pattern-symbol">{choice.symbol}</span><span><strong>{choice.label}</strong><small>{choice.detail}</small></span></button>)}
                 </div>
                 {state.tutorialAttempts > 0 && <p className="btd-tutorial-hint" role="status">بص للنقط كلها مع بعض، مش لنقطة واحدة. المحاولة دي من غير خصم قلوب.</p>}
-                <button className="btd-button btd-button-primary btd-tutorial-action" data-audio-kind="menuOpen" disabled={!state.tutorialGuess} onClick={() => dispatch({ type: "submitTutorial" })}>{state.tutorialAttempts > 0 ? "جرّب تاني" : "ابدأ التحديات"} <ArrowLeft /></button>
+                <button className="btd-button btd-button-primary btd-tutorial-action" data-audio-kind="menuOpen" disabled={!state.tutorialGuess} onClick={() => dispatch({ type: "submitTutorial" })}>{state.tutorialAttempts > 0 ? "جرّب تاني" : "اتأكد من إجابتك"} <ArrowLeft /></button>
                 {meta.tutorialDone && <button className="btd-button btd-button-quiet" onClick={() => dispatch({ type: "skipTutorial", tutorialEverDone: true })}>تخطّي التدريب</button>}
               </>}
             </div>
           </section>
         )}
 
-        {state.phase === "tutorialReady" && (
+        {state.phase === "tutorialReady" && readyStage === "trace" && (
+          <section className="btd-ready btd-ready-trace screen-enter">
+            <div className="btd-ready-card">
+              <span className="btd-eyebrow">الخطوة 3 من 4 · دوتّي بترسم الاتجاه</span>
+              <h1>{state.tutorialAttempts > 1 ? "خلّينا نشوفها سوا" : "بالضبط!"}</h1>
+              <div className="btd-plot-frame btd-trace-plot"><ScatterPlot xs={TUTORIAL.xs} ys={TUTORIAL.ys} xLabel={TUTORIAL.xLabel} yLabel={TUTORIAL.yLabel} showFit dropStagger={0} /></div>
+              <div className="btd-plan-speech btd-dotty-speech"><img src="/assets/behind-dots/v6/dotty_celebrate.png" alt="" /><p><b>دوتّي</b> {state.tutorialAttempts > 1 ? "بص على الخط: لما الزوار بيزيدوا، البيع بيزيد معاهم. ده اسمه علاقة طردية ↗" : "شايف الخط؟ النقط بشكل عام طالعة، ده اسمه علاقة طردية ↗. مش لازم كل نقطة تقعد على الخط بالظبط."}</p></div>
+              <button className="btd-button btd-button-primary" onClick={() => setReadyStage("warmup")}>آخر خطوة: اختبر عينك <ArrowLeft /></button>
+            </div>
+          </section>
+        )}
+
+        {state.phase === "tutorialReady" && readyStage === "warmup" && (
+          <section className="btd-ready btd-warmup screen-enter">
+            <div className="btd-ready-card">
+              <span className="btd-eyebrow">الخطوة 4 من 4 · من غير وقت ولا قلوب</span>
+              <h1>اختبر عينك</h1>
+              <div className="btd-results-dialogue btd-warmup-glitch"><img src="/assets/behind-dots/v6/glitch_taunt.png" alt="" /><span>جليتش:</span> {WARMUP_GLITCH}</div>
+              <p className="btd-warmup-instruction">كل رسم من دول شكله إيه؟</p>
+              <div className="btd-warmup-list">
+                {seededOrder(WARMUP_CHARTS, (state.runSeed ?? 7) + 5).map((chart, index) => {
+                  const solved = warmupSolved.includes(chart.id);
+                  const missed = warmupMiss?.chart === chart.id;
+                  return (
+                    <div key={chart.id} className={`btd-warmup-row ${solved ? "is-solved" : ""} ${missed ? "is-missed" : ""}`}>
+                      <div className="btd-warmup-chart" aria-label={`رسم ${index + 1}`}><ScatterPlot xs={chart.xs} ys={chart.ys} xLabel="" yLabel="" compact dropStagger={40} /></div>
+                      <div className="btd-warmup-options" role="group" aria-label={`اختار شكل الرسم ${index + 1}`}>
+                        {solved ? <b className="btd-warmup-done">✓ {RELATION_LABELS[chart.id]}</b> : patternChoices.map((choice) => (
+                          <button key={choice.id} type="button" className="btd-warmup-option" aria-label={choice.label} onClick={() => {
+                            if (choice.id === chart.id) { setWarmupSolved((done) => done.includes(chart.id) ? done : [...done, chart.id]); setWarmupMiss(null); gameAudio.play("correct"); }
+                            else { setWarmupMiss({ chart: chart.id, guess: choice.id }); gameAudio.play("wrong"); }
+                          }}><span>{choice.symbol}</span>{choice.label}</button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {warmupMiss && <p className="btd-tutorial-hint" role="status">{WARMUP_HINT}</p>}
+              <button className="btd-button btd-button-primary" disabled={warmupSolved.length < WARMUP_CHARTS.length} onClick={() => setReadyStage("go")}>{warmupSolved.length < WARMUP_CHARTS.length ? `فاضل ${WARMUP_CHARTS.length - warmupSolved.length}` : "عينك جاهزة… يلا"} <ArrowLeft /></button>
+            </div>
+          </section>
+        )}
+
+        {state.phase === "tutorialReady" && readyStage === "go" && (
           <section className="btd-ready screen-enter">
             <div className="btd-ready-card">
-              <span className="btd-eyebrow">الدفتر اتفتح · التدريب من غير وقت</span>
-              <h1>{state.tutorialAttempts > 1 ? "دلوقتي عرفنا الاتجاه" : "بالضبط!"}</h1>
-              <p>{state.tutorialAttempts > 1 ? `النقط طالعة لفوق: ${RELATION_LABELS.up}. دلوقتي نقرأ الحالات الأربعة براحتنا.` : "المهم الاتجاه العام، مش إن كل نقطة تبقى على نفس الخط."}</p>
-              <div className="btd-ready-rules"><HeartsBadge count={3} /><span>٣ قلوب</span><i /><Clock3 /><span>٢٠ ثانية لكل تحدي</span></div>
-              <p>جليتش: «تقدر تلحق دوتّي قبل ما أوصلها؟»</p>
+              <span className="btd-eyebrow">خلص التدريب · من هنا فيه وقت وقلوب</span>
+              <h1>عينك اتظبطت!</h1>
+              <p>من هنا مفيش مساعدة: 4 صفحات من دفتر ليلى، كل غلطة بقلب، وجليتش بيجري ورا دوتّي.</p>
+              <div className="btd-ready-rules"><HeartsBadge count={3} /><span>3 قلوب</span><i /><Clock3 /><span>20 ثانية لكل صفحة</span></div>
+              <p>جليتش: «20 ثانية بس للصفحة… ومش هستناك!»</p>
               <button className="btd-button btd-button-primary" data-audio-kind="menuOpen" onClick={() => dispatch({ type: "startChallenges" })}>ابدأ التحديات <ArrowLeft /></button>
             </div>
           </section>
@@ -489,21 +569,22 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
           const result = state.phase === "reveal" ? state.results[storyCase.id] : undefined;
           const mood = result ? (result.points === 3 ? "win" : result.timedOut ? "timeout" : "wrong") : time !== undefined && time <= 5 ? "urgent" : "calm";
           return (
-            <section className={`btd-challenge screen-enter ${result ? `is-${mood}` : ""}`}>
+            <section className={`btd-challenge screen-enter ${result ? `is-${mood}` : ""} ${result && reactionVisible ? "cinema-on" : ""}`}>
               <div className="btd-challenge-content">
-                <div className="btd-case-heading"><span className="btd-eyebrow">صفحة {state.caseIndex + 1} من 4 · {storyCase.title}{state.practiceAfterCapture ? " · تدريب بعد الإمساك" : ""}</span>{!result && <p>{CASE_LINES[storyCase.id]}</p>}</div>
+                <div className="btd-case-heading"><span className="btd-eyebrow">صفحة {state.caseIndex + 1} من 4 · {storyCase.title}</span>{!result && <p>{CASE_LINES[storyCase.id]}</p>}</div>
                 <div className="btd-chart-sheet" key={`page-${state.caseIndex}`}>
-                  <div className="btd-sheet-topline"><span className="btd-sticker">دفتر ليلى</span><span className="btd-chart-label">Scatter Plot</span></div>
+                  <div className="btd-sheet-topline"><span className="btd-sticker">دفتر ليلى</span><span className="btd-chart-label">رسم النقط</span></div>
                   <div className="btd-plot-frame btd-main-plot">
-                    <ScatterPlot xs={storyCase.xs} ys={storyCase.ys} xLabel={storyCase.xLabel} yLabel={storyCase.yLabel} showFit={Boolean(result && result.points === 3 && result.actual !== "none")} />
+                    <ScatterPlot xs={storyCase.xs} ys={storyCase.ys} xLabel={storyCase.xLabel} yLabel={storyCase.yLabel} showFit={Boolean(result && result.actual !== "none")} dropStagger={55} />
                   </div>
                   <div className="btd-challenge-side">
                     <h1 className="btd-case-question">{storyCase.question}</h1>
                     {result ? (
                       <div className={`btd-result-reaction reaction-${mood}`} aria-live="polite">
-                        <div className="btd-reaction-stamp">{result.timedOut ? "خلص الوقت!" : result.points === 3 ? "صح جدًا!" : "الاختيار اتقفل"}</div>
+                        <div className="btd-reaction-stamp">{result.timedOut ? "خلص الوقت!" : result.points === 3 ? "صح جدًا!" : "مش دي!"}</div>
                         <p>{REACTION_LINES[storyCase.id][result.timedOut ? "timeout" : result.points === 3 ? "win" : "wrong"]}</p>
-                        <div className="btd-reaction-footer">{result.points === 3 && <strong className="btd-relation-reveal">{RELATION_LABELS[result.actual]}</strong>}<HeartsBadge count={state.hearts} />{result.points === 3 && <b className="btd-score-pop">+25</b>}</div>
+                        {result.points !== 3 && <p className="btd-why-line"><strong>الصح كان: {RELATION_LABELS[result.actual]}.</strong> {storyCase.insight}</p>}
+                        <div className="btd-reaction-footer">{result.points === 3 && <strong className="btd-relation-reveal">{RELATION_LABELS[result.actual]}</strong>}<HeartsBadge count={state.hearts} />{result.points === 3 && <b className="btd-score-pop">+20</b>}</div>
                         <button className="btd-button btd-button-primary btd-next-button" data-audio-kind="none" onClick={() => dispatch({ type: "attach" })}>{state.hearts === 0 ? "شوف اللي حصل" : state.caseIndex === CASES.length - 1 ? "ساعد ليلى تختار خطة بكرة" : "اقلب الصفحة"} <ArrowLeft /></button>
                       </div>
                     ) : (
@@ -514,7 +595,7 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
                   </div>
                 </div>
                 {result && reactionVisible && <ReactionCinema kind={mood as "win" | "wrong" | "timeout"} practiceCapture={state.hearts === 0} onSkip={() => state.hearts === 0 ? dispatch({ type: "attach" }) : setReactionVisible(false)} />}
-                {state.phase === "puzzle" && <ChaseLane seconds={time ?? ROUND_SECONDS} paused={state.paused} />}
+                {state.phase === "puzzle" && <ChaseLane seconds={time ?? ROUND_SECONDS} paused={state.paused} running={time !== undefined} hearts={state.hearts} taunt={GLITCH_TAUNTS[storyCase.id]} />}
               </div>
             </section>
           );
@@ -551,25 +632,46 @@ export function BehindTheDotsGame({ userId }: { userId: string }) {
   );
 }
 
+function useCountUp(target: number, duration = 900) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setValue(target); return; }
+    let frame = 0;
+    const started = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - started) / duration);
+      setValue(Math.round(target * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
+  return value;
+}
+
 function Results({ state, onReplay }: { state: GameState; onReplay: () => void }) {
   const navigate = useNavigate();
   const ending: Ending = state.ending ?? "glitch";
   const copy = ENDING_COPY[ending];
+  const won = ending === "perfect" || ending === "saved";
   const correctCount = Object.values(state.results).filter((result) => result?.points === 3).length;
   const recommendation = CHOICES.find((choice) => choice.id === state.recommendationAttempts[0]);
+  // 20 points per chart read correctly + 20 for an evidence-based plan, so a wrong plan can never show 100/100.
+  const points = correctCount * 20 + (recommendation?.supported ? 20 : 0);
+  const shownPoints = useCountUp(points);
   return (
-    <section className={`btd-results screen-enter ending-${ending}`}>
+    <section className={`btd-results screen-enter ending-${ending} ${won ? "is-won" : "is-lost"}`}>
       <div className="btd-results-card">
-        <span className="btd-eyebrow">{ending === "perfect" ? "فوز كامل · ٤ نجوم" : ending === "saved" ? "فوز · دوتّي نجت" : ending === "wrongPlan" ? "خسارة · الخطة غلط" : "خسارة · القلوب خلصت"}</span>
-        <h1>{copy.title}</h1>
+        <div className="btd-results-banner"><span className="btd-eyebrow">{ending === "perfect" ? "فوز كامل · 4 من 4" : ending === "saved" ? "فوز · الخطة صح" : ending === "wrongPlan" ? "خسارة · الخطة غلط" : "خسارة · القلوب خلصت"}</span>
+          <h1>{copy.title}</h1></div>
         <p>{copy.line}</p>
-        <div className="btd-ending-medals" role="img" aria-label={`${correctCount} نجوم من 4 لإجابات الشارت`}>
+        <div className="btd-ending-medals" role="img" aria-label={`${correctCount} نجوم من 4 لإجابات الرسوم`}>
           {[0, 1, 2, 3].map((star) => <span key={star} className={star < correctCount ? "is-earned" : ""} style={{ "--medal-order": star } as CSSProperties}>★</span>)}
-          <small>{correctCount} من 4 إجابات صح</small>
+          <small>{correctCount} من 4 صفحات صح</small>
         </div>
-        <div className="btd-results-score"><strong>{correctCount * 25}<small>/ 100</small></strong><span>النقاط</span><HeartsBadge count={state.hearts} /></div>
-        <div className="btd-results-dialogue"><img src="/assets/behind-dots/glitch-v5.png" alt="" /><span>جليتش:</span> {copy.glitch}</div>
-        <div className="btd-ending-choice"><b>التوصية النهائية</b><p>{recommendation ? <>{recommendation.supported ? "اختيار مدعوم: " : "اختيار غير مدعوم: "}{recommendation.text}</> : "القلوب خلصت قبل ما نوصل لخطة بكرة."}</p></div>
+        <div className="btd-results-score"><strong>{shownPoints}<small>/ 100</small></strong><span>النقاط</span><HeartsBadge count={state.hearts} /></div>
+        <div className="btd-results-dialogue"><img src={`/assets/behind-dots/v6/glitch_${won ? "stumble" : "taunt"}.png`} alt="" /><span>جليتش:</span> {copy.glitch}</div>
+        <div className={`btd-ending-choice ${recommendation ? (recommendation.supported ? "is-right" : "is-wrong") : ""}`}><b>التوصية النهائية</b><p>{recommendation ? <>{recommendation.supported ? "✓ " : "✗ "}{recommendation.text}<small>{recommendation.why}</small></> : "القلوب خلصت قبل ما نوصل لخطة بكرة."}</p></div>
         <div className="btd-results-relations">{state.evidence.map((id) => {
           const c = CASES.find((item) => item.id === id)!;
           const r = state.results[id];

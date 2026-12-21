@@ -6,4 +6,4 @@ import Game from "../src/features/training-evaluation/Game";
 
 // No auth, analytics, event RPCs or production writes in this isolated game fixture.
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<BrowserRouter><Game userId="training-isolated-qa" onDone={() => { document.body.dataset.finished = "true"; }} /></BrowserRouter>);
+if (root) createRoot(root).render(<BrowserRouter><Game userId="training-isolated-qa" /></BrowserRouter>);

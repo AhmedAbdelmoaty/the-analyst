@@ -1,6 +1,5 @@
 import { isGameComingSoon } from "@/features/discovery/availability";
 import { toast } from 'sonner';
-import '@/features/event/event.css';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { FROM_HUB } from '@/lib/useGamePlatformExit';

@@ -38,7 +38,6 @@ test('all game endings use the deliberate post-results rating step', async () =>
     '../src/components/game/screens/ResultScreen.tsx',
     '../src/features/reward-decision/components/GameResults.tsx',
     '../src/features/behind-the-dots/BehindTheDotsGame.tsx',
-    '../src/features/team-performance/TeamPerformanceGame.tsx',
     '../src/features/profit-paradox/ProfitParadoxGame.tsx',
   ];
   const sources = await Promise.all(nativeEndings.map(path => readFile(new URL(path, import.meta.url), 'utf8')));

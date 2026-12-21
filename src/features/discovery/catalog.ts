@@ -1,6 +1,5 @@
 import cityCover from "@/features/problem-decomposition/assets/moonlit_city_power_outage.webp.asset.json";
 import teCover from "@/features/training-evaluation/assets/art/cover-v2.webp.asset.json";
-import analystCover from "@/features/team-performance/assets/analyst.png.asset.json";
 import currentCover from "@/assets/scenes/mansour-office-welcome-male.webp";
 import rewardCover from "@/features/reward-decision/assets/rd-cover-l.webp.asset.json";
 /** Shared presentation catalog; tiers describe future access, never entitlement. */
@@ -13,7 +12,6 @@ export const GAME_CATALOG = [
   { id: 'crack-the-code', title: 'الشفرة الأخيرة', route: '/games/crack-the-code', cover: '/crack-the-code/assets/finance-manager-new.jpg', description: 'تلات خزائن وتقرير مختفي. فك ألغاز الأرقام ووصل للشفرة قبل ما تضيع الحقيقة.', category: 'المنطق والاستنتاج', tier: 'annual', locked: true },
   { id: 'decision-matrix', title: 'مصفوفة القرار', route: '/games/decision-matrix', cover: '/decision-matrix/assets/boardroom-cartoon.jpg', description: 'أول يوم في الشركة… وأول قرار مش سهل. اجمع الأدلة ووازن البدائل مع الفريق.', category: 'المفاضلة واتخاذ القرار', tier: 'annual', locked: true },
   { id: 'investigation-file', title: 'ملف تحت التحقيق', route: '/games/investigation-file', cover: '/investigation-file/assets/investigation/cfo.png', description: 'تقريرين بيقولوا عكس بعض. افحص سجلات الموظفين ووزن التوزيع قبل ما تختم القرار.', category: 'تحليل البيانات', tier: 'annual', locked: true },
-  { id: 'team-performance', title: 'أداء الفريق', route: '/games/team-performance', cover: analystCover.url, description: 'فريق 80% وفريق 59%… بس مين فعلاً الأحسن؟ افتح الأرقام قبل ما المكافأة تروح للفريق الغلط.', category: 'تحليل البيانات', tier: 'annual', locked: true },
   { id: 'profit-paradox', title: 'مفارقة الربح', route: '/games/profit-paradox', cover: '/profit-paradox/environments/boardroom.png', description: 'الإيرادات زادت والربح الإجمالي نزل. ابنِ مقارنة توزيع الإيرادات بنفسك وافهم المفارقة قبل التوصية.', category: 'تحليل البيانات', tier: 'annual', locked: true },
 ] as const;
 export type CatalogGame = typeof GAME_CATALOG[number];

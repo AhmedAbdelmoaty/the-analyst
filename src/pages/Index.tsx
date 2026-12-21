@@ -34,6 +34,7 @@ import {
   TIME_CHALLENGE_DURATION_MS,
 } from "@/lib/pf-time-challenge";
 import { trackRound } from "@/lib/analytics/rounds";
+import { usePlayTracker } from "@/lib/analytics/usePlayTracker";
 import { claimRound, releaseRound } from "@/lib/pf-round-owner";
 import { isUpdatePending, subscribeUpdate, applyPendingUpdate } from "@/lib/registerAppWorker";
 import { stopSceneAmbience, stopAllSceneAudio } from "@/hooks/useSceneAudio";
@@ -48,6 +49,10 @@ import { ScreenTransition } from "@/components/game/ScreenTransition";
 import { ProgressTimeline } from "@/components/game/ProgressTimeline";
 import { SCREEN_ASSETS, getNextScreen } from "@/lib/pf-case/asset-manifest";
 import { preloadImage, preloadAudio, runWithConcurrency } from "@/lib/assetPreloader";
+
+/** Admin report milestones: step number and formal label per screen. */
+const PF_STEPS = 4;
+const PF_MILESTONES: Partial<Record<string, [number, string]>> = { inquiry: [1, "جمع المعلومات"], framing: [2, "صياغة المشكلة"], "email-send": [3, "إرسال التقرير"] };
 
 type Screen =
   | "company-briefing"
@@ -119,9 +124,24 @@ const GameContent = () => {
     if (currentScreen !== "result" || !pfState.outcome || !statRound) return;
     trackRound(uid, { game: "problem-framing", round_id: statRound, type: "complete", stage: "result", active_ms: pfActiveMs(), payload: { outcome: pfState.outcome } });
   }, [uid, currentScreen, pfState.outcome, statRound, pfActiveMs]);
+  // ---- Play reporting for the admin dashboard (start, milestones, end) ----
+  const play = usePlayTracker("problem-framing");
+  useEffect(() => {
+    if (!statRound || showBrandIntro || expired) return;
+    const milestone = PF_MILESTONES[currentScreen];
+    if (milestone) play.progress({ step: milestone[0], steps: PF_STEPS, label: milestone[1] });
+  }, [play, statRound, currentScreen, showBrandIntro, expired]);
+  useEffect(() => {
+    if (expired && statRound) play.finish({ result: "fail", ending: "timeout" });
+  }, [play, expired, statRound]);
+  useEffect(() => {
+    if (currentScreen !== "result" || !pfState.outcome || !statRound) return;
+    play.finish({ result: pfState.outcome === "strong" ? "success" : "fail", ending: pfState.outcome, step: PF_STEPS, steps: PF_STEPS, label: "النتيجة" });
+  }, [play, currentScreen, pfState.outcome, statRound]);
   const trackStart = useCallback((roundId: string) => {
+    play.start();
     trackRound(uid, { game: "problem-framing", round_id: roundId, type: "start", stage: "company-briefing", active_ms: 0, payload: { version: "pf-v1" } });
-  }, [uid]);
+  }, [uid, play]);
   const expiredRef = useRef(expired);
   expiredRef.current = expired;
   const running = challenge?.status === "active" && challenge.runningSince != null;

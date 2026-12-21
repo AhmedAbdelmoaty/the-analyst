@@ -1,6 +1,6 @@
 # The Analyst — project overview
 
-The Analyst is IMP’s shared platform for story-led practice in analytical thinking and business decisions. It contains **Problem Framing** (`/play`, “اسأل صح”), **Reward Decision** (`/games/reward-decision`, “قرار التكريم”), **Behind the Dots** (`/games/behind-the-dots`, “ورا النقط”), **Crack the Code** (`/games/crack-the-code`, “الشفرة الأخيرة”), **Decision Matrix** (`/games/decision-matrix`, “مصفوفة القرار — أول يوم في الشركة”), **Investigation File** (`/games/investigation-file`, “ملف تحت التحقيق”), and **Team Performance** (`/games/team-performance`, “أداء الفريق”). See [GAME_REGISTRY.md](GAME_REGISTRY.md). They are selected from the authenticated `/app` page and use a shared player account. Browser saves for Behind the Dots, Crack the Code, Decision Matrix, and Investigation File use separate per-user local storage namespaces; they do not sync between devices. Crack the Code migrates compatible v1 preferences and level progress to its v2 save while preserving the legacy save. Preserve approved game content and behavior unless a task explicitly changes it.
+The Analyst is IMP’s shared platform for story-led practice in analytical thinking and business decisions. It contains **Problem Framing** (`/play`, “اسأل صح”), **Reward Decision** (`/games/reward-decision`, “قرار التكريم”), **Behind the Dots** (`/games/behind-the-dots`, “ورا النقط”), **Crack the Code** (`/games/crack-the-code`, “الشفرة الأخيرة”), **Decision Matrix** (`/games/decision-matrix`, “مصفوفة القرار — أول يوم في الشركة”), and **Investigation File** (`/games/investigation-file`, “ملف تحت التحقيق”), among others. See [GAME_REGISTRY.md](GAME_REGISTRY.md). They are selected from the authenticated `/app` page and use a shared player account. Browser saves for Behind the Dots, Crack the Code, Decision Matrix, and Investigation File use separate per-user local storage namespaces; they do not sync between devices. Crack the Code migrates compatible v1 preferences and level progress to its v2 save while preserving the legacy save. Preserve approved game content and behavior unless a task explicitly changes it.
 
 ## Architecture map
 
@@ -14,9 +14,9 @@ The Analyst is IMP’s shared platform for story-led practice in analytical thin
 | Crack the Code | `src/pages/CrackTheCodeRoute.tsx`, `public/crack-the-code/` |
 | Decision Matrix | `public/decision-matrix/`, `src/pages/DecisionMatrixRoute.tsx`, [handoff](DECISION_MATRIX_HANDOFF_AR.md) |
 | Investigation File | `public/investigation-file/`, `src/pages/InvestigationFileRoute.tsx`, [handoff](INVESTIGATION_FILE_HANDOFF_AR.md) |
-| Team Performance | `src/features/team-performance/`, `src/pages/TeamPerformanceRoute.tsx` |
-| Work profiles and audience insights | `src/features/profile/`, `src/features/admin-stats/`, `src/pages/AdminStats.tsx` |
-| Visits, rounds, admin reporting | `src/lib/analytics/`, `src/components/analytics/`, `drizzle/migrations/` |
+| Sign-up departments and work profiles | `src/features/profile/registration.ts`, `src/features/profile/` |
+| Admin dashboard (`/admin`) | `src/features/admin/`, SQL `drizzle/migrations/0024_game_plays_and_admin_reports.sql` (applied) |
+| Visits, game plays, rounds | `src/lib/analytics/` (`plays.ts` for every game), `src/components/analytics/`, `drizzle/migrations/` |
 | Paymob (gated) | `supabase/functions/paymob-*`, `src/features/subscription/paymentApi.ts`, `docs/paymob/` |
 | Subscription screens | `src/features/subscription/`, `src/pages/PlanChoice.tsx`, `src/pages/SubscriptionSummary.tsx`, `src/pages/MySubscription.tsx` |
 | PWA and Lovable assets | `public/manifest.webmanifest`, `src/lib/registerAppWorker.ts`, `vite.config.ts`, `public/__l5e/` |

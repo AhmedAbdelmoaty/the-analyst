@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, Trophy, LogOut, BarChart3 } from "lucide-react";
+import { RefreshCw, LogOut, BarChart3 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import mark from "@/assets/brand/the-analyst-mark.png";
@@ -73,8 +73,7 @@ export default function AdminPayments() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3"><img src={mark} alt="The Analyst" className="h-9 w-9 object-contain" /><div><h1 className="font-bold">المدفوعات والاشتراكات</h1><p className="text-xs text-muted-foreground">خاصة بالإدارة</p></div></div>
           <div className="flex items-center gap-2">
-            <Link to="/admin/stats" className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"><BarChart3 className="h-4 w-4" />الإحصائيات</Link>
-            <Link to="/admin/board-9k2x" className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"><Trophy className="h-4 w-4" />لوحة الفائزين</Link>
+            <Link to="/admin" className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"><BarChart3 className="h-4 w-4" />لوحة التحكم</Link>
             <Button onClick={() => { overview.refetch(); orders.refetch(); subs.refetch(); }}><RefreshCw className="h-4 w-4" />تحديث</Button>
             <Button onClick={async () => { await signOut(); navigate("/admin/login"); }}><LogOut className="h-4 w-4" />خروج</Button>
           </div>

@@ -26,8 +26,6 @@ interface AuthContextType {
   loading: boolean;
   isAdmin: boolean;
   /** Email sign-in/up — admin access only */
-  signUp: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
   signInWithPhone: (phone: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   updateProfile: (data: Partial<PlayerProfile>) => Promise<{ error: { message?: string; code?: string } | null }>;
@@ -111,19 +109,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, [loadUserData]);
 
-  const signUp = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({
-      email, password,
-      options: { emailRedirectTo: window.location.origin + "/admin/stats" },
-    });
-    return { error };
-  };
-
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
-  };
-
   const signInWithPhone = async (phone: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ phone, password });
     if (!error) return { error: null };
@@ -159,7 +144,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   return (
     <AuthContext.Provider value={{
       user, session, profile, loading, isAdmin,
-      signUp, signIn, signInWithPhone, signOut, updateProfile,
+      signInWithPhone, signOut, updateProfile,
       isProfileComplete,
     }}>
       {children}

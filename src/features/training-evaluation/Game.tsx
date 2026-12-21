@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, ChevronLeft, DoorOpen, Home, Pause, Mail, Phone, RotateCcw, Send, Volume2, VolumeX } from "lucide-react";
 import { CinematicScene } from "./CinematicScene";
@@ -18,6 +18,8 @@ import { IncomingCall } from "./IncomingCall";
 import { NarrativeLine, SceneGate } from "./Narrative";
 import { preloadVoices } from "./audio";
 import { retryAssetLoad, startAssetLoad, useAssetLoad } from "./assetLoader";
+import { PostGameRating } from "@/features/feedback/PostGameRating";
+import { usePlayTracker } from "@/lib/analytics/usePlayTracker";
 import "./game.css";
 import { RunProvider, useActiveTimer, useRuntime, useSavedState } from "./runtime";
 import { useNavigate } from "react-router-dom";
@@ -30,7 +32,10 @@ const WHO: Record<Speaker, { name: string; role: string; tone: "dark" | "light" 
 };
 
 const STATION: Record<State["phase"], string> = { intro: "", brief: "مكتب المدير العام", road: "الطريق لمكتب التدريب", meeting: "مكتب التدريب", office: "مكتب التحليل", verdict: "القرار النهائي" };
-type GameProps = { userId: string; completionSaved?: boolean; onSubmit?: (s: State) => void; onStart?: () => void; onDone?: () => void; onCallEnd?: () => void; endActions?: ReactNode };
+type GameProps = { userId: string };
+/** Admin report milestones: step number and formal label per phase; the verdict is step 5. */
+const PLAY_STEPS = 5;
+const PLAY_MILESTONES: Partial<Record<State["phase"], [number, string]>> = { brief: [1, "التكليف"], road: [2, "الطريق"], meeting: [3, "الاجتماع"], office: [4, "التحليل"] };
 export default function Game(props: GameProps) {
   return <RunProvider key={props.userId} userId={props.userId}><GameSession {...props} /></RunProvider>;
 }
@@ -38,7 +43,7 @@ function GameSession(props: GameProps) {
   const { revision } = useRuntime();
   return <ActiveGame key={revision} {...props} />;
 }
-function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completionSaved = true }: GameProps) {
+function ActiveGame(_props: GameProps) {
   const { run, dispatch, paused, pause, resume, finish, exitPrompt, unavailable, otherTab, restart } = useRuntime();
   const [settingsOpen, setSettingsOpen] = useState(false);
   // A reload mid-game opens on the loading screen, then one tap continues (browsers need a tap before sound plays).
@@ -63,8 +68,16 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
   }, [state.phase]);
   const travel = useCallback((a: Action) => { if (travelLock.current || paused) return; travelLock.current = true; stopVoice(); setFade(true); setPending(a); }, [setPending, paused]);
   useActiveTimer(`travel:${state.phase}:${state.line}`, 420, () => { setPending(null); dispatch(pending ?? { type: "next" }); setFade(false); travelLock.current = false; }, Boolean(pending));
-  const submittedRef = useRef(false);
-  useEffect(() => { if (!paused && state.phase === "verdict" && onSubmit && !submittedRef.current) { submittedRef.current = true; onSubmit(state); } }, [state, onSubmit, paused]);
+  // Play reporting: milestones on each phase, one finish at the first verdict of the play.
+  const play = usePlayTracker("training-evaluation");
+  useEffect(() => {
+    const milestone = PLAY_MILESTONES[state.phase];
+    if (milestone) play.progress({ step: milestone[0], steps: PLAY_STEPS, label: milestone[1] });
+  }, [play, state.phase]);
+  useEffect(() => {
+    if (state.phase !== "verdict") return;
+    play.finish({ result: state.outcome === "win" ? "success" : "fail", ending: state.timedOut ? "timeout" : state.outcome ?? undefined, step: PLAY_STEPS, steps: PLAY_STEPS, label: "القرار" });
+  }, [play, state.phase, state.outcome, state.timedOut]);
   const timerOn = state.phase === "office" && state.officeEntered;
   const timerVisible = state.officeEntered && (state.phase === "office" || state.phase === "verdict");
   useActiveTimer("analysis", ANALYSIS_MS, () => dispatch({ type: "timeout" }), timerOn);
@@ -73,7 +86,6 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
   const parkLeft = useActiveTimer("park", 1600, () => {}, state.phase === "road" && roadStep === "park");
   const travelBeat = roadStep === "drive" ? Number(driveLeft <= 5000) : Number(parkLeft === 0);
   const exit = useCallback(() => { pause(); navigate("/app", { replace: true }); }, [pause, navigate]);
-  const done = useCallback(() => { if (completionSaved) finish(); else pause(); onDone?.(); }, [finish, onDone, completionSaved, pause]);
   // Add one same-route guard while playing; browser Back pauses instead of discarding progress.
   const isIntro = state.phase === "intro";
   useEffect(() => {
@@ -112,12 +124,12 @@ function ActiveGame({ onSubmit, onStart, onDone, onCallEnd, endActions, completi
           block «كمّل من مكانك». The screen mounts from the snapshot on resume, exactly as after a reload. */}
       {!loadingScreen && <AnimatePresence mode="wait">
         <motion.main key={`${state.phase}-${state.view}`} className="g-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}>
-          {state.phase === "intro" && <Cover ready={assets.ready} label={assetLabel} onBlocked={assets.failed ? retryAssetLoad : undefined} go={() => { resumeAudio(); startBgm(); sfx.tap(); travel({ type: "start" }); onStart?.(); }} />}
+          {state.phase === "intro" && <Cover ready={assets.ready} label={assetLabel} onBlocked={assets.failed ? retryAssetLoad : undefined} go={() => { resumeAudio(); startBgm(); sfx.tap(); travel({ type: "start" }); play.start(); }} />}
           {state.phase === "brief" && (briefComplete ? <SceneGate label="روح لمكتب التدريب" onGo={() => travel({ type: "next", phase: "brief", line: state.line })} /> : <Dialogue line={BRIEF[state.line] ?? BRIEF[0] ?? { who: "seif", text: "" }} index={state.line} total={BRIEF.length} onPrevious={state.line > 0 ? () => dispatch({ type: "previous", phase: "brief", line: state.line }) : undefined} onNext={() => state.line + 1 < BRIEF.length ? dispatch({ type: "next", phase: "brief", line: state.line }) : setBriefComplete(true)} nextLabel="التالي" />)}
           {state.phase === "road" && <Road step={roadStep} setStep={setRoadStep} whistlePlayed={roadWhistlePlayed} onWhistle={markRoadWhistle} pay={(pay) => dispatch({ type: "paySayes", pay })} next={() => travel({ type: "next", phase: "road", line: state.line })} />}
           {state.phase === "meeting" && <Dialogue line={MEETING[state.line] ?? MEETING[0] ?? { who: "tarek", text: "" }} index={state.line} total={MEETING.length} onPrevious={state.line > 0 ? () => dispatch({ type: "previous", phase: "meeting", line: state.line }) : undefined} onNext={() => dispatch({ type: "next", phase: "meeting", line: state.line })} nextLabel="التالي" />}
           {state.phase === "office" && <Office state={state} dispatch={dispatch} onSend={sendRecommendation} sayesShown={sayesShown} markSayes={() => setSayesShown(true)} />}
-          {state.phase === "verdict" && <Verdict state={state} dispatch={dispatch} travel={travel} endActions={endActions} onCallEnd={onCallEnd} onDone={onDone ? done : undefined} />}
+          {state.phase === "verdict" && <Verdict state={state} dispatch={dispatch} onReplay={() => { finish(); restart(); }} onExit={() => { finish(); exit(); }} />}
         </motion.main>
       </AnimatePresence>}
       <AnimatePresence>{fade && <motion.div className="g-dip" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .35 }} />}</AnimatePresence>
@@ -136,7 +148,6 @@ function Scene({ k }: { k: SceneKey }) {
 }
 
 const ANALYSIS_MS = 120_000;
-const BOOTH_REDIRECT_MS = 6000;
 
 function Hud({ state, muted, elapsed, timerVisible, onMute, onSettings }: { state: State; muted: boolean; elapsed: number; timerVisible: boolean; onMute: () => void; onSettings: () => void }) {
   const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
@@ -595,7 +606,7 @@ function Email({ state, dispatch, onSend, sayesShown, markSayes }: { state: Stat
   return <><motion.article className="g-mail" initial={{ y: 30, opacity: 0 }} animate={flying ? { y: "-90vh", x: "-25vw", scale: .2, rotate: -18, opacity: 0 } : { y: 0, opacity: 1 }} transition={flying ? { duration: .8, ease: "easeIn" } : { duration: .25 }}><div className="g-mail-bar"><Mail /> رسالة جديدة</div><div className="g-mail-head"><p><b>إلى:</b> مستر سيف — المدير العام</p><p><b>الموضوع:</b> توصية تقييم كورس التدريب والتجديد</p></div><p className="g-mail-hi">مستر سيف،</p><p className="g-mail-body">{emailBody(claim, state.evidence)}</p><p className="g-mail-sign">وتفضلوا بقبول فائق الاحترام،<br />محلل الموارد البشرية</p><div className="g-mail-actions"><button className="g-btn primary big" disabled={flying} onClick={() => { if (state.sayes && !sayesShown) { markSayes(); setPop(true); } else fly(); }}><Send /> {flying ? "التوصية في الطريق" : "إرسال التوصية"}</button><button className="g-btn secondary" disabled={flying} onClick={() => dispatch({ type: "backFromEmail" })}>راجع التحليل</button></div></motion.article><DeskLogos /><AnimatePresence>{pop && <SayesPopup state={state} dispatch={dispatch} onClose={() => setPop(false)} onSend={fly} />}</AnimatePresence></>;
 }
 
-function Verdict({ state, dispatch, travel, endActions, onDone, onCallEnd }: { state: State; dispatch: (a: Action) => void; travel: (a: Action) => void; endActions?: ReactNode; onDone?: () => void; onCallEnd?: () => void }) {
+function Verdict({ state, dispatch, onReplay, onExit }: { state: State; dispatch: (a: Action) => void; onReplay: () => void; onExit: () => void }) {
   const won = state.outcome === "win";
   const lines: Line[] = won
     ? WIN.lines
@@ -614,19 +625,18 @@ function Verdict({ state, dispatch, travel, endActions, onDone, onCallEnd }: { s
   const [i, setI] = useSavedState("verdictLine", 0);
   const [booth, setBooth] = useSavedState("verdictBooth", false);
   const [answered, setAnswered] = useSavedState("verdictAnswered", false);
-  // Auto-continue to the offer only while no save error is showing, so a failed save never disappears unseen.
-  const boothLeft = useActiveTimer("boothRedirect", BOOTH_REDIRECT_MS, () => onDone?.(), booth && Boolean(onDone) && !endActions);
   const ending = won ? WIN : state.timedOut ? TIMEOUT : state.outcome === "lossGuess" ? LOSS_GUESS : LOSS_SUPERFICIAL;
   useEffect(() => { if (booth) { if (won) sfx.win(); else sfx.lose(); } }, [booth, won]);
-  useEffect(() => { if (booth) onCallEnd?.(); }, [booth, onCallEnd]);
   if (!answered && !booth) return <IncomingCall name={won ? "مستر سيف" : "السايس"} role={won ? "المدير العام" : undefined} image={won ? PORTRAITS.seif : SAYES_ART.portrait} onAnswer={() => setAnswered(true)} />;
   if (!booth) return <Dialogue line={lines[i] ?? lines[0] ?? { who: "seif", text: "" }} index={i} total={lines.length} call caller={caller} onPrevious={i > 0 ? () => setI(i - 1) : undefined} nextLabel={i + 1 < lines.length ? "التالي" : "إنهاء المكالمة"} onNext={() => i + 1 < lines.length ? setI(i + 1) : setBooth(true)} />;
   return <div className="g-stage center"><motion.section className="g-booth" initial={{ opacity: 0, scale: .9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 220, damping: 18 }}>
     <span className="g-booth-icon" aria-hidden>{won ? "🏆" : "🔍"}</span>
     <span className="g-booth-stamp">{ending.stamp}</span>
     <h2>{ending.title}</h2>
-    {endActions && <div className="g-booth-status">{endActions}</div>}
-    {onDone ? <><button className="g-btn primary big" onClick={onDone}>كمّل <ChevronLeft /></button>{!endActions && <><small className="g-booth-count" aria-live="polite">هنكمّل تلقائيًا خلال {Math.max(1, Math.ceil(boothLeft / 1000))} ثواني</small><i className="g-booth-bar" aria-hidden /></>}</>
-      : <div className="g-result-actions">{!won && <button className="g-btn primary big" onClick={() => dispatch({ type: "retry" })}>حاول تاني</button>}<button className="g-btn secondary big" onClick={() => travel({ type: "restart" })}><RotateCcw /> ابدأ من الأول</button></div>}
+    <div className="g-result-actions"><PostGameRating gameId="training-evaluation">
+      {!won && <button type="button" className="gf-endflow-action is-primary" onClick={() => dispatch({ type: "retry" })}>حاول تاني</button>}
+      <button type="button" className={`gf-endflow-action${won ? " is-primary" : ""}`} onClick={onReplay}><RotateCcw size={18} /> العب تاني</button>
+      <button type="button" className="gf-endflow-action" onClick={onExit}>العودة للألعاب</button>
+    </PostGameRating></div>
   </motion.section></div>;
 }

@@ -8,7 +8,7 @@ import {
 import { errText, maskPhone, phoneAuth, PhoneAuthResult, SIGNUP_FALLBACK_WAIT_S, toE164 } from "@/lib/phoneAuth";
 
 import { finishPlanStep, markSignupCreated, selectGame } from "@/features/discovery/journey";
-import { EVENT_DEPARTMENTS, validRegistrationEmail } from "@/features/profile/eventRegistration";
+import { DEPARTMENT_OTHER_MAX, REGISTRATION_DEPARTMENTS, validRegistrationEmail } from "@/features/profile/registration";
 
 const selectCls = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
 import { trackCompleteRegistration } from "@/lib/metaPixel";
@@ -37,6 +37,7 @@ const PlayerAuth = () => {
   const [fullName, setFullName] = useState("");
   const [company, setCompany] = useState("");
   const [department, setDepartment] = useState("");
+  const [departmentOther, setDepartmentOther] = useState("");
   const [email, setEmail] = useState("");
   const [dial, setDial] = useState("20");
   const [local, setLocal] = useState("");
@@ -147,9 +148,10 @@ const PlayerAuth = () => {
       if (!parts[0]) return setError("أدخل اسمك.");
       if (!company.trim()) return setError("أدخل اسم الشركة.");
       if (!department) return setError("اختار القسم.");
+      if (department === "other" && !departmentOther.trim()) return setError("اكتب اسم القسم.");
       if (!validRegistrationEmail(email)) return setError("أدخل بريد إلكتروني صحيح.");
       if (password.length < 8) return setError(errText("weak_password"));
-      const r = await phoneAuth("signup", { first_name: parts[0].slice(0, 50), last_name: parts.slice(1).join(" ").slice(0, 50), phone, password, company_name: company.trim().slice(0, 100), department, email: email.trim().toLowerCase() });
+      const r = await phoneAuth("signup", { first_name: parts[0].slice(0, 50), last_name: parts.slice(1).join(" ").slice(0, 50), phone, password, company_name: company.trim().slice(0, 100), department, ...(department === "other" ? { department_other: departmentOther.trim().slice(0, DEPARTMENT_OTHER_MAX) } : {}), email: email.trim().toLowerCase() });
       if (!r.ok) return setError(errText(r.error));
       markSignupCreated();
       setActivePhone(phone); setMode("verify");
@@ -260,8 +262,9 @@ const PlayerAuth = () => {
           <Field id="password" label="كلمة المرور"><PasswordInput id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-2">
             <Field id="company" label="الشركة"><TextInput id="company" autoComplete="organization" dir="auto" placeholder="اسم الشركة" maxLength={100} value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
-            <Field id="department" label="القسم"><select id="department" className={selectCls} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">القسم</option>{EVENT_DEPARTMENTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
+            <Field id="department" label="القسم"><select id="department" className={selectCls} value={department} onChange={(e) => setDepartment(e.target.value)}><option value="">القسم</option>{REGISTRATION_DEPARTMENTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}</select></Field>
           </div>
+          {department === "other" && <Field id="department-other" label="اسم القسم"><TextInput id="department-other" dir="auto" placeholder="اكتب اسم القسم" maxLength={DEPARTMENT_OTHER_MAX} value={departmentOther} onChange={(e) => setDepartmentOther(e.target.value)} /></Field>}
         </>}
         {messages}
         <PrimaryButton type="submit" loading={busy}>{editingFrom ? "إرسال رمز التحقق" : "إنشاء حساب"}</PrimaryButton>

@@ -5,10 +5,12 @@ import { PlatformGameControls } from './PlatformGameControls';
 import { GameLoadingScreen } from './GameLoadingScreen';
 import { PostGameRating } from '@/features/feedback/PostGameRating';
 import type { GameId } from '@/features/discovery/catalog';
+import { playTracker, type PlayFinish, type PlayProgress } from '@/lib/analytics/plays';
 
 type Action = 'state' | 'pause' | 'resume' | 'settings' | 'sound' | 'restart' | 'prepareExit';
 type GameState = { canPause: boolean; paused: boolean; canSettings: boolean; canRestart: boolean; progress: 'new' | 'resumable' | 'complete' | 'unavailable'; sound?: boolean };
-type Reply = { channel: 'the-analyst-game'; version: 1; type: 'state' | 'ack'; id?: number; state?: GameState };
+type PlayMessage = { event: 'start' | 'progress' | 'finish' } & Partial<PlayProgress & PlayFinish>;
+type Reply = { channel: 'the-analyst-game'; version: 1; type: 'state' | 'ack' | 'play'; id?: number; state?: GameState; play?: PlayMessage };
 
 /** The iframe owns gameplay and persistence. The host exposes only acknowledged capabilities. */
 export function IframeGameShell({ userId, gameId, title, src, background, cover }: { userId: string; gameId: GameId; title: string; src: string; background: string; cover?: string }) {
@@ -44,6 +46,15 @@ export function IframeGameShell({ userId, gameId, title, src, background, cover 
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       const data = event.data;
       if (data?.channel !== 'the-analyst-game' || data.version !== 1) return;
+      if (data.type === 'play' && data.play) {
+        // Play moments from the game; the tracker validates them and binds them to this account.
+        const tracker = playTracker(userId, gameId);
+        const p = data.play;
+        if (p.event === 'start') tracker.start();
+        else if (p.event === 'progress' && typeof p.step === 'number' && typeof p.steps === 'number') tracker.progress({ step: p.step, steps: p.steps, label: p.label });
+        else if (p.event === 'finish' && (p.result === 'success' || p.result === 'fail')) tracker.finish({ result: p.result, score: p.score, scoreMax: p.scoreMax, ending: p.ending, step: p.step, steps: p.steps, label: p.label });
+        return;
+      }
       if (data.state) setState(data.state);
       if (data.type === 'ack' && typeof data.id === 'number') {
         pending.current.get(data.id)?.();
@@ -52,7 +63,7 @@ export function IframeGameShell({ userId, gameId, title, src, background, cover 
     };
     window.addEventListener('message', receive);
     return () => { window.removeEventListener('message', receive); callbacks.clear(); if (exitTimer.current !== null) window.clearTimeout(exitTimer.current); };
-  }, []);
+  }, [userId, gameId]);
 
   // Leave exactly once: the save acknowledgement and the fallback timer can both fire.
   const left = useRef(false);

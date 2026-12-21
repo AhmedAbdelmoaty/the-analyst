@@ -1,6 +1,6 @@
 # Game registry
 
-Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, landing showcase, plans and admin statistics (`src/features/admin-stats/labels.ts`) all read it. All games require sign-in + completed profile; `tier` is display/plan mapping only and never grants access.
+Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, landing showcase, plans and the admin dashboard (`src/features/admin/gameReport.ts`) all read it. Every game reports start / milestones / finish through `src/lib/analytics/plays.ts` (iframe games post a `play` message to `IframeGameShell`); adding a catalog entry adds the game to the dashboard, and an optional `gameReport.ts` entry names its score unit and endings. All games require sign-in + completed profile; `tier` is display/plan mapping only and never grants access.
 
 | # | id | Arabic name | Route | Tier |
 |---|---|---|---|---|
@@ -12,8 +12,7 @@ Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, land
 | 6 | `crack-the-code` | الشفرة الأخيرة | `/games/crack-the-code` | annual |
 | 7 | `decision-matrix` | مصفوفة القرار | `/games/decision-matrix` | annual |
 | 8 | `investigation-file` | ملف تحت التحقيق | `/games/investigation-file` | annual |
-| 9 | `team-performance` | أداء الفريق | `/games/team-performance` | annual |
-| 10 | `profit-paradox` | مفارقة الربح | `/games/profit-paradox` | annual |
+| 9 | `profit-paradox` | مفارقة الربح | `/games/profit-paradox` | annual |
 
 ## 1. اسأل صح — Problem Framing
 - Source: `src/components/game/`, `src/contexts/PFGameContext.tsx`, `src/lib/pf-*`.
@@ -50,14 +49,7 @@ Source of truth: `src/features/discovery/catalog.ts` (`GAME_CATALOG`). Hub, land
 - Save: per-user localStorage v1 outcome plus optional scene/interaction checkpoint; older in-progress saves without a checkpoint restart at the introduction.
 - Tests: `node --test tests/investigation-file-integration.test.mjs`, `tests/e2e/investigation-file.spec.ts`.
 
-## 7. أداء الفريق — Team Performance
-- Source: `src/features/team-performance/`, `src/pages/TeamPerformanceRoute.tsx`.
-- Assets: character images via Lovable asset pointers; sounds reuse `/investigation-file/audio/`, wrong answer uses `/assets/behind-dots/audio/wrong.ogg`.
-- Save: per-user localStorage v1 round snapshot (phase, selected answer, score, outcome, option order); mute preference `tp-muted`.
-- Constraints: answers are shuffled each round; a win requires choosing Team B in the final comparison.
-- Tests: none yet.
-
-## 8. مفارقة الربح — The Profit Paradox
+## 7. مفارقة الربح — The Profit Paradox
 - Source: `src/features/profit-paradox/`, `src/pages/ProfitParadoxRoute.tsx`.
 - Assets: user-supplied character poses plus four matching edited expressions in `public/profit-paradox/characters/`; office scene and reference-inspired controls are code-native UI, and charts/report use live data. Asset origin is recorded beside the sprites.
 - Save: separate per-user localStorage checkpoint (`profit-paradox-v1`) and mute preference (`pp-muted`); no backend scoring or entitlement changes.

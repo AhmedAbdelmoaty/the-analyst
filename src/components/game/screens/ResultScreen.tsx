@@ -107,7 +107,7 @@ export const ResultScreen = ({ onNavigate }: ResultScreenProps) => {
   // Record completion exactly once per round: the round id makes retries idempotent
   // server-side, and the local "done" mark is set only after the server confirms.
   useEffect(() => {
-    if (!user || !profile?.first_name || !profile?.last_name || !state.outcome) return;
+    if (!user || !profile?.first_name || !state.outcome) return;
     const roundId = readTimeChallenge(user.id)?.roundId ?? `legacy-${state.gameStartedAt ?? "na"}`;
     const key = `pf-game-submitted:${user.id}`;
     const done = localStorage.getItem(key);
@@ -120,7 +120,8 @@ export const ResultScreen = ({ onNavigate }: ResultScreenProps) => {
       user_id: user.id,
       round_id: roundId,
       first_name: profile.first_name,
-      last_name: profile.last_name,
+      // Single-name players have no last name; the table's insert policy needs 1-50 chars.
+      last_name: profile.last_name?.trim() || "-",
       outcome: state.outcome,
       framing_correct: state.framingCorrectCount,
       duration_ms: Date.now() - startedAt,

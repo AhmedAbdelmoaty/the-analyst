@@ -8,6 +8,7 @@ import { DOCUMENTS, LEVEL_1_TOOLS, type DocumentId, type Level1Decision, type To
 import { scriptFor, type Line, type ScriptKey } from './data/script';
 import { endingCalls } from './data/endingCalls';
 import { addActiveMs, readActiveMs, trackRound } from '@/lib/analytics/rounds';
+import { usePlayTracker } from '@/lib/analytics/usePlayTracker';
 import { newRun, salesReady, type RewardRun } from './engine/model';
 import { evaluateLevel1Decision, SERVER_V3_EVALUATION_ENABLED } from './engine/deduction';
 import { narrativeSpec, useNarrativeClock } from './engine/narrativeClock';
@@ -32,6 +33,10 @@ import './reward-decision.stage.css';
 import './reward-decision.world.css';
 import './reward-decision.v2.css';
 import { useSound } from '@/hooks/useSoundEffects';
+
+/** Admin report milestones: step number and formal label per phase; the debrief is step 4. */
+const PLAY_STEPS = 4;
+const PLAY_MILESTONES: Partial<Record<string, [number, string]>> = { briefing: [1, 'التكليف'], hub: [2, 'جمع الأدلة'], report: [3, 'التقرير'] };
 
 const at = (r: RewardRun, phase: RewardRun['phase'], stage = ''): RewardRun => ({ ...r, phase, stage, dialogueIndex: 0, visibleGraphemes: 0 });
 const TALK: Partial<Record<RewardRun['phase'], ScriptKey>> = { celebration: 'celebration', debate: 'debate', briefing: 'briefing', sales: 'sales', hr: 'hr', meeting: 'meeting' };
@@ -94,6 +99,16 @@ export default function RewardDecisionGame() {
     if (run.phase !== 'debrief' || !uid || !run.evaluation) return;
     trackRound(uid, { game: 'reward-decision', round_id: run.runId, type: 'complete', stage: 'debrief', active_ms: readActiveMs(uid, run.runId), payload: { outcome: run.evaluation.outcome, score: run.evaluation.score } });
   }, [uid, run.runId, run.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Play reporting for the admin dashboard: milestones, then one finish at the debrief.
+  const play = usePlayTracker('reward-decision');
+  useEffect(() => {
+    const milestone = PLAY_MILESTONES[run.phase];
+    if (milestone) play.progress({ step: milestone[0], steps: PLAY_STEPS, label: milestone[1] });
+  }, [play, run.phase]);
+  useEffect(() => {
+    if (run.phase !== 'debrief' || !run.evaluation) return;
+    play.finish({ result: run.evaluation.success ? 'success' : 'fail', ending: run.evaluation.outcome, step: PLAY_STEPS, steps: PLAY_STEPS, label: 'النتيجة' });
+  }, [play, run.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastAct = useRef(0);
 
   const persist = useCallback((r: RewardRun) => { if (r.phase === 'cover' || !mayWrite()) return; const result = saveRun(r); if (result === 'unavailable') setStorageOk(false); if (result === 'stale') { setOtherTab(true); setRun(x => ({ ...x, paused: true })); } }, []);
@@ -115,7 +130,7 @@ export default function RewardDecisionGame() {
   const line = lines && run.dialogueIndex < lines.length ? lines[run.dialogueIndex] : null;
   useEffect(() => { const id = line?.documentId; if (!id || runRef.current.collectedDocs.includes(id)) return; pendingDoc.current = id; commit(r => ({ ...r, collectedDocs: r.collectedDocs.includes(id) ? r.collectedDocs : [...r.collectedDocs, id] })); }, [line?.id, line?.documentId, commit]);
 
-  const start = () => { const next = { ...newRun(uid), phase: 'celebration' as const, stage: 'intro', revision: 1 }; trackRound(uid, { game: 'reward-decision', round_id: next.runId, type: 'start', stage: 'celebration', active_ms: 0, payload: { version: next.caseVersion } }); setCorrupt(false); setOtherTab(false); runRef.current = next; setRun(next); claimOwnership(uid, next.runId, onLost); persist(next); };
+  const start = () => { const next = { ...newRun(uid), phase: 'celebration' as const, stage: 'intro', revision: 1 }; play.start(); trackRound(uid, { game: 'reward-decision', round_id: next.runId, type: 'start', stage: 'celebration', active_ms: 0, payload: { version: next.caseVersion } }); setCorrupt(false); setOtherTab(false); runRef.current = next; setRun(next); claimOwnership(uid, next.runId, onLost); persist(next); };
   const advanceNarrative = useCallback((expectedKey: string) => {
     const current = runRef.current;
     const currentLines = linesOf(current);
