@@ -24,7 +24,7 @@ export default function VisitsPage() {
         <div className="adm-card-head"><h2>الزيارات والتسجيلات يوميًا</h2>
           <div className="adm-legend"><span><i className="line" style={{ background: "#3A3632" }} />الزيارات</span><span><i className="line" style={{ background: "#A61E25" }} />التسجيلات</span></div>
         </div>
-        <TwoLines a={o.daily.map((d) => ({ day: d.day, value: d.visits }))} b={o.daily.map((d) => ({ day: d.day, value: d.signups }))} label="منحنى الزيارات والتسجيلات اليومية" />
+        <TwoLines a={o.daily.map((d) => ({ day: d.day, value: d.visits }))} b={o.daily.map((d) => ({ day: d.day, value: d.signups }))} label="منحنى الزيارات والتسجيلات اليومية" names={["الزيارات", "التسجيلات"]} />
       </section>
       <section className="adm-grid-3">
         <div className="adm-card adm-span-2" style={{ gap: 12 }}><h2>أوقات الزيارة</h2><Heatmap hours={o.hours} /></div>

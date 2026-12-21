@@ -37,7 +37,7 @@ export default function OverviewPage() {
       <section className="adm-grid-3">
         <div className="adm-card adm-span-2">
           <div className="adm-card-head"><h2>التسجيلات اليومية</h2><span className="adm-note">إجمالي {num(o.current.new_users)} تسجيلًا</span></div>
-          <DailyBars points={o.daily.map((d) => ({ day: d.day, value: d.signups }))} label="عدد التسجيلات في كل يوم خلال الفترة المحددة" />
+          <DailyBars points={o.daily.map((d) => ({ day: d.day, value: d.signups }))} label="عدد التسجيلات في كل يوم خلال الفترة المحددة" name="التسجيلات" />
         </div>
         <div className="adm-card" style={{ gap: 16 }}>
           <h2>رحلة الزائر</h2>

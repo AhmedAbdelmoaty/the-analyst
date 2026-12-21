@@ -100,7 +100,18 @@
 .adm-heat{display:grid;grid-template-columns:70px repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--adm-muted)}
 .adm-heat span{text-align:center}
 .adm-heat .day{text-align:right;font-size:13px;color:var(--adm-ink);display:flex;align-items:center}
-.adm-heat .cell{height:26px;border-radius:5px}
+.adm-heat .cell{height:26px;border-radius:5px;position:relative;cursor:default;outline:none;transition:box-shadow .12s}
+.adm-heat .cell:hover,.adm-heat .cell:focus-visible{box-shadow:0 0 0 2px var(--adm-ink)}
+.adm-heat .cell:hover::after,.adm-heat .cell:focus-visible::after{content:attr(data-tip);white-space:pre;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:5;background:var(--adm-ink);color:#fff;font-size:12.5px;line-height:1.7;font-weight:600;text-align:right;padding:8px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(31,29,27,.18);pointer-events:none}
+.adm-heat .cell.start:hover::after,.adm-heat .cell.start:focus-visible::after{left:auto;right:0;transform:none}
+.adm-heat .cell.end:hover::after,.adm-heat .cell.end:focus-visible::after{left:0;transform:none}
+.adm-chart{width:100%;min-height:240px}
+.adm-chart .recharts-surface{overflow:visible}
+.adm-tip{display:flex;flex-direction:column;gap:4px;min-width:150px;background:#fff;border:1px solid var(--adm-line);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(31,29,27,.12);font-size:13px;color:var(--adm-ink-2)}
+.adm-tip b{font-size:13px;color:var(--adm-ink);margin-bottom:2px}
+.adm-tip span{display:flex;align-items:center;gap:8px}
+.adm-tip i{width:10px;height:10px;border-radius:3px;flex:none}
+.adm-tip strong{margin-inline-start:auto;font-variant-numeric:tabular-nums;color:var(--adm-ink)}
 .adm-dashed{border-style:dashed;border-color:#D6CFC7}
 
 /* Games */
