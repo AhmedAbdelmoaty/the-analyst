@@ -67,6 +67,40 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_user_exports: {
+        Row: {
+          admin_id: string
+          created_at: string
+          filters: NonNullable<Json>
+          id: string
+          kind: string
+          new_until: string | null
+          row_count: number
+          user_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          created_at?: string
+          filters?: NonNullable<Json>
+          id?: string
+          kind: string
+          new_until?: string | null
+          row_count: number
+          user_ids: string[]
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          filters?: NonNullable<Json>
+          id?: string
+          kind?: string
+          new_until?: string | null
+          row_count?: number
+          user_ids?: string[]
+        }
+        Relationships: []
+      }
       analytics_meta: {
         Row: {
           key: string
@@ -320,6 +354,55 @@ export type Database = {
           screen?: string | null
           user_id?: string
           viewport?: string | null
+        }
+        Relationships: []
+      }
+      game_plays: {
+        Row: {
+          ending: string | null
+          finished_at: string | null
+          game: string
+          id: string
+          last_event_at: string
+          result: string | null
+          score: number | null
+          score_max: number | null
+          started_at: string
+          step: number | null
+          step_label: string | null
+          steps: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ending?: string | null
+          finished_at?: string | null
+          game: string
+          id: string
+          last_event_at?: string
+          result?: string | null
+          score?: number | null
+          score_max?: number | null
+          started_at?: string
+          step?: number | null
+          step_label?: string | null
+          steps?: number | null
+          user_id: string
+        }
+        Update: {
+          ending?: string | null
+          finished_at?: string | null
+          game?: string
+          id?: string
+          last_event_at?: string
+          result?: string | null
+          score?: number | null
+          score_max?: number | null
+          started_at?: string
+          step?: number | null
+          step_label?: string | null
+          steps?: number | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -823,6 +906,7 @@ export type Database = {
         Args: { _limit?: number; _offset?: number }
         Returns: Json
       }
+      admin_export_again: { Args: { _export_id: string }; Returns: Json }
       admin_export_rounds: {
         Args: {
           _from: string
@@ -852,6 +936,12 @@ export type Database = {
           timed_out_at: string
         }[]
       }
+      admin_export_rows: { Args: { _ids: string[] }; Returns: Json }
+      admin_export_status: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_export_users: {
+        Args: { _filters?: Json; _kind: string }
+        Returns: Json
+      }
       admin_games: {
         Args: {
           _from: string
@@ -859,6 +949,10 @@ export type Database = {
           _status?: string
           _to: string
         }
+        Returns: Json
+      }
+      admin_games_summary: {
+        Args: { _from: string; _to: string }
         Returns: Json
       }
       admin_log_export: {
@@ -875,6 +969,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_overview_v2: { Args: { _from: string; _to: string }; Returns: Json }
       admin_payment_orders: {
         Args: {
           _limit?: number
@@ -888,11 +983,29 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_people: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company: string
+          country: string
+          department: string
+          department_other: string
+          email: string
+          full_name: string
+          phone: string
+          phone_confirmed: boolean
+          registered_at: string
+          user_id: string
+        }[]
+      }
+      admin_period_kpis: { Args: { _from: string; _to: string }; Returns: Json }
+      admin_require: { Args: Record<PropertyKey, never>; Returns: undefined }
       admin_set_test_flag: {
         Args: { _is_test: boolean; _user_id: string }
         Returns: undefined
       }
       admin_user_detail: { Args: { _user_id: string }; Returns: Json }
+      admin_user_profile: { Args: { _user_id: string }; Returns: Json }
       admin_users: {
         Args: {
           _country?: string
@@ -911,6 +1024,45 @@ export type Database = {
           _to: string
         }
         Returns: Json
+      }
+      admin_users_page: {
+        Args: {
+          _activity?: string
+          _country?: string
+          _department?: string
+          _dir?: string
+          _limit?: number
+          _offset?: number
+          _reg_from?: string
+          _reg_to?: string
+          _search?: string
+          _sort?: string
+        }
+        Returns: Json
+      }
+      admin_users_query: {
+        Args: {
+          _activity: string
+          _country: string
+          _department: string
+          _reg_from: string
+          _reg_to: string
+          _search: string
+        }
+        Returns: {
+          company: string
+          country: string
+          department: string
+          department_other: string
+          email: string
+          full_name: string
+          games_played: number
+          last_activity: string
+          phone: string
+          phone_confirmed: boolean
+          registered_at: string
+          user_id: string
+        }[]
       }
       analytics_excluded: { Args: { _uid: string }; Returns: boolean }
       analytics_round_matches: {
@@ -935,6 +1087,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      cairo_day_start: { Args: { _day: string }; Returns: string }
       event_admin_announce: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1083,6 +1236,21 @@ export type Database = {
           outcome: string
           reason: string
         }[]
+      }
+      report_play: {
+        Args: {
+          _ending?: string
+          _event: string
+          _game: string
+          _play_id: string
+          _result?: string
+          _score?: number
+          _score_max?: number
+          _step?: number
+          _step_label?: string
+          _steps?: number
+        }
+        Returns: boolean
       }
       track_round_event: {
         Args: {
