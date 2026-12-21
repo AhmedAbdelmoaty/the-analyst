@@ -63,7 +63,6 @@ export default function UserProfilePage() {
           </tbody>
         </table>
       </div>
-      <p className="adm-note">تظهر هنا الألعاب التي بدأها المستخدم فقط.</p>
     </section>
 
     <section className="adm-card" style={{ padding: "20px 24px" }}>

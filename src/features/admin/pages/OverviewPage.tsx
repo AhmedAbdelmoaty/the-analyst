@@ -24,7 +24,7 @@ export default function OverviewPage() {
   const o = overview.data;
 
   return <>
-    <PageHead title="نظرة عامة" subtitle="أداء المنصة خلال الفترة المحددة، مقارنةً بالفترة السابقة."><PeriodPicker /></PageHead>
+    <PageHead title="نظرة عامة"><PeriodPicker /></PageHead>
     {overview.isLoading ? <Loading /> : overview.error ? <LoadError error={overview.error} /> : o && <>
       <section aria-label="المؤشرات الرئيسية" className="adm-grid-4">
         {KPIS.map(({ key, label }) => {
@@ -62,7 +62,7 @@ export default function OverviewPage() {
           const top = [...(games.data ?? [])].sort((a, b) => b.players - a.players).slice(0, 3);
           return top.length ? <table className="adm-t plain">
             <thead><tr><th scope="col" style={{ width: "46%" }}>اللعبة</th><th scope="col" style={{ width: "18%" }}>اللاعبون</th><th scope="col" style={{ width: "18%" }}>إكمال</th><th scope="col" style={{ width: "18%" }}>نجاح</th></tr></thead>
-            <tbody>{top.map((g) => <tr key={g.game}><th scope="row">{gameTitle(g.game)}</th><td>{num(g.players)}</td><td>{pct(g.finished, g.plays)}</td><td>{pct(g.successes, g.plays)}</td></tr>)}</tbody>
+            <tbody>{top.map((g) => <tr key={g.game}><th scope="row">{gameTitle(g.game)}</th><td>{num(g.players)}</td><td>{pct(g.finished, g.plays)}</td><td>{pct(g.successes, g.finished)}</td></tr>)}</tbody>
           </table> : <p className="adm-empty">لا توجد جولات في هذه الفترة.</p>;
         })()}
       </div>

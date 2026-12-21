@@ -36,37 +36,36 @@ export default function GamesPage() {
   const top = Math.max(1, steps[0]?.players ?? 1);
 
   return <>
-    <PageHead title="الألعاب" subtitle={`الألعاب المتاحة للاعبين حاليًا · ${periodLabel(period)}`}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
-        <div className="adm-legend">
-          <span><i style={{ background: "#1F7A4D" }} />ناجحة</span><span><i style={{ background: "#E0A458" }} />غير ناجحة</span><span><i style={{ background: "#D6CFC7" }} />لم تكتمل</span>
-        </div>
-        <PeriodPicker />
-      </div>
-    </PageHead>
+    <PageHead title="الألعاب" subtitle={periodLabel(period)}><PeriodPicker /></PageHead>
     {q.isLoading ? <Loading /> : q.error ? <LoadError error={q.error} /> : <>
       <section className="adm-grid-3">
         {open.map(({ id, title }) => {
           const g = byId.get(id) ?? empty(id);
           const fails = g.finished - g.successes;
+          const open_ = g.plays - g.finished;
           return <button key={id} type="button" aria-pressed={id === selected} className={`adm-game${id === selected ? " on" : ""}`} onClick={() => setSelected(id)}>
             <b>{title}</b>
             <dl>
               <div><dt>اللاعبون</dt><dd>{num(g.players)}</dd></div>
               <div><dt>الجولات</dt><dd>{num(g.plays)}</dd></div>
               <div><dt>نسبة الإكمال</dt><dd className="sm">{pct(g.finished, g.plays)}</dd></div>
-              <div><dt>نسبة النجاح</dt><dd className="sm">{pct(g.successes, g.plays)}</dd></div>
+              <div><dt>نسبة النجاح</dt><dd className="sm">{pct(g.successes, g.finished)}</dd></div>
             </dl>
             <span className="adm-split" aria-hidden="true">
               <span style={{ width: g.plays ? `${(g.successes / g.plays) * 100}%` : 0, background: "#1F7A4D" }} />
               <span style={{ width: g.plays ? `${(fails / g.plays) * 100}%` : 0, background: "#E0A458" }} />
+            </span>
+            <span className="adm-split-key">
+              <span><i style={{ background: "#1F7A4D" }} />{num(g.successes)} ناجحة</span>
+              <span><i style={{ background: "#E0A458" }} />{num(fails)} غير ناجحة</span>
+              <span><i style={{ background: "#D6CFC7" }} />{num(open_)} لم تكتمل</span>
             </span>
           </button>;
         })}
       </section>
 
       <section className="adm-card" style={{ padding: "22px 24px", gap: 18 }}>
-        <div className="adm-card-head"><h2 style={{ fontSize: 19, fontWeight: 800 }}>{ADMIN_GAMES.find((g) => g.id === selected)?.title}: أين يتوقف اللاعبون؟</h2><span className="adm-note">عدد اللاعبين الذين وصلوا إلى كل مرحلة</span></div>
+        <div className="adm-card-head"><h2 style={{ fontSize: 19, fontWeight: 800 }}>{ADMIN_GAMES.find((g) => g.id === selected)?.title}: أين يتوقف اللاعبون؟</h2></div>
         {current.players ? <>
           <div className="adm-steps">
             {steps.map((s, i) => <div key={`${s.label}:${i}`} className="adm-step">

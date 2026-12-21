@@ -10,7 +10,7 @@ export default function VisitsPage() {
   const o = q.data;
   const change = o ? delta(o.current.visits, o.previous.visits) : null;
   return <>
-    <PageHead title="الزيارات" subtitle="متى يزور الناس المنصة، وكم منهم يسجّل."><PeriodPicker /></PageHead>
+    <PageHead title="الزيارات"><PeriodPicker /></PageHead>
     {q.isLoading ? <Loading /> : q.error ? <LoadError error={q.error} /> : o && <>
       <section className="adm-grid-4">
         <div className="adm-kpi"><span>الزيارات</span><strong>{num(o.current.visits)}</strong><small>{change ? <span className={change.up ? "up" : "down"}>{change.text}</span> : "لا توجد بيانات للمقارنة"}</small></div>
@@ -28,8 +28,8 @@ export default function VisitsPage() {
         <div className="adm-card adm-span-2" style={{ gap: 12 }}><h2>أوقات الزيارة</h2><Heatmap hours={o.hours} /></div>
         <div className="adm-card adm-dashed" style={{ gap: 10 }}>
           <h2>مصادر الزيارات</h2>
-          <p style={{ fontSize: 14, color: "#6B645D", lineHeight: 1.8 }}>من أين يأتي الزوار (فيسبوك، جوجل، واتساب) ونوع الجهاز. يُضاف هذا القسم عند ربط Google Analytics.</p>
-          <span style={{ marginTop: "auto", fontSize: 13, fontWeight: 700, color: "#7A5A1E" }}>مرحلة لاحقة</span>
+          <p style={{ fontSize: 14, color: "#6B645D", lineHeight: 1.8 }}>من أين يأتي الزوار، ونوع الجهاز المستخدم.</p>
+          <span style={{ marginTop: "auto", fontSize: 13, fontWeight: 700, color: "#7A5A1E" }}>قريبًا</span>
         </div>
       </section>
     </>}

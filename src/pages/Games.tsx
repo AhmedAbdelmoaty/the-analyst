@@ -11,6 +11,7 @@ import { selectedGame, journeyDestination, selectGame } from '@/features/discove
 import { onboardingFor, finishOnboarding } from '@/features/discovery/onboarding';
 import { useGameAccess } from '@/features/entitlement/useGameAccess';
 import PlatformHeader from '@/features/platform-shell/PlatformHeader';
+import AdminLink from '@/features/platform-shell/AdminLink';
 import GameCoverCard from '@/features/platform-shell/GameCoverCard';
 import PlayerCenter from '@/features/platform-shell/PlayerCenter';
 import { cardAccess } from '@/features/platform-shell/accessPresentation';
@@ -31,7 +32,7 @@ export default function Games() {
   if (selectedGame()) return <Navigate to={journeyDestination(true)} replace />;
   const progress = Object.fromEntries(GAME_CATALOG.map(game => [game.id, user ? getGameProgress(game.id, user.id) : { status: 'new' as const }]));
   return <div className="platform hub-world" dir="rtl"><div className="platform-container">
-    <PlatformHeader><Link className="platform-button hub-plans-link" to="/plans">الخطط</Link><PlayerCenter snapshot={snapshot} /></PlatformHeader>
+    <PlatformHeader><AdminLink className="platform-button primary" /><Link className="platform-button hub-plans-link" to="/plans">الخطط</Link><PlayerCenter snapshot={snapshot} /></PlatformHeader>
     <main>
       <div className="hub-intro platform-heading"><div><p className="platform-kicker">مغامراتك</p><h1>اختار مغامرتك</h1></div><span className="hub-library-label">{GAME_CATALOG.length} مغامرات تحليلية تستحق التجربة<ArrowLeft /></span></div>
       <div className="hub-grid">{GAME_CATALOG.map(game => isGameComingSoon(game, isAdmin) ? <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => toast("Coming Soon — قريباً جداً 🔒")} /> : <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => {

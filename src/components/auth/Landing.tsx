@@ -10,6 +10,8 @@ import { type CatalogGame } from '@/features/discovery/catalog';
 import GameShowcase from '@/features/platform-shell/GameShowcase';
 import { SoundToggle } from '@/features/platform-audio/AudioControls';
 import '@/features/platform-shell/platform.css';
+import { takeAdminReturn } from '@/features/admin/returnPath';
+import AdminLink from '@/features/platform-shell/AdminLink';
 import { journeyDestination, onboardingStage, selectedGame, selectGame } from '@/features/discovery/journey';
 import { destinationForPlan, readPlanIntent, takePlanIntent } from '@/features/subscription/planIntent';
 import '@/styles/discovery.css';
@@ -29,6 +31,8 @@ export default function Landing() {
     if (loading || !user || arrivedSignedOut === null || redirected.current) return;
     if (arrivedSignedOut || selectedGame() || readPlanIntent() || onboardingStage() === 'plans' || onboardingFor(user.id)?.stage === 'plans') {
       redirected.current = true;
+      const adminReturn = arrivedSignedOut ? takeAdminReturn() : null;
+      if (adminReturn) { navigate(adminReturn, { replace: true }); return; }
       const fallback = destinationForPlan(isProfileComplete ? takePlanIntent() : readPlanIntent(), isProfileComplete);
       navigate(onboardingFor(user.id)?.stage === 'plans' ? '/plans' : journeyDestination(isProfileComplete, fallback), { replace: true });
     }
@@ -51,6 +55,7 @@ export default function Landing() {
       <Link to="/" aria-label="The Analyst"><img src={analystLockup} alt="The Analyst" className="h-9 sm:h-12 w-auto object-contain" /></Link>
       <nav className="flex items-center gap-2 sm:gap-4" aria-label="القائمة الرئيسية">
         <SoundToggle /><a href="#games" className="hidden sm:inline text-sm font-bold">الألعاب</a><Link to="/plans" className="hidden sm:inline text-sm font-bold">الخطط</Link>
+        <AdminLink className="inline-flex min-h-9 sm:min-h-10 items-center gap-1.5 rounded-md bg-primary px-3 sm:px-4 text-xs sm:text-sm font-bold text-primary-foreground" />
         <Button className="min-h-9 sm:min-h-10 border-primary px-3 sm:px-4 text-xs sm:text-sm font-bold text-primary" onClick={() => user ? navigate('/app') : (navigate('/login', { replace: true }), scrollAuth())}>{user ? 'ألعابي' : 'تسجيل الدخول'}</Button>
       </nav>
     </header>

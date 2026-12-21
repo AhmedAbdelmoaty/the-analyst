@@ -37,7 +37,6 @@ const ProfitParadoxRoute = lazy(() => import('./pages/ProfitParadoxRoute'));
 const TrainingEvaluationRoute = lazy(() => import('./pages/TrainingEvaluationRoute'), true);
 const AdminPayments = lazy(() => import('./pages/AdminPayments'));
 const AdminShell = lazy(() => import('./features/admin/AdminShell'));
-const AdminLogin = lazy(() => import('./features/admin/pages/AdminLoginPage'));
 const AdminOverview = lazy(() => import('./features/admin/pages/OverviewPage'));
 const AdminUsers = lazy(() => import('./features/admin/pages/UsersPage'));
 const AdminUserProfile = lazy(() => import('./features/admin/pages/UserProfilePage'));
@@ -96,7 +95,6 @@ const App = () => (
             <Route path="/games/investigation-file" element={<RequireProfile><GameGate game="investigation-file"><InvestigationFileRoute /></GameGate></RequireProfile>} />
             <Route path="/games/profit-paradox" element={<RequireProfile><GameGate game="profit-paradox"><ProfitParadoxRoute /></GameGate></RequireProfile>} />
             <Route path="/admin/payments" element={<AdminPayments />} />
-            <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminShell />}>
               <Route index element={<AdminOverview />} />
               <Route path="users" element={<AdminUsers />} />
@@ -106,8 +104,8 @@ const App = () => (
               <Route path="feedback" element={<AdminFeedbackPage />} />
             </Route>
             {/* Retired admin and event addresses lead to the new dashboard or the platform. */}
-            {["/admin/stats", "/admin/board-9k2x", "/admin/event-dashboard", "/admin/event-arena"].map((path) => <Route key={path} path={path} element={<Navigate to="/admin" replace />} />)}
-            {["/event/arena", "/event/offer"].map((path) => <Route key={path} path={path} element={<Navigate to="/games" replace />} />)}
+            {["/admin/login", "/admin/stats", "/admin/board-9k2x", "/admin/event-dashboard", "/admin/event-arena"].map((path) => <Route key={path} path={path} element={<Navigate to="/admin" replace />} />)}
+            {["/event/arena", "/event/offer"].map((path) => <Route key={path} path={path} element={<Navigate to="/app" replace />} />)}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

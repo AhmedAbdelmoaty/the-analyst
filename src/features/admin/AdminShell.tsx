@@ -1,8 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { customRange, periodLabel, periodRange, PERIOD_LABELS, PLATFORM_LAUNCH, cairoToday, type Period, type PeriodKey } from "./periods";
 import { initial } from "./format";
+import { rememberAdminReturn } from "./returnPath";
 import mark from "@/assets/brand/the-analyst-mark.png";
 import "./admin.css";
 
@@ -40,19 +42,20 @@ export default function AdminShell() {
   const setPeriod = (p: Period) => { setPeriodState(p); try { sessionStorage.setItem(PERIOD_KEY, JSON.stringify(p)); } catch { /* ignore */ } };
 
   if (loading) return <div className="adm" aria-busy="true"><main className="adm-main"><p className="adm-note">جارٍ التحميل…</p></main></div>;
-  if (!user || !isAdmin) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  if (!user) { rememberAdminReturn(location.pathname); return <Navigate to="/login" replace />; }
+  if (!isAdmin) return <Navigate to="/app" replace />;
   const name = profile?.first_name || profile?.display_name || "المسؤول";
 
   return <PeriodContext.Provider value={{ period, setPeriod }}>
     <div className="adm">
       <aside className="adm-nav">
         <div className="adm-brand"><img className="adm-logo" src={mark} alt="" /><div><b>The Analyst</b><small>لوحة التحكم</small></div></div>
+        <Link className="adm-back" to="/app"><ArrowRight aria-hidden="true" />العودة إلى المنصة</Link>
         <nav aria-label="أقسام لوحة التحكم" className="adm-links">
           {NAV.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>{item.label}</NavLink>)}
         </nav>
         <div className="adm-foot">
-          <Link to="/games">العودة إلى المنصة</Link>
-          <button type="button" onClick={async () => { await signOut(); navigate("/admin/login", { replace: true }); }}>تسجيل الخروج</button>
+          <button type="button" onClick={async () => { await signOut(); navigate("/", { replace: true }); }}>تسجيل الخروج</button>
           <div className="adm-me"><div className="adm-avatar" aria-hidden="true">{initial(name)}</div><div><b>{name}</b><small>مسؤول</small></div></div>
         </div>
       </aside>

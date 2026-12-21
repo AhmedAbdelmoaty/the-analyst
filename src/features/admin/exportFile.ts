@@ -14,12 +14,12 @@ export function usersSheet(rows: ExportRow[]): Sheet {
     columns: [
       { key: "name", header: "الاسم" }, { key: "phone", header: "الهاتف", text: true }, { key: "email", header: "البريد الإلكتروني" },
       { key: "company", header: "الشركة" }, { key: "department", header: "القسم" }, { key: "country", header: "الدولة" },
-      { key: "games", header: "عدد الألعاب" }, { key: "registered", header: "تاريخ التسجيل", date: true },
+      { key: "registered", header: "تاريخ التسجيل", date: true },
     ],
     rows: rows.map((r) => ({
       name: r.full_name ?? "", phone: r.phone ?? "", email: r.email ?? "", company: r.company ?? "",
       department: r.department ? departmentLabel(r.department, r.department_other) : "", country: countryName(r.country),
-      games: r.games_played ?? 0, registered: r.registered_at,
+      registered: r.registered_at,
     })),
   };
 }

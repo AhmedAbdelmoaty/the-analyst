@@ -55,7 +55,7 @@ export default function AdminPayments() {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
 
-  useEffect(() => { if (!authLoading && !ok) navigate("/admin/login", { replace: true }); }, [authLoading, ok, navigate]);
+  useEffect(() => { if (!authLoading && !ok) navigate("/admin", { replace: true }); }, [authLoading, ok, navigate]);
   useEffect(() => { const t = setTimeout(() => setDebounced(search), 350); return () => clearTimeout(t); }, [search]);
 
   const opts = { enabled: ok, refetchOnWindowFocus: false } as const;
@@ -75,7 +75,7 @@ export default function AdminPayments() {
           <div className="flex items-center gap-2">
             <Link to="/admin" className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted"><BarChart3 className="h-4 w-4" />لوحة التحكم</Link>
             <Button onClick={() => { overview.refetch(); orders.refetch(); subs.refetch(); }}><RefreshCw className="h-4 w-4" />تحديث</Button>
-            <Button onClick={async () => { await signOut(); navigate("/admin/login"); }}><LogOut className="h-4 w-4" />خروج</Button>
+            <Button onClick={async () => { await signOut(); navigate("/", { replace: true }); }}><LogOut className="h-4 w-4" />خروج</Button>
           </div>
         </div>
       </header>
