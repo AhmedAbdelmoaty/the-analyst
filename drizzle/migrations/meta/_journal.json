@@ -169,6 +169,13 @@
       "when": 1797645987710,
       "tag": "0023_event_round_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797854106095,
+      "tag": "0024_game_plays_and_admin_reports",
+      "breakpoints": true
     }
   ]
 }
