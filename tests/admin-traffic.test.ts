@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { batchRequest, parseBatch, parseServiceAccount, pemToDer, signedAssertion, validProperty, validRange } from "../supabase/functions/admin-traffic/ga";
-import { channelLabel, deviceLabel, labelled, sourceLabel, trafficCountry } from "../src/features/admin/traffic";
 import { readFileSync } from "node:fs";
 
 const NOW = Date.parse("2026-12-21T12:00:00Z");
@@ -33,13 +32,13 @@ describe("admin-traffic GA4 calls", () => {
     const claims = JSON.parse(new TextDecoder().decode(dec(c)));
     expect(claims).toMatchObject({ iss: "reader@example.iam.gserviceaccount.com", scope: "https://www.googleapis.com/auth/analytics.readonly", iat: 1000, exp: 4600 });
   });
-  test("asks for four ranked reports and parses them", () => {
+  test("asks for three ranked reports with GA's own names and parses them", () => {
     const req = batchRequest({ from: "2026-12-01", to: "2026-12-21" });
-    expect(req.requests.map((r) => r.dimensions[0].name)).toEqual(["sessionDefaultChannelGroup", "sessionSource", "deviceCategory", "countryId"]);
+    expect(req.requests.map((r) => r.dimensions[0].name)).toEqual(["sessionDefaultChannelGroup", "deviceCategory", "country"]);
     const r = (rows: [string, string][], total?: string) => ({ rows: rows.map(([d, m]) => ({ dimensionValues: [{ value: d }], metricValues: [{ value: m }] })), totals: total ? [{ metricValues: [{ value: total }] }] : undefined });
-    const out = parseBatch({ reports: [r([["Direct", "10"], ["Referral", "0"]], "12"), r([["google", "4"]]), r([["mobile", "9"]]), r([["EG", "11"]])] });
-    expect(out).toEqual({ total: 12, channels: [{ name: "Direct", sessions: 10 }], sources: [{ name: "google", sessions: 4 }], devices: [{ name: "mobile", sessions: 9 }], countries: [{ name: "EG", sessions: 11 }] });
-    expect(parseBatch({})).toEqual({ total: 0, channels: [], sources: [], devices: [], countries: [] });
+    const out = parseBatch({ reports: [r([["Direct", "10"], ["Referral", "0"]], "12"), r([["mobile", "9"]]), r([["Egypt", "11"]])] });
+    expect(out).toEqual({ total: 12, channels: [{ name: "Direct", sessions: 10 }], devices: [{ name: "mobile", sessions: 9 }], countries: [{ name: "Egypt", sessions: 11 }] });
+    expect(parseBatch({})).toEqual({ total: 0, channels: [], devices: [], countries: [] });
   });
   test("function checks the admin role and keeps the key server-side", () => {
     const src = readFileSync("supabase/functions/admin-traffic/index.ts", "utf8");
@@ -49,12 +48,3 @@ describe("admin-traffic GA4 calls", () => {
   });
 });
 
-describe("traffic labels", () => {
-  test("translates and merges", () => {
-    expect(channelLabel("Organic Social")).toBe("التواصل الاجتماعي");
-    expect(deviceLabel("mobile")).toBe("الجوال");
-    expect(trafficCountry("(not set)")).toBe("غير محدد");
-    expect(labelled([{ name: "m.facebook.com", sessions: 5 }, { name: "l.facebook.com", sessions: 3 }, { name: "google", sessions: 6 }], sourceLabel))
-      .toEqual([{ name: "فيسبوك", sessions: 8 }, { name: "جوجل", sessions: 6 }]);
-  });
-});

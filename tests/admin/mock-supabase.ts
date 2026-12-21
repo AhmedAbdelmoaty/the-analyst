@@ -48,10 +48,9 @@ client.rpc = async (fn: string, args: Record<string, unknown> = {}) => (RPC[fn] 
 // Sample GA4 summary, shaped like the admin-traffic Edge Function's reply.
 Object.defineProperty(client, "functions", { configurable: true, value: { invoke: async (name: string) => name === "admin-traffic" ? { data: {
   total: 612,
-  channels: [{ name: "Organic Social", sessions: 288 }, { name: "Direct", sessions: 171 }, { name: "Organic Search", sessions: 96 }, { name: "Referral", sessions: 41 }, { name: "Unassigned", sessions: 16 }],
-  sources: [{ name: "m.facebook.com", sessions: 190 }, { name: "(direct)", sessions: 171 }, { name: "l.facebook.com", sessions: 62 }, { name: "google", sessions: 96 }, { name: "linkedin.com", sessions: 28 }, { name: "wa.me", sessions: 19 }],
+  channels: [{ name: "Direct", sessions: 526 }, { name: "AI Assistant", sessions: 49 }, { name: "Referral", sessions: 24 }, { name: "Organic Search", sessions: 12 }, { name: "Unassigned", sessions: 1 }],
   devices: [{ name: "mobile", sessions: 431 }, { name: "desktop", sessions: 172 }, { name: "tablet", sessions: 9 }],
-  countries: [{ name: "EG", sessions: 540 }, { name: "SA", sessions: 38 }, { name: "AE", sessions: 21 }, { name: "(not set)", sessions: 13 }],
+  countries: [{ name: "Egypt", sessions: 447 }, { name: "United States", sessions: 116 }, { name: "Saudi Arabia", sessions: 21 }, { name: "Portugal", sessions: 12 }, { name: "(not set)", sessions: 6 }],
 } , error: null } : { data: null, error: { message: "missing" } } } });
 const TABLES: Record<string, unknown[]> = {
   game_feedback: [

@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { batchRequest, parseBatch, parseServiceAccount, signedAssertion, validProperty, validRange, type Traffic } from "./ga.ts";
 
-// Admin-only, read-only GA4 summary (channels, sources, devices, countries) for the dashboard's Visits page.
+// Admin-only, read-only GA4 summary (channels, devices, countries) for the dashboard's Visits page.
 // The service-account key stays in function secrets; the browser only ever receives aggregated counts.
 
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });

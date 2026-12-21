@@ -1,7 +1,7 @@
 // Pure helpers for the admin-traffic function: no Deno or network imports, so tests can load them.
 
 export type Row = { name: string; sessions: number };
-export type Traffic = { total: number; channels: Row[]; sources: Row[]; devices: Row[]; countries: Row[] };
+export type Traffic = { total: number; channels: Row[]; devices: Row[]; countries: Row[] };
 export type ServiceAccount = { client_email: string; private_key: string; token_uri?: string };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -51,10 +51,10 @@ export async function signedAssertion(sa: ServiceAccount, nowSeconds = Math.floo
 
 const report = (dimension: string, limit: number) => ({ dimensions: [{ name: dimension }], metrics: [{ name: "sessions" }], orderBys: [{ metric: { metricName: "sessions" }, desc: true }], limit });
 
-/** One batch call: channel group, source, device and country, each ranked by sessions. */
+/** One batch call: channel group, device and country (GA's own English names), each ranked by sessions. */
 export function batchRequest(range: { from: string; to: string }) {
   const dateRanges = [{ startDate: range.from, endDate: range.to }];
-  return { requests: [report("sessionDefaultChannelGroup", 10), report("sessionSource", 8), report("deviceCategory", 5), report("countryId", 8)].map((r) => ({ ...r, dateRanges, metricAggregations: ["TOTAL"] })) };
+  return { requests: [report("sessionDefaultChannelGroup", 10), report("deviceCategory", 5), report("country", 8)].map((r) => ({ ...r, dateRanges, metricAggregations: ["TOTAL"] })) };
 }
 
 type GaReport = { rows?: { dimensionValues?: { value?: string }[]; metricValues?: { value?: string }[] }[]; totals?: { metricValues?: { value?: string }[] }[] };
@@ -64,7 +64,7 @@ const rows = (r: GaReport | undefined): Row[] => (r?.rows ?? [])
   .filter((row) => row.name && row.sessions > 0);
 
 export function parseBatch(data: { reports?: GaReport[] }): Traffic {
-  const [channels, sources, devices, countries] = data.reports ?? [];
+  const [channels, devices, countries] = data.reports ?? [];
   const total = Math.round(Number(channels?.totals?.[0]?.metricValues?.[0]?.value ?? 0)) || rows(channels).reduce((s, r) => s + r.sessions, 0);
-  return { total, channels: rows(channels), sources: rows(sources), devices: rows(devices), countries: rows(countries) };
+  return { total, channels: rows(channels), devices: rows(devices), countries: rows(countries) };
 }

@@ -3,7 +3,7 @@ import { LoadError, Loading, PageHead, PeriodPicker, usePeriod } from "../AdminS
 import { fetchOverview } from "../adminApi";
 import { delta, num, pct } from "../format";
 import { Heatmap, TwoLines } from "../charts";
-import { channelLabel, deviceLabel, fetchTraffic, labelled, sourceLabel, trafficCountry, type TrafficRow } from "../traffic";
+import { fetchTraffic, type TrafficRow } from "../traffic";
 
 export default function VisitsPage() {
   const { period } = usePeriod();
@@ -28,7 +28,7 @@ export default function VisitsPage() {
       </section>
       <section className="adm-grid-3">
         <div className="adm-card adm-span-2" style={{ gap: 12 }}><h2>أوقات الزيارة</h2><Heatmap hours={o.hours} /></div>
-        {t.data ? <Shares title="مصادر الزيارات" rows={labelled(t.data.channels, channelLabel)} total={t.data.total} />
+        {t.data ? <Shares title="مصادر الزيارات" rows={t.data.channels} total={t.data.total} />
           : <div className="adm-card adm-dashed" style={{ gap: 10 }}>
             <h2>مصادر الزيارات</h2>
             {t.isLoading ? <Loading /> : t.error ? <p className="adm-note">تعذر تحميل مصادر الزيارات.</p> : <>
@@ -37,10 +37,9 @@ export default function VisitsPage() {
             </>}
           </div>}
       </section>
-      {t.data && <section className="adm-grid-3">
-        <Shares title="أهم المواقع المُحيلة" rows={labelled(t.data.sources, sourceLabel)} total={t.data.total} />
-        <Shares title="الأجهزة" rows={labelled(t.data.devices, deviceLabel)} total={t.data.total} />
-        <Shares title="الدول" rows={labelled(t.data.countries, trafficCountry)} total={t.data.total} />
+      {t.data && <section className="adm-grid-2">
+        <Shares title="الأجهزة" rows={t.data.devices} total={t.data.total} />
+        <Shares title="الدول" rows={t.data.countries} total={t.data.total} />
       </section>}
     </>}
   </>;
@@ -52,7 +51,7 @@ function Shares({ title, rows, total }: { title: string; rows: TrafficRow[]; tot
     <h2>{title}</h2>
     {rows.length ? <div className="adm-bars">
       {rows.map((r) => <div key={r.name} className="adm-funnel">
-        <div><span>{r.name}</span><b>{pct(r.sessions, total)}</b></div>
+        <div><span dir="ltr">{r.name}</span><span><b>{pct(r.sessions, total)}</b> <span className="adm-note">({num(r.sessions)})</span></span></div>
         <div className="adm-track"><i style={{ width: `${Math.max(2, Math.round((r.sessions / top) * 100))}%`, background: "#A61E25" }} /></div>
       </div>)}
     </div> : <p className="adm-empty">لا توجد بيانات في هذه الفترة.</p>}

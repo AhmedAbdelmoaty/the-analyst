@@ -50,7 +50,7 @@ export default function AdminShell() {
     <div className="adm">
       <aside className="adm-nav">
         <div className="adm-brand"><img className="adm-logo" src={mark} alt="" /><div><b>The Analyst</b><small>لوحة التحكم</small></div></div>
-        <Link className="adm-back" to="/app"><ArrowRight aria-hidden="true" />العودة إلى المنصة</Link>
+        <Link className="adm-home" to="/app"><ArrowRight aria-hidden="true" />العودة إلى المنصة</Link>
         <nav aria-label="أقسام لوحة التحكم" className="adm-links">
           {NAV.map((item) => <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>{item.label}</NavLink>)}
         </nav>
