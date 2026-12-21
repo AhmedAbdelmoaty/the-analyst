@@ -45,6 +45,14 @@ const RPC: Record<string, (args: Record<string, unknown>) => unknown> = {
 };
 const client = supabase as unknown as Record<string, unknown>;
 client.rpc = async (fn: string, args: Record<string, unknown> = {}) => (RPC[fn] ? { data: RPC[fn](args), error: null } : { data: null, error: { message: "missing", code: "PGRST202" } });
+// Sample GA4 summary, shaped like the admin-traffic Edge Function's reply.
+Object.defineProperty(client, "functions", { configurable: true, value: { invoke: async (name: string) => name === "admin-traffic" ? { data: {
+  total: 612,
+  channels: [{ name: "Organic Social", sessions: 288 }, { name: "Direct", sessions: 171 }, { name: "Organic Search", sessions: 96 }, { name: "Referral", sessions: 41 }, { name: "Unassigned", sessions: 16 }],
+  sources: [{ name: "m.facebook.com", sessions: 190 }, { name: "(direct)", sessions: 171 }, { name: "l.facebook.com", sessions: 62 }, { name: "google", sessions: 96 }, { name: "linkedin.com", sessions: 28 }, { name: "wa.me", sessions: 19 }],
+  devices: [{ name: "mobile", sessions: 431 }, { name: "desktop", sessions: 172 }, { name: "tablet", sessions: 9 }],
+  countries: [{ name: "EG", sessions: 540 }, { name: "SA", sessions: 38 }, { name: "AE", sessions: 21 }, { name: "(not set)", sessions: 13 }],
+} , error: null } : { data: null, error: { message: "missing" } } } });
 const TABLES: Record<string, unknown[]> = {
   game_feedback: [
     { id: "f1", created_at: iso(0, 12), user_id: people[0].user_id, game_id: "problem-decomposition", category: "gameplay", option: "المرحلة طويلة", note: "المرحلة الثانية تحتاج تلميحًا إضافيًا.", device: "mobile" },
