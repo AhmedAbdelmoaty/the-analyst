@@ -49,6 +49,8 @@ describe("admin game report", () => {
     expect(playProgress(play({ step: 2, steps: 4 }))).toBe("المرحلة 2 من 4");
     expect(playProgress(play({ finished_at: "x", result: "success", score: 7, score_max: 9 }))).toBe("7 من 9 نجوم");
     expect(playProgress(play({ game: "training-evaluation", finished_at: "x", result: "fail", ending: "timeout" }))).toBe("انتهى الوقت");
+    expect(playProgress(play({ game: "training-evaluation", finished_at: "x", result: "success", ending: "win" }))).toBe("حكم صحيح");
+    expect(playProgress(play({ game: "training-evaluation", finished_at: "x", result: "success", ending: "win", score: 75, score_max: 100 }))).toBe("حكم صحيح · 75 من 100 نقطة");
     expect(playProgress(play({ game: "reward-decision", finished_at: "x", result: "success", ending: "supported" }))).toBe("توصية مدعومة");
     expect(playEvent(play({ finished_at: "x", result: "success", score: 7, score_max: 9 }))).toBe("أكمل «مين طفّى المدينة؟» بنجاح — 7 من 9 نجوم");
   });

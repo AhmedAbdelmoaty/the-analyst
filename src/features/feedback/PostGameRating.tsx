@@ -9,10 +9,11 @@ interface PostGameRatingProps {
   children: ReactNode;
   triggerClassName?: string;
   triggerLabel?: string;
+  triggerIcon?: ReactNode;
 }
 
 /** A deliberate post-results step: never covers gameplay or appears before the player asks to finish. */
-export function PostGameRating({ gameId, children, triggerClassName = 'gf-endflow-trigger', triggerLabel = 'إنهاء الجولة' }: PostGameRatingProps) {
+export function PostGameRating({ gameId, children, triggerClassName = 'gf-endflow-trigger', triggerLabel = 'إنهاء الجولة', triggerIcon = <Sparkles aria-hidden="true" /> }: PostGameRatingProps) {
   const [open, setOpen] = useState(false);
   const [rated, setRated] = useState(false);
   const [complete, setComplete] = useState(false);
@@ -41,7 +42,7 @@ export function PostGameRating({ gameId, children, triggerClassName = 'gf-endflo
 
   return <>
     <button type="button" className={triggerClassName} onClick={openRating}>
-      <Sparkles aria-hidden="true" />
+      {triggerIcon}
       {triggerLabel}
       <ChevronLeft aria-hidden="true" />
     </button>

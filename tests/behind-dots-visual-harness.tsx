@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import "../src/index.css";
+import "../src/contexts/AuthContext";
 import { CASES, type Pattern } from "../src/features/behind-the-dots/data/cases";
 import { currentCase, initialState, reducer, type Action, type GameState } from "../src/features/behind-the-dots/engine/gameState";
 import { patternFor, pearson } from "../src/features/behind-the-dots/engine/correlation";
@@ -53,4 +54,6 @@ saveState(localStorage, userId, createScenario(scenario));
 const tutorialDone = new URLSearchParams(location.search).get("tutorialDone") === "true";
 const muted = new URLSearchParams(location.search).get("muted") !== "false";
 localStorage.setItem(metaKey(userId), JSON.stringify({ tutorialDone, bestScore: 0, muted }));
-createRoot(document.getElementById("root")!).render(<React.StrictMode><MemoryRouter><BehindTheDotsGame userId={userId} /></MemoryRouter></React.StrictMode>);
+// Signed-out context: play reporting stays off in this isolated fixture.
+const Auth = (globalThis as unknown as { __taAuthContext: React.Context<unknown> }).__taAuthContext;
+createRoot(document.getElementById("root")!).render(<React.StrictMode><MemoryRouter><Auth.Provider value={{ user: null, profile: null, session: null }}><BehindTheDotsGame userId={userId} /></Auth.Provider></MemoryRouter></React.StrictMode>);

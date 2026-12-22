@@ -17,7 +17,7 @@ const TIMEOUT = { timeout: "انتهى الوقت" };
 const REPORTS: Partial<Record<GameId, GameReport>> = {
   "problem-framing": { endings: { strong: "صياغة قوية", weak: "صياغة غير كافية", ...TIMEOUT } },
   "problem-decomposition": { unit: "stars" },
-  "training-evaluation": { endings: { win: "حكم صحيح", lossGuess: "حكم بالتخمين", lossData: "حكم دون أدلة كافية", ...TIMEOUT } },
+  "training-evaluation": { unit: "points", endings: { win: "حكم صحيح", lossGuess: "حكم بالتخمين", lossData: "حكم دون أدلة كافية", ...TIMEOUT } },
   "reward-decision": { endings: { supported: "توصية مدعومة", insufficient: "توصية غير مدعومة" } },
   "behind-the-dots": { unit: "correct", endings: { perfect: "فوز كامل", saved: "فوز", wrongPlan: "خطة غير صحيحة", glitch: "لم تنجح المهمة" } },
   "crack-the-code": { unit: "points" },
@@ -46,7 +46,9 @@ export function playProgress(p: Play) {
     const unit = reportOf(p.game).unit;
     if (unit && p.score != null && p.score_max) {
       const word = unit === "stars" ? "نجوم" : unit === "points" ? "نقطة" : "إجابات صحيحة";
-      return `${p.score} من ${p.score_max} ${word}`;
+      const score = `${p.score} من ${p.score_max} ${word}`;
+      const label = unit === "points" ? endingLabel(p.game, p.ending) : null;
+      return label ? `${label} · ${score}` : score;
     }
     return endingLabel(p.game, p.ending) ?? "اكتملت";
   }

@@ -1,0 +1,107 @@
+/* Camera language of the picture scenes. Four independent layers, so they never fight over one transform:
+   layer = cut between shots · rig = physical shake · focus = lean towards the speaker · img = slow drift. */
+.g-cine-layer{will-change:transform,opacity}
+.g-cine-rig{position:absolute;inset:-1.5%;will-change:transform}
+.g-cine-focus{width:100%;height:100%;transition:transform 1.5s cubic-bezier(.22,1,.36,1)}
+.g-cine-img{width:100%;height:100%;object-fit:cover;will-change:transform;transition:object-position 1.5s cubic-bezier(.22,1,.36,1);animation:g-cine-kb 14s ease-in-out infinite alternate}
+@keyframes g-cine-kb{from{transform:scale(1.02) translate3d(-.8%,.5%,0)}to{transform:scale(1.085) translate3d(.8%,-.8%,0)}}
+.shot-tarekReport .g-cine-img,.shot-payLater .g-cine-img{animation-direction:alternate-reverse}
+
+/* Conversations: a hand-held camera that breathes. */
+.preset-briefing .g-cine-rig,.preset-conversation .g-cine-rig{animation:g-cine-hand 7s ease-in-out infinite}
+@keyframes g-cine-hand{0%,100%{transform:translate3d(0,0,0) rotate(0)}22%{transform:translate3d(-2.5px,2px,0) rotate(-.16deg)}48%{transform:translate3d(2px,3px,0) rotate(.12deg)}74%{transform:translate3d(3px,-2px,0) rotate(-.08deg)}}
+/* His reaction to the money lands with a beat of its own. */
+.shot-payTen .g-cine-rig{animation:g-cine-jolt .55s ease-out both,g-cine-hand 7s .55s ease-in-out infinite}
+.shot-payFifty .g-cine-rig{animation:g-cine-bounce .8s cubic-bezier(.22,1,.36,1) both,g-cine-hand 7s .8s ease-in-out infinite}
+@keyframes g-cine-jolt{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-9px,3px,0) rotate(-.6deg)}45%{transform:translate3d(7px,-2px,0) rotate(.45deg)}70%{transform:translate3d(-3px,1px,0)}}
+@keyframes g-cine-bounce{0%{transform:scale(1)}40%{transform:scale(1.045) translate3d(0,-6px,0)}100%{transform:scale(1)}}
+
+/* Walking up to the car and through the office door. */
+.preset-travel .g-cine-img{animation:g-cine-travel 3.6s cubic-bezier(.3,.7,.3,1) both}
+.preset-travel .g-cine-rig{animation:g-cine-steps .62s ease-in-out infinite}
+.shot-officeEntry .g-cine-rig{animation-iteration-count:5}
+@keyframes g-cine-travel{from{transform:scale(1.02) translate3d(1%,0,0)}to{transform:scale(1.17) translate3d(-1.2%,.6%,0)}}
+@keyframes g-cine-steps{0%,100%{transform:translate3d(0,0,0)}25%{transform:translate3d(-1.5px,-4px,0)}50%{transform:translate3d(0,0,0)}75%{transform:translate3d(1.5px,-4px,0)}}
+
+/* Driving. */
+.g-drive-art{display:block;width:100%;height:100%}
+.g-drive-world,.g-drive-cabin{transform-origin:590px 600px;will-change:transform}
+.g-drive-world{animation:g-drive-road 6s cubic-bezier(.35,.1,.5,1) both}
+@keyframes g-drive-road{0%{transform:scale(1.05)}30%{transform:scale(1.1) translate(-5px,1px)}60%{transform:scale(1.17) translate(6px,-1px)}100%{transform:scale(1.27) translate(-3px,2px)}}
+.g-drive-cabin{animation:g-drive-bump 1.9s linear infinite}
+@keyframes g-drive-bump{0%,100%{transform:scale(1.03) translate(0,0)}9%{transform:scale(1.03) translate(1px,-3px)}18%{transform:scale(1.03) translate(-1px,2px)}31%{transform:scale(1.03) translate(1px,-2px) rotate(.08deg)}44%{transform:scale(1.03) translate(0,2px)}52%{transform:scale(1.03) translate(-2px,-9px) rotate(-.25deg)}60%{transform:scale(1.03) translate(1px,6px) rotate(.15deg)}70%{transform:scale(1.03) translate(0,-3px)}85%{transform:scale(1.03) translate(1px,2px)}}
+.preset-drive .g-cine-rig{animation:g-drive-lane 5.2s ease-in-out infinite}
+@keyframes g-drive-lane{0%,100%{transform:rotate(0) translate3d(0,0,0)}30%{transform:rotate(-.55deg) translate3d(-4px,0,0)}65%{transform:rotate(.5deg) translate3d(4px,0,0)}}
+.g-drive-brakes{animation:g-drive-brakes 2.6s ease-in-out infinite}
+@keyframes g-drive-brakes{0%,45%,100%{opacity:.1}55%,80%{opacity:1}}
+.g-drive-gps{transform-box:fill-box;transform-origin:center;animation:g-drive-gps 1.3s ease-out infinite}
+@keyframes g-drive-gps{from{transform:scale(.4);opacity:1}to{transform:scale(1.7);opacity:0}}
+.g-drive-sweep{animation:g-drive-sweep 2.3s linear infinite}
+@keyframes g-drive-sweep{to{transform:translateX(1800px)}}
+
+/* Reversing into the spot, then the brake. */
+.shot-parkingProgress .g-cine-rig{animation:g-cine-maneuver 1.7s ease-in-out both}
+.shot-parkingProgress .g-cine-img{animation:g-cine-park 1.7s ease-out both}
+@keyframes g-cine-park{from{transform:scale(1.16) translate3d(1.5%,-2%,0)}to{transform:scale(1.03) translate3d(0,0,0)}}
+@keyframes g-cine-maneuver{0%{transform:translate3d(-1.2%,.4%,0) rotate(-1.1deg)}35%{transform:translate3d(.6%,-.3%,0) rotate(.7deg)}65%{transform:translate3d(-.3%,.2%,0) rotate(-.35deg)}100%{transform:translate3d(0,0,0) rotate(0)}}
+.shot-parkingDone .g-cine-rig{animation:g-cine-stop .8s ease-out both}
+@keyframes g-cine-stop{0%{transform:translate3d(0,-8px,0) rotate(.4deg)}35%{transform:translate3d(0,6px,0) rotate(-.25deg)}65%{transform:translate3d(0,-3px,0)}100%{transform:translate3d(0,0,0) rotate(0)}}
+.g-whistle{position:absolute;top:22%;right:21%;width:0;height:0}
+.g-whistle i{position:absolute;inset:-18px;border:4px solid #fff6d0;border-radius:50%;opacity:0;animation:g-whistle-ring .7s ease-out 2}
+.g-whistle i:nth-child(2){animation-delay:.18s}
+@keyframes g-whistle-ring{from{transform:scale(.4);opacity:.95}to{transform:scale(3.4);opacity:0}}
+.g-whistle b{position:absolute;top:-4.6rem;right:-1.5rem;white-space:nowrap;padding:.1rem .7rem;border-radius:.6rem;background:#fff6d0;color:#A61E25;font-weight:900;font-size:1.35rem;animation:g-whistle-word 1.3s cubic-bezier(.22,1.4,.4,1) both}
+@keyframes g-whistle-word{0%{transform:scale(0) rotate(-14deg)}25%{transform:scale(1.15) rotate(5deg)}40%,80%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(.9) rotate(-4deg);opacity:0}}
+
+/* At the desk: slower, so nothing competes with reading. */
+.preset-thinking .g-cine-img{animation-duration:26s}
+.preset-analysis .g-cine-img{animation-duration:34s}
+.preset-submission .g-cine-img{animation:g-cine-travel 5s ease-out both}
+
+/* Endings. */
+.preset-victory .g-cine-rig{animation:g-cine-win .9s cubic-bezier(.22,1.3,.36,1) both}
+.preset-failure .g-cine-rig,.preset-timeout .g-cine-rig{animation:g-cine-lose .7s ease-out both}
+@keyframes g-cine-win{0%{transform:scale(1.16)}60%{transform:scale(1.02)}100%{transform:scale(1.035)}}
+@keyframes g-cine-lose{0%{transform:scale(1.1) translate3d(0,0,0)}18%{transform:scale(1.07) translate3d(-12px,4px,0) rotate(-.8deg)}36%{transform:scale(1.05) translate3d(10px,-4px,0) rotate(.6deg)}58%{transform:scale(1.04) translate3d(-5px,2px,0)}100%{transform:scale(1.035)}}
+
+/* Air: leaves and moving sun outside, dust in window light inside. */
+.g-cine-air{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.g-cine-air::before{content:"";position:absolute;inset:-20%}
+.air-street::before{background:radial-gradient(40% 26% at 70% 14%,#fff3b058,transparent 70%),radial-gradient(28% 18% at 18% 34%,#fff3b03d,transparent 70%);animation:g-air-sun 8s ease-in-out infinite alternate}
+.air-room::before{background:linear-gradient(115deg,transparent 54%,#fff1c926 60%,#fff1c912 68%,transparent 74%);animation:g-air-sun 13s ease-in-out infinite alternate}
+@keyframes g-air-sun{from{transform:translate3d(-3%,0,0);opacity:.55}to{transform:translate3d(5%,2%,0);opacity:1}}
+.g-cine-air i{position:absolute;left:var(--x)}
+.air-street i{top:-5%;width:11px;height:7px;border-radius:0 80% 0 80%;background:#c8a62a;animation:g-air-leaf var(--t) var(--d) linear infinite}
+.air-street i:nth-child(even){background:#7fa33a;width:9px}
+@keyframes g-air-leaf{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(26px,27vh,0) rotate(150deg)}50%{transform:translate3d(-8px,54vh,0) rotate(260deg)}75%{transform:translate3d(30px,81vh,0) rotate(420deg)}100%{transform:translate3d(4px,110vh,0) rotate(560deg)}}
+.air-room i{top:var(--y);width:4px;height:4px;border-radius:50%;background:#fff3cf;box-shadow:0 0 6px #fff3cf;opacity:0;animation:g-air-dust var(--t) var(--d) ease-in-out infinite}
+@keyframes g-air-dust{0%,100%{transform:translate3d(0,22px,0);opacity:0}35%,65%{opacity:.75}50%{transform:translate3d(16px,-22px,0)}}
+
+.g-cine-location-cut{position:absolute;inset:0;pointer-events:none;background:hsl(var(--ink));animation:g-cine-cut .55s ease-in-out both}
+@keyframes g-cine-cut{0%{opacity:0}30%,45%{opacity:.92}100%{opacity:0}}
+
+/* The speaker's portrait moves only while the line is being said. */
+.g-portrait.is-talking img{animation:g-talk .46s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes g-talk{from{transform:scale(1) rotate(-.8deg)}to{transform:scale(1.045,1.06) rotate(1.1deg)}}
+.g-training-eval .g-narrative{animation:g-line-in .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes g-line-in{from{transform:translateY(22px);opacity:0}}
+
+.g-paid-note{position:fixed;z-index:90;top:30%;left:50%;padding:.35rem 1.1rem;border-radius:2rem;background:hsl(var(--paper));border:3px solid hsl(var(--green));color:hsl(var(--green));font-weight:900;font-size:1.2rem;pointer-events:none;animation:g-paid 1.7s cubic-bezier(.22,1,.36,1) both}
+@keyframes g-paid{0%{transform:translate(-50%,30px) scale(.4);opacity:0}25%{transform:translate(-50%,0) scale(1.12);opacity:1}70%{transform:translate(-50%,-12px) scale(1);opacity:1}100%{transform:translate(-50%,-70px) scale(.9);opacity:0}}
+
+/* Reading and tapping fixes for small phones. */
+.g-training-eval .g-pick-actions{flex-wrap:wrap}
+.g-training-eval .g-pick-actions .g-pick-hint{flex:1 0 100%;margin:0;text-align:center}
+.g-chosen-evidence{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .55rem;margin-bottom:.6rem;padding:.5rem .75rem;border-radius:.6rem;background:hsl(var(--gold)/.18);border:1px solid hsl(var(--gold)/.6);font-size:.85rem}
+.g-chosen-evidence small{color:hsl(var(--red));font-weight:900}.g-chosen-evidence span{margin-inline-start:auto;font-weight:800}
+.g-confirm-pair{display:grid;gap:.5rem;margin:.9rem 0;text-align:right}
+.g-confirm-pair p{padding:.5rem .75rem;border-radius:.5rem;background:hsl(var(--ivory));font-size:.88rem;line-height:1.7;font-weight:700}
+.g-confirm-pair small{display:block;color:hsl(var(--red));font-weight:900}
+.g-inline-total{margin:.5rem 0;padding:.45rem .7rem;border-radius:.5rem;background:hsl(var(--gold)/.18);font-size:.85rem;font-weight:700;text-align:center}
+.g-inline-total b{color:hsl(var(--red));margin-inline:.15rem;font-size:1rem}
+.g-training-eval .g-dash-zoom::before{content:"";position:absolute;inset:-11px}
+.g-training-eval .g-voice-indicator{min-width:40px;min-height:40px;margin:-.5rem 0}
+.g-training-eval .g-mail{overflow:visible}
+.g-training-eval .g-mail-bar{border-radius:.6rem .6rem 0 0}
+.g-training-eval .g-mail:not(.is-flying) .g-mail-actions{position:sticky;bottom:0;padding-top:.7rem;border-radius:0 0 .6rem .6rem;background:linear-gradient(transparent,hsl(var(--paper)) .7rem);box-shadow:0 1.2rem 0 hsl(var(--paper))}
+.g-training-eval .g-stage.center:has(>.g-arrive){justify-content:flex-end;padding-bottom:max(9dvh,1.5rem)}

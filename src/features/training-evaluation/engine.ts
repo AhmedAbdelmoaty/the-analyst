@@ -39,6 +39,10 @@ export interface State {
   timedOut: boolean;
   order: ClaimId[];
   sayes: SayesPay | null;
+  /** Bought the attendant's hint only when he appeared before sending. */
+  lateHint: boolean;
+  /** Paid at the start, was about to send a wrong answer, and he stopped the player. */
+  warned: boolean;
 }
 
 export function shuffle<T>(arr: T[], rng: () => number): T[] {
@@ -56,7 +60,7 @@ export function shuffle<T>(arr: T[], rng: () => number): T[] {
 const officeReset = { view: "think" as View, path: null, asked: [], claim: null, evidence: null, mismatch: false };
 
 export function initialState(): State {
-  return { phase: "intro", line: 0, officeEntered: false, penalty: 0, outcome: null, timedOut: false, order: ALL_CLAIMS, sayes: null, ...officeReset };
+  return { phase: "intro", line: 0, officeEntered: false, penalty: 0, outcome: null, timedOut: false, order: ALL_CLAIMS, sayes: null, lateHint: false, warned: false, ...officeReset };
 }
 
 export type Action =
@@ -65,6 +69,7 @@ export type Action =
   | { type: "previous"; phase: Phase; line: number }
   | { type: "paySayes"; pay: SayesPay }
   | { type: "sayesFifty" }
+  | { type: "sayesWarned" }
   | { type: "enterOffice" }
   | { type: "think"; to: "guess" | "data" | "ask" }
   | { type: "guess"; id: "trainer" | "trainees" | "data"; evidence?: EvidenceId | null }
@@ -78,7 +83,6 @@ export type Action =
   | { type: "backFromEmail" }
   | { type: "send" }
   | { type: "timeout" }
-  | { type: "retry" }
   | { type: "restart" };
 
 export const isCorrect = (claim: ClaimId | null, evidence: EvidenceId | null) => claim === "notRep" && evidence === "respondents";
@@ -108,7 +112,9 @@ export function reduce(s: State, a: Action): State {
     case "paySayes":
       return s.phase === "road" && !s.sayes ? { ...s, sayes: a.pay } : s;
     case "sayesFifty":
-      return inOffice && s.view === "email" && s.sayes && s.sayes !== "fifty" ? { ...s, sayes: "fifty" } : s;
+      return inOffice && s.view === "email" && s.sayes && s.sayes !== "fifty" ? { ...s, sayes: "fifty", lateHint: true } : s;
+    case "sayesWarned":
+      return inOffice && s.view === "email" && s.sayes === "fifty" && !s.lateHint && !s.warned ? { ...s, warned: true } : s;
     case "enterOffice":
       return s.phase === "office" ? { ...s, officeEntered: true } : s;
     case "think":
@@ -162,9 +168,6 @@ export function reduce(s: State, a: Action): State {
     }
     case "timeout":
       return inOffice ? { ...s, phase: "verdict", outcome: null, timedOut: true } : s;
-    case "retry":
-      if (s.phase !== "verdict" || s.outcome === "win") return s;
-      return { ...s, phase: "office", officeEntered: false, penalty: 0, outcome: null, timedOut: false, ...officeReset };
     case "restart":
       return initialState();
   }

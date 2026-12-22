@@ -12,6 +12,8 @@ const stateSchema = z.object({
   mismatch: z.boolean(), outcome: z.enum(["win", "lossGuess", "lossData"]).nullable(),
   timedOut: z.boolean(), order: z.array(z.enum(["aBetter", "bBetter", "equal", "notRep", "trainer", "trainees"])),
   sayes: z.enum(["later", "ten", "fifty"]).nullable(),
+  // Defaults keep saves made before scoring existed playable.
+  lateHint: z.boolean().default(false), warned: z.boolean().default(false),
 });
 const schema = z.object({ version: z.literal(1), userId: z.string(), state: stateSchema,
   elapsed: z.number().int().nonnegative(), ui: z.record(z.unknown()), timers: z.record(z.number().nonnegative()) });
@@ -23,7 +25,7 @@ export function advanceRun(r: SavedRun, a: Action): SavedRun {
   if (state === r.state) return r;
   if (a.type === "restart" || a.type === "start") return { ...newRun(r.userId), state };
   const changedScreen = state.phase !== r.state.phase || state.view !== r.state.view;
-  const resetClock = a.type === "retry" || (state.phase === "office" && !state.officeEntered);
+  const resetClock = state.phase === "office" && !state.officeEntered;
   return { ...r, state,
     ui: changedScreen ? Object.fromEntries(Object.entries(r.ui).filter(([key]) => key.startsWith("global:"))) : r.ui,
     timers: changedScreen ? { analysis: resetClock ? 0 : r.timers.analysis ?? 0 } : r.timers };

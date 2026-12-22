@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, ChevronLeft, DoorOpen, Home, Pause, Mail, Phone, RotateCcw, Send, Volume2, VolumeX } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Mail, RotateCcw, Send, Volume2, VolumeX } from "lucide-react";
 import { CinematicScene } from "./CinematicScene";
-import { PRELOAD_GROUPS, preloadAll, type CineKey } from "./cinematic";
-import { DATA_PREPARATION_SECONDS, claimsFor, initialState, isCorrect, reduce, type Action, type EvidenceId, type State } from "./engine";
+import { PRELOAD_GROUPS, preloadAll, type CineKey, type Speaking } from "./cinematic";
+import { DATA_PREPARATION_SECONDS, claimsFor, isCorrect, type Action, type EvidenceId, type State } from "./engine";
 import { SAYES_ASK, SAYES_CHOICES, SAYES_NAME, SAYES_PARK, SAYES_POPUP, type SayesPose, BRIEF, CLAIM_LABELS, CONFIRM_PAIR, emailBody, GUESSES, MEETING, METRICS, METRICS_LIST, QUESTIONS, SAYES_LOSS_CALL, SAYES_TIMEOUT_CALL, LOSS_GUESS, LOSS_SUPERFICIAL, TIMEOUT, THOUGHTS, TITLE, WIN, VOICE_DURATIONS, type Line, type Metric, type Speaker } from "./content";
 import { PORTRAITS, SAYES_ART, SCENES, type SceneKey } from "./assets";
 import { DashChart, InlineReportCard, OfficialReportModal } from "./Chart";
-import { getCurrentVoice, pauseAudio, resumeAudio, playVoice, setMuted, sfx, startBgm, startStreetAmbience, stopStreetAmbience, stopVoice, whoosh } from "./audio";
+import { getCurrentVoice, resumeAudio, playVoice, setMuted, sfx, startBgm, startStreetAmbience, stopStreetAmbience, stopVoice, tick, whoosh } from "./audio";
 import engageLogo from "./assets/engage-logo.jpeg";
 import analystDeskLogo from "./assets/the-analyst-transparent.png";
 import impDeskLogo from "./assets/imp-transparent.png";
@@ -16,11 +16,15 @@ import { GameButton } from "./GameButton";
 import { GameOptions, SettingsButton } from "./GameOptions";
 import { IncomingCall } from "./IncomingCall";
 import { NarrativeLine, SceneGate } from "./Narrative";
+import { ResultCard } from "./ResultCard";
+import { SCORE_MAX, scoreRun } from "./score";
+import { spokenFraction } from "./voiceCues";
 import { preloadVoices } from "./audio";
 import { retryAssetLoad, startAssetLoad, useAssetLoad } from "./assetLoader";
 import { PostGameRating } from "@/features/feedback/PostGameRating";
 import { usePlayTracker } from "@/lib/analytics/usePlayTracker";
 import "./game.css";
+import "./cinema.css";
 import { RunProvider, useActiveTimer, useRuntime, useSavedState } from "./runtime";
 import { useNavigate } from "react-router-dom";
 import { GameLoadingScreen } from "@/components/game/GameLoadingScreen";
@@ -74,14 +78,19 @@ function ActiveGame(_props: GameProps) {
     const milestone = PLAY_MILESTONES[state.phase];
     if (milestone) play.progress({ step: milestone[0], steps: PLAY_STEPS, label: milestone[1] });
   }, [play, state.phase]);
+  const secondsLeft = Math.max(0, Math.ceil((ANALYSIS_MS - (run.timers.analysis ?? 0)) / 1000));
+  const score = scoreRun(state, secondsLeft).total;
   useEffect(() => {
     if (state.phase !== "verdict") return;
-    play.finish({ result: state.outcome === "win" ? "success" : "fail", ending: state.timedOut ? "timeout" : state.outcome ?? undefined, step: PLAY_STEPS, steps: PLAY_STEPS, label: "القرار" });
-  }, [play, state.phase, state.outcome, state.timedOut]);
-  const timerOn = state.phase === "office" && state.officeEntered;
+    play.finish({ result: state.outcome === "win" ? "success" : "fail", score, scoreMax: SCORE_MAX, ending: state.timedOut ? "timeout" : state.outcome ?? undefined, step: PLAY_STEPS, steps: PLAY_STEPS, label: "القرار" });
+  }, [play, state.phase, state.outcome, state.timedOut, score]);
+  // «إرسال» stops the clock: the attendant's visit and the sending animation can no longer turn a sent answer into a timeout.
+  const sending = state.view === "email" && Boolean(run.ui.emailPop || run.ui.emailFlying || run.ui.emailSent);
+  const timerOn = state.phase === "office" && state.officeEntered && !sending;
   const timerVisible = state.officeEntered && (state.phase === "office" || state.phase === "verdict");
   useActiveTimer("analysis", ANALYSIS_MS, () => dispatch({ type: "timeout" }), timerOn);
-  const elapsed = Math.max(0, Math.ceil((ANALYSIS_MS - (run.timers.analysis ?? 0)) / 1000));
+  const elapsed = secondsLeft;
+  useEffect(() => { if (timerOn && !paused && elapsed > 0 && elapsed <= 10) tick(elapsed <= 5); }, [timerOn, paused, elapsed]);
   const driveLeft = useActiveTimer("drive", 7600, () => setRoadStep("park"), state.phase === "road" && roadStep === "drive");
   const parkLeft = useActiveTimer("park", 1600, () => {}, state.phase === "road" && roadStep === "park");
   const travelBeat = roadStep === "drive" ? Number(driveLeft <= 5000) : Number(parkLeft === 0);
@@ -112,11 +121,16 @@ function ActiveGame(_props: GameProps) {
     : state.phase === "office" ? (!state.officeEntered ? "officeEntry" : state.view === "think" ? "thinking" : state.view === "guess" || state.view === "ask" ? "investigation" : state.view === "email" ? "sending" : "dashboard")
     : state.timedOut ? "timeout" : state.outcome === "win" ? "victory" : "failure";
   const scene: SceneKey = "cover";
+  // The camera leans towards whoever is talking.
+  const speaking: Speaking | null = state.phase === "brief" ? (briefComplete ? null : "other")
+    : state.phase === "meeting" ? (MEETING[state.line]?.who === "player" ? "player" : "other")
+    : state.phase === "road" ? (roadStep === "arrive" || roadStep === "drive" ? null : "other")
+    : state.phase === "verdict" && run.ui.verdictAnswered && !run.ui.verdictBooth ? "player" : null;
 
   return (
     <div className={`g600 g-training-eval ${paused ? "is-paused" : ""}`} dir="rtl">
       <div className="g-play-layer" {...(paused ? { inert: "" } : {})} aria-hidden={paused || undefined}>
-      {cine ? <CinematicScene k={cine} zoom={state.phase === "brief" && state.line > 0} /> : <Scene k={scene} />}
+      {cine ? <CinematicScene k={cine} speaking={speaking} beat={state.line} /> : <Scene k={scene} />}
       {cine === "briefing" && <motion.figure className="g-engage-scene-logo" initial={{ opacity: 0, y: -12, scale: .94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .45, ease: "easeOut" }}><img src={engageLogo} alt="Engage for Better Performance" /></motion.figure>}
       {state.phase === "intro" && <SettingsButton className="te-offer-settings" onClick={openSettings} />}
       {state.phase !== "intro" && <Hud state={state} muted={muted} elapsed={elapsed} timerVisible={timerVisible} onMute={() => setMute((v) => !v)} onSettings={openSettings} />}
@@ -129,7 +143,7 @@ function ActiveGame(_props: GameProps) {
           {state.phase === "road" && <Road step={roadStep} setStep={setRoadStep} whistlePlayed={roadWhistlePlayed} onWhistle={markRoadWhistle} pay={(pay) => dispatch({ type: "paySayes", pay })} next={() => travel({ type: "next", phase: "road", line: state.line })} />}
           {state.phase === "meeting" && <Dialogue line={MEETING[state.line] ?? MEETING[0] ?? { who: "tarek", text: "" }} index={state.line} total={MEETING.length} onPrevious={state.line > 0 ? () => dispatch({ type: "previous", phase: "meeting", line: state.line }) : undefined} onNext={() => dispatch({ type: "next", phase: "meeting", line: state.line })} nextLabel="التالي" />}
           {state.phase === "office" && <Office state={state} dispatch={dispatch} onSend={sendRecommendation} sayesShown={sayesShown} markSayes={() => setSayesShown(true)} />}
-          {state.phase === "verdict" && <Verdict state={state} dispatch={dispatch} onReplay={() => { finish(); restart(); }} onExit={() => { finish(); exit(); }} />}
+          {state.phase === "verdict" && <Verdict state={state} secondsLeft={secondsLeft} onReplay={() => { finish(); restart(); }} onExit={() => { finish(); exit(); }} />}
         </motion.main>
       </AnimatePresence>}
       <AnimatePresence>{fade && <motion.div className="g-dip" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .35 }} />}</AnimatePresence>
@@ -216,17 +230,22 @@ type RoadStep = "drive" | "park" | "ask" | "reply" | "arrive";
 function useSyncedTypewriter(text: string, voice?: string) {
   const chars = useMemo(() => Array.from(text), [text]);
   const [shown, setShown] = useSavedState(`text:${text}`, 0);
-  const { paused, run } = useRuntime();
-  const fallback = !voice || Boolean(run.ui["global:muted"]);
+  const { paused } = useRuntime();
+  const [silent, setSilent] = useState<string | null>(null);
+  const fallback = !voice || silent === text;
   const duration = Math.max(600, (voice ? VOICE_DURATIONS[voice] ?? 2 : Math.max(1.2, chars.length * .038)) * 1000);
   const left = useActiveTimer(`type:${text}`, duration, () => setShown(chars.length), fallback && shown < chars.length);
   useEffect(() => {
     if (paused) return;
+    let last = -1, stalled = 0;
     const tick = () => {
       const sound = getCurrentVoice();
       if (voice && !fallback) {
-        if (sound?.dataset.voice === voice && sound.duration > 0) setShown(Math.min(chars.length, Math.ceil(sound.currentTime / sound.duration * chars.length)));
-        else if (!sound) setShown(chars.length);
+        if (!sound) { setShown(chars.length); return; }
+        // A voice that never moves (blocked or lost) must not hide what he says.
+        stalled = sound.currentTime === last ? stalled + 1 : 0; last = sound.currentTime;
+        if (stalled >= 20) setSilent(text);
+        else if (sound.dataset.voice === voice && sound.duration > 0) setShown(n => Math.max(n, Math.min(chars.length, Math.ceil(spokenFraction(voice, sound.currentTime, sound.duration) * chars.length))));
       } else setShown(Math.min(chars.length, Math.ceil((1 - left / duration) * chars.length)));
     };
     const id = window.setInterval(tick, 100); return () => clearInterval(id);
@@ -264,18 +283,22 @@ function Road({ step, setStep, whistlePlayed, onWhistle, pay, next }: { step: Ro
   const [choicesReady, setChoicesReady] = useSavedState("parkingChoicesReady", false);
   const paymentLock = useRef(false);
   if (step === "drive") return <div className="g-stage center g-drive" aria-hidden />;
-  if (step === "arrive" && choice) return <SceneGate label="الدخول لمكتب التدريب" onGo={next} />;
+  if (step === "arrive" && choice) return <SceneGate door label="الدخول لمكتب التدريب" onGo={next} />;
   if (step === "park") return <ParkingLine played={whistlePlayed} onWhistle={onWhistle} onNext={() => setStep("ask")} />;
   if (step === "ask" || !choice) return <div className="g-road-conversation">
     <NarrativeLine text={SAYES_ASK} voice="sayes-ask.mp3" name={SAYES_NAME} image={SAYES_ART.money}
       autoAdvance={!choicesReady || Boolean(choice)} canNext={!choicesReady || Boolean(choice)} transitionSound={Boolean(choice)}
       onPrevious={() => { setChoicesReady(false); setStep("park"); }} onNext={() => choice ? setStep("reply") : setChoicesReady(true)} />
     {choicesReady && !choice && <div className="g-sayes-choices" aria-label="اختيار حساب الباركنج">{SAYES_CHOICES.map(c => <GameButton key={c.pay} className="secondary" onClick={() => {
-      if (paymentLock.current) return; paymentLock.current = true; stopVoice(); sfx.tap(); pay(c.pay); setStep("reply");
+      if (paymentLock.current) return; paymentLock.current = true; stopVoice(); if (c.pay === "fifty") sfx.chime(); else if (c.pay === "ten") sfx.wobble(); else sfx.tap(); pay(c.pay); setStep("reply");
     }}>{c.text}</GameButton>)}</div>}
   </div>;
-  return <NarrativeLine text={choice.reply[0] ?? ""} voice={choice.voice} name={SAYES_NAME} image={SAYES_ART[choice.pose]}
-    onPrevious={() => setStep("ask")} onNext={() => setStep("arrive")} />;
+  return <>{choice.pay !== "later" && <PaidNote amount={choice.pay === "fifty" ? 50 : 10} />}<NarrativeLine text={choice.reply[0] ?? ""} voice={choice.voice} name={SAYES_NAME} image={SAYES_ART[choice.pose]}
+    onPrevious={() => setStep("ask")} onNext={() => setStep("arrive")} /></>;
+}
+
+function PaidNote({ amount }: { amount: number }) {
+  return <div className="g-paid-note" aria-hidden>دفعت <b>{amount}</b> جنيه</div>;
 }
 
 type PopStage = "intro" | "offer" | "paid";
@@ -300,6 +323,7 @@ function SayesPopup({ state, dispatch, onClose, onSend }: { state: State; dispat
   }, [kind, run.ui, setKindAtOpen]);
   const correct = isCorrect(state.claim, state.evidence);
   const wrongFifty = kindAtOpen === "fifty" && !correct;
+  useEffect(() => { if (wrongFifty) dispatch({ type: "sayesWarned" }); }, [wrongFifty, dispatch]);
   const data: { pose: SayesPose; text: string; auto?: boolean; paid?: string; voice?: string; paidVoice?: string; pay?: string; skip?: string } = wrongFifty ? SAYES_POPUP.fiftyWrong : SAYES_POPUP[kindAtOpen];
   const autoSendDuration = (data.voice && VOICE_DURATIONS[data.voice]) ? Math.round(VOICE_DURATIONS[data.voice] * 1000 + 600) : 2800;
   useActiveTimer("popIntro", 900, () => setStage("offer"), stage === "intro");
@@ -324,6 +348,7 @@ function SayesPopup({ state, dispatch, onClose, onSend }: { state: State; dispat
   const proceed = () => { stopVoice(); onClose(); onSend(); };
 
   return <motion.div className="g-sayes-pop-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    {stage === "paid" && <PaidNote amount={kindAtOpen === "ten" ? 40 : 50} />}
     <motion.div className="g-sayes-pop" role="dialog" aria-label={SAYES_NAME} initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 22 }}>
       <motion.div key={pose} className={`g-sayes-avatar pose-${pose}`} initial={POSE_ANIM[pose].initial} animate={POSE_ANIM[pose].animate} transition={{ duration: pose === "whistle" ? .5 : .6 }}><img src={SAYES_ART[pose]} alt="" /></motion.div>
       <div className="g-sayes-bubble-col">
@@ -339,7 +364,7 @@ function SayesPopup({ state, dispatch, onClose, onSend }: { state: State; dispat
             <button className="g-btn primary" onClick={review}>فهمتك يا أسطى.. رايح أراجع</button>
             <button className="g-btn secondary" onClick={proceed}>أرسل التوصية</button>
           </> : "pay" in data && <>
-            <button className="g-btn primary" onClick={() => { stopVoice(); dispatch({ type: "sayesFifty" }); setStage("paid"); }}>{data.pay}</button>
+            <button className="g-btn primary" onClick={() => { stopVoice(); sfx.chime(); dispatch({ type: "sayesFifty" }); setStage("paid"); }}>{data.pay}</button>
             <button className="g-btn secondary" onClick={proceed}>{data.skip}</button></>}
         </motion.div>}
         {stage === "paid" && <motion.div className="g-sayes-choices" initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .4 }}><button className="g-btn primary" onClick={review}>رايح أراجع</button><button className="g-btn secondary" onClick={proceed}>إرسال التوصية</button></motion.div>}
@@ -371,7 +396,7 @@ function DeskLogos({ className = "" }: { className?: string }) {
 function Office({ state, dispatch, onSend, sayesShown, markSayes }: { state: State; dispatch: (a: Action) => void; onSend: () => void; sayesShown: boolean; markSayes: () => void }) {
   const [report, setReport] = useSavedState<Metric | null>("report", null);
   const entryLock = useRef(false);
-  if (!state.officeEntered) return <div className="g-stage center"><section className="g-arrive"><small>بعد مقابلة طارق</small><h2>مكتب التحليل مستنيك</h2><p>قدامك دقيقتين تختار طريق التحليل وتبعت التوصية.</p><button className="g-btn primary big" onClick={() => { if (entryLock.current) return; entryLock.current = true; sfx.tap(); dispatch({ type: "enterOffice" }); }}>ادخل المكتب</button></section><DeskLogos /></div>;
+  if (!state.officeEntered) return <div className="g-stage center"><section className="g-arrive"><small>بعد مقابلة طارق</small><h2>مكتب التحليل مستنيك</h2><p>قدامك دقيقتين تختار طريق التحليل وتبعت التوصية.</p><button className="g-btn primary big" onClick={() => { if (entryLock.current) return; entryLock.current = true; sfx.door(); dispatch({ type: "enterOffice" }); }}>ادخل المكتب</button></section><DeskLogos /></div>;
   return <div className="g-stage g-office-stage"><motion.section key={state.view} className={`g-office-view g-office-${state.view}`} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: .24, ease: "easeOut" }}>
     {state.view === "think" && <Think dispatch={dispatch} />}
     {state.view === "guess" && <Guess dispatch={dispatch} />}
@@ -549,6 +574,8 @@ function DataPreparation({ dispatch }: { dispatch: (a: Action) => void }) {
 
 function DataView({ state, dispatch, openReport }: { state: State; dispatch: (a: Action) => void; openReport: (m: Metric) => void }) {
   const [picking, setPicking] = useSavedState("dataPicking", Boolean(state.evidence));
+  const top = useRef<HTMLSpanElement>(null);
+  const showPicker = (on: boolean) => { sfx.tap(); setPicking(on); top.current?.closest(".g-office-view")?.scrollTo({ top: 0 }); };
   const restart = () => dispatch({ type: "backToThink" });
 
   const sourceNote = (
@@ -564,12 +591,12 @@ function DataView({ state, dispatch, openReport }: { state: State; dispatch: (a:
     </div>
   );
 
-  if (!picking) return <><section className="g-dash-board" dir="ltr"><header><b>Training Dashboard</b><span><i className="bar-a" />المجموعة الأولى <i className="bar-b" />المجموعة الثانية</span></header>{sourceNote}<div className="g-dash-grid">{METRICS_LIST.map((m) => <DashChart key={m.id} metric={m} />)}</div></section>
-    <div className="g-row-actions"><GameButton className="primary" onClick={() => { sfx.tap(); setPicking(true); }}>اختار الدليل والاستنتاج</GameButton><GameButton className="secondary" onClick={restart}>ارجع للبداية</GameButton></div><DeskLogos /></>;
-  return <><header className="g-work-head compact"><small>الخطوة الجاية</small><h2>استكشف البيانات واختار الملاحظة اللي هتعتمد عليها</h2><p>اضغط على أي مؤشر.. وهتظهرلك الاستنتاجات تحت عشان تختار منها</p></header>
+  if (!picking) return <><span ref={top} /><section className="g-dash-board" dir="ltr"><header><b>Training Dashboard</b><span><i className="bar-a" />المجموعة الأولى <i className="bar-b" />المجموعة الثانية</span></header>{sourceNote}<div className="g-dash-grid">{METRICS_LIST.map((m) => <DashChart key={m.id} metric={m} />)}</div></section>
+    <div className="g-row-actions"><GameButton className="primary" onClick={() => showPicker(true)}>اختار الدليل والاستنتاج</GameButton><GameButton className="secondary" onClick={restart}>ارجع للبداية</GameButton></div><DeskLogos /></>;
+  return <><span ref={top} /><header className="g-work-head compact"><small>الخطوة الجاية</small><h2>استكشف البيانات واختار الملاحظة اللي هتعتمد عليها</h2><p>اضغط على أي مؤشر.. وهتظهرلك الاستنتاجات تحت عشان تختار منها</p></header>
     {sourceNote}
-    <div className="g-dash-grid g-pick-grid">{METRICS_LIST.map((m) => <DashChart key={m.id} metric={m} selected={state.evidence === m.id} onSelect={() => dispatch({ type: "evidence", id: m.id })} onZoom={() => openReport(m)} />)}</div>
-    {state.evidence ? <ClaimPicker key={state.evidence} state={state} dispatch={dispatch} extra={<GameButton className="secondary" onClick={restart}>ارجع للبداية</GameButton>} /> : <div className="g-row-actions"><p className="g-pick-hint">👆 اختار ملاحظة من فوق عشان تكمّل</p><GameButton className="secondary" onClick={() => setPicking(false)}>رجوع للداشبورد</GameButton><GameButton className="secondary" onClick={restart}>ارجع للبداية</GameButton></div>}
+    <div className="g-dash-grid g-pick-grid">{METRICS_LIST.map((m) => <DashChart key={m.id} metric={m} selected={state.evidence === m.id} onSelect={() => { sfx.tap(); dispatch({ type: "evidence", id: m.id }); }} onZoom={() => openReport(m)} />)}</div>
+    {state.evidence ? <ClaimPicker key={state.evidence} reveal state={state} dispatch={dispatch} extra={<GameButton className="secondary" onClick={restart}>ارجع للبداية</GameButton>} /> : <div className="g-row-actions g-pick-actions"><p className="g-pick-hint">👆 اختار ملاحظة من فوق عشان تكمّل</p><GameButton className="secondary" onClick={() => showPicker(false)}>رجوع للداشبورد</GameButton><GameButton className="secondary" onClick={restart}>ارجع للبداية</GameButton></div>}
     <DeskLogos /></>;
 }
 
@@ -579,17 +606,19 @@ function AskView({ state, dispatch }: { state: State; dispatch: (a: Action) => v
   if (asked.na) return <><section className="g-na-card"><span>غير متاح</span><h2>Data Not Available</h2><GameButton className="primary" onClick={() => dispatch({ type: "resetAsk" })}>الرجوع لقائمة الأسئلة</GameButton></section><DeskLogos /></>;
   if (!asked.shows) return null;
   const metric = METRICS[asked.shows];
-  return <><header className="g-work-head compact"><small>إجابة السؤال</small><h2>{asked.text}</h2></header><InlineReportCard metric={metric} /><ClaimPicker key={metric.id} state={state} dispatch={dispatch} extra={<GameButton className="secondary" onClick={() => dispatch({ type: "resetAsk" })}>الرجوع لقائمة الأسئلة</GameButton>} /><DeskLogos /></>;
+  return <><header className="g-work-head compact"><small>إجابة السؤال</small><h2>{asked.text}</h2></header><InlineReportCard metric={metric} total={asked.id === "respondents" ? METRICS.participants : undefined} /><ClaimPicker key={metric.id} state={state} dispatch={dispatch} extra={<GameButton className="secondary" onClick={() => dispatch({ type: "resetAsk" })}>الرجوع لقائمة الأسئلة</GameButton>} /><DeskLogos /></>;
 }
 
-function ClaimPicker({ state, dispatch, extra }: { state: State; dispatch: (a: Action) => void; extra?: import("react").ReactNode }) {
+function ClaimPicker({ state, dispatch, extra, reveal = false }: { reveal?: boolean; state: State; dispatch: (a: Action) => void; extra?: import("react").ReactNode }) {
   const [confirming, setConfirming] = useSavedState("confirming", false);
   const claims = claimsFor(state);
   const zone = useRef<HTMLElement>(null);
-  useEffect(() => { const id = window.setTimeout(() => zone.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); return () => window.clearTimeout(id); }, []);
-  return <section ref={zone} className="g-claim-zone"><h3>اختار الاستنتاج اللي شايف إن الملاحظة دي بتدعمه</h3><div className="g-claims">{claims.map((id) => <button key={id} className={state.claim === id ? "is-selected" : ""} onClick={() => dispatch({ type: "claim", id })}><b>{CLAIM_LABELS[id]}</b></button>)}</div>
+  const evidence = state.evidence ? METRICS[state.evidence] : null;
+  // Only the long dashboard needs help reaching the choices; an answered question keeps its chart in view.
+  useEffect(() => { if (!reveal) return; const id = window.setTimeout(() => zone.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); return () => window.clearTimeout(id); }, [reveal]);
+  return <section ref={zone} className="g-claim-zone">{reveal && evidence && <p className="g-chosen-evidence"><small>دليلك</small><b>{evidence.labelAr}</b><span>الأولى {evidence.a}{evidence.unit} · التانية {evidence.b}{evidence.unit}</span></p>}<h3>اختار الاستنتاج اللي شايف إن الملاحظة دي بتدعمه</h3><div className="g-claims">{claims.map((id) => <button key={id} className={state.claim === id ? "is-selected" : ""} aria-pressed={state.claim === id} onClick={() => { sfx.pen(); dispatch({ type: "claim", id }); }}><b>{CLAIM_LABELS[id]}</b></button>)}</div>
     <div className="g-row-actions"><GameButton className="primary" disabled={!state.claim || !state.evidence} onClick={() => setConfirming(true)}><Mail /> اكتب التوصية</GameButton>{extra}</div>
-    <Dialog.Root open={confirming} onOpenChange={setConfirming}><Dialog.Portal><Dialog.Overlay className="g-preparation-backdrop" /><Dialog.Content className="g-pair-confirmation" aria-describedby={undefined}><Dialog.Title>{CONFIRM_PAIR}</Dialog.Title><div className="g-confirm-actions"><GameButton className="primary" onClick={() => { setConfirming(false); dispatch({ type: "confirm" }); }}>نعم، متأكد - اكتب التوصية</GameButton><GameButton className="secondary" onClick={() => setConfirming(false)}>تعديل الاختيار</GameButton></div></Dialog.Content></Dialog.Portal></Dialog.Root>
+    <Dialog.Root open={confirming} onOpenChange={setConfirming}><Dialog.Portal><Dialog.Overlay className="g-preparation-backdrop" /><Dialog.Content className="g-pair-confirmation" aria-describedby={undefined}><Dialog.Title>{CONFIRM_PAIR}</Dialog.Title>{evidence && state.claim && <div className="g-confirm-pair"><p><small>الدليل</small>{evidence.labelAr}</p><p><small>الاستنتاج</small>{CLAIM_LABELS[state.claim]}</p></div>}<div className="g-confirm-actions"><GameButton className="primary" onClick={() => { setConfirming(false); dispatch({ type: "confirm" }); }}>نعم، متأكد - اكتب التوصية</GameButton><GameButton className="secondary" onClick={() => setConfirming(false)}>تعديل الاختيار</GameButton></div></Dialog.Content></Dialog.Portal></Dialog.Root>
   </section>;
 }
 
@@ -600,13 +629,16 @@ function Email({ state, dispatch, onSend, sayesShown, markSayes }: { state: Stat
   useActiveTimer("emailSend", 800, () => { setSent(true); sfx.chime(); }, flying && !sent);
   useActiveTimer("emailConfirmation", 1800, onSend, sent);
   const fly = useCallback(() => { setPop(false); setFlying(true); whoosh(); }, [setPop, setFlying]);
+  const { paused } = useRuntime();
+  const typed = useRef(false);
+  useEffect(() => { if (paused || typed.current) return; typed.current = true; const stop = sfx.typing(); const id = window.setTimeout(stop, 1600); return () => { clearTimeout(id); stop(); }; }, [paused]);
   const claim = state.claim;
   if (!claim) return null;
   if (sent) return <section className="g-email-success" role="status"><CheckCircle2 /><h2>تم إرسال الإيميل بنجاح ✓</h2><p>التوصية وصلت لمكتب المدير العام.</p></section>;
-  return <><motion.article className="g-mail" initial={{ y: 30, opacity: 0 }} animate={flying ? { y: "-90vh", x: "-25vw", scale: .2, rotate: -18, opacity: 0 } : { y: 0, opacity: 1 }} transition={flying ? { duration: .8, ease: "easeIn" } : { duration: .25 }}><div className="g-mail-bar"><Mail /> رسالة جديدة</div><div className="g-mail-head"><p><b>إلى:</b> مستر سيف — المدير العام</p><p><b>الموضوع:</b> توصية تقييم كورس التدريب والتجديد</p></div><p className="g-mail-hi">مستر سيف،</p><p className="g-mail-body">{emailBody(claim, state.evidence)}</p><p className="g-mail-sign">وتفضلوا بقبول فائق الاحترام،<br />محلل الموارد البشرية</p><div className="g-mail-actions"><button className="g-btn primary big" disabled={flying} onClick={() => { if (state.sayes && !sayesShown) { markSayes(); setPop(true); } else fly(); }}><Send /> {flying ? "التوصية في الطريق" : "إرسال التوصية"}</button><button className="g-btn secondary" disabled={flying} onClick={() => dispatch({ type: "backFromEmail" })}>راجع التحليل</button></div></motion.article><DeskLogos /><AnimatePresence>{pop && <SayesPopup state={state} dispatch={dispatch} onClose={() => setPop(false)} onSend={fly} />}</AnimatePresence></>;
+  return <><motion.article className={`g-mail ${flying ? "is-flying" : ""}`} initial={{ y: 30, opacity: 0 }} animate={flying ? { y: "-90vh", x: "-25vw", scale: .2, rotate: -18, opacity: 0 } : { y: 0, opacity: 1 }} transition={flying ? { duration: .8, ease: "easeIn" } : { duration: .25 }}><div className="g-mail-bar"><Mail /> رسالة جديدة</div><div className="g-mail-head"><p><b>إلى:</b> مستر سيف — المدير العام</p><p><b>الموضوع:</b> توصية تقييم كورس التدريب والتجديد</p></div><p className="g-mail-hi">مستر سيف،</p><p className="g-mail-body">{emailBody(claim, state.evidence)}</p><p className="g-mail-sign">وتفضلوا بقبول فائق الاحترام،<br />محلل الموارد البشرية</p><div className="g-mail-actions"><button className="g-btn primary big" disabled={flying} onClick={() => { if (state.sayes && !sayesShown) { markSayes(); setPop(true); } else fly(); }}><Send /> {flying ? "التوصية في الطريق" : "إرسال التوصية"}</button><button className="g-btn secondary" disabled={flying} onClick={() => dispatch({ type: "backFromEmail" })}>راجع التحليل</button></div></motion.article><DeskLogos /><AnimatePresence>{pop && <SayesPopup state={state} dispatch={dispatch} onClose={() => setPop(false)} onSend={fly} />}</AnimatePresence></>;
 }
 
-function Verdict({ state, dispatch, onReplay, onExit }: { state: State; dispatch: (a: Action) => void; onReplay: () => void; onExit: () => void }) {
+function Verdict({ state, secondsLeft, onReplay, onExit }: { state: State; secondsLeft: number; onReplay: () => void; onExit: () => void }) {
   const won = state.outcome === "win";
   const lines: Line[] = won
     ? WIN.lines
@@ -616,7 +648,8 @@ function Verdict({ state, dispatch, onReplay, onExit }: { state: State; dispatch
         text: call.text,
         voice: call.voice,
       }))
-    : SAYES_LOSS_CALL[state.sayes === "fifty" ? "fifty" : "cheap"].map((call) => ({
+    // The first «cheap» line quotes «هحاسبك لما أرجع», which a player who paid 10 never said.
+    : (state.sayes === "ten" ? SAYES_LOSS_CALL.cheap.slice(1) : SAYES_LOSS_CALL[state.sayes === "fifty" ? "fifty" : "cheap"]).map((call) => ({
         who: "seif",
         text: call.text,
         voice: call.voice,
@@ -629,14 +662,8 @@ function Verdict({ state, dispatch, onReplay, onExit }: { state: State; dispatch
   useEffect(() => { if (booth) { if (won) sfx.win(); else sfx.lose(); } }, [booth, won]);
   if (!answered && !booth) return <IncomingCall name={won ? "مستر سيف" : "السايس"} role={won ? "المدير العام" : undefined} image={won ? PORTRAITS.seif : SAYES_ART.portrait} onAnswer={() => setAnswered(true)} />;
   if (!booth) return <Dialogue line={lines[i] ?? lines[0] ?? { who: "seif", text: "" }} index={i} total={lines.length} call caller={caller} onPrevious={i > 0 ? () => setI(i - 1) : undefined} nextLabel={i + 1 < lines.length ? "التالي" : "إنهاء المكالمة"} onNext={() => i + 1 < lines.length ? setI(i + 1) : setBooth(true)} />;
-  return <div className="g-stage center"><motion.section className="g-booth" initial={{ opacity: 0, scale: .9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 220, damping: 18 }}>
-    <span className="g-booth-icon" aria-hidden>{won ? "🏆" : "🔍"}</span>
-    <span className="g-booth-stamp">{ending.stamp}</span>
-    <h2>{ending.title}</h2>
-    <div className="g-result-actions"><PostGameRating gameId="training-evaluation">
-      {!won && <button type="button" className="gf-endflow-action is-primary" onClick={() => dispatch({ type: "retry" })}>حاول تاني</button>}
-      <button type="button" className={`gf-endflow-action${won ? " is-primary" : ""}`} onClick={onReplay}><RotateCcw size={18} /> العب تاني</button>
-      <button type="button" className="gf-endflow-action" onClick={onExit}>العودة للألعاب</button>
-    </PostGameRating></div>
-  </motion.section></div>;
+  return <ResultCard state={state} secondsLeft={secondsLeft} ending={ending} onReplay={won ? undefined : onReplay}><PostGameRating gameId="training-evaluation" triggerClassName="g-end-btn" triggerIcon={null}>
+    <button type="button" className="gf-endflow-action is-primary" onClick={onReplay}><RotateCcw size={18} /> العب تاني من الأول</button>
+    <button type="button" className="gf-endflow-action" onClick={onExit}>العودة للألعاب</button>
+  </PostGameRating></ResultCard>;
 }

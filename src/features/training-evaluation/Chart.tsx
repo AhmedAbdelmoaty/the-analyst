@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle, FileText, X } from "lucide-react";
 import type { Metric } from "./content";
 
-export function InlineReportCard({ metric, stamped = true }: { metric: Metric; stamped?: boolean }) {
+export function InlineReportCard({ metric, stamped = true, total }: { metric: Metric; stamped?: boolean; total?: Metric }) {
   const hA = Math.max(15, Math.round((metric.a / metric.max) * 100));
   const hB = Math.max(15, Math.round((metric.b / metric.max) * 100));
   const fmt = (v: number) => (metric.unit ? `${v}${metric.unit}` : `${v}`);
@@ -32,6 +32,7 @@ export function InlineReportCard({ metric, stamped = true }: { metric: Metric; s
           </div>
         </div>
       </div>
+      {total && <p className="g-inline-total">{total.labelAr}: <b>{total.a}</b> في الأولى و<b>{total.b}</b> في التانية</p>}
       <footer className="g-inline-foot">
         <AnimatePresence>
           {stamped && (

@@ -55,6 +55,31 @@ export const CINE_LOCATION: Record<CineKey, string> = {
   victory: "ending", failure: "ending", timeout: "ending",
 };
 
+export type Speaking = "player" | "other";
+/** Where each person's face is in the art (percent), so the camera can lean towards the one talking. */
+export const CINE_FACES: Partial<Record<CineKey, Partial<Record<Speaking, readonly [number, number]>>>> = {
+  briefing: { other: [72, 33] },
+  parkingProgress: { other: [76, 28] }, parkingDone: { other: [76, 28] },
+  paymentRequest: { player: [26, 24], other: [80, 26] }, payLater: { player: [26, 24], other: [80, 27] },
+  payTen: { player: [30, 24], other: [80, 28] }, payFifty: { player: [30, 24], other: [78, 27] },
+  tarekWelcome: { player: [24, 24], other: [80, 24] }, tarekReport: { player: [24, 34], other: [74, 32] },
+  victory: { player: [40, 34] }, failure: { player: [46, 38] }, timeout: { player: [50, 42] },
+};
+
+/** How one shot hands over to the next. */
+export type CineCut = "dissolve" | "push" | "whip" | "dip";
+export function cineCut(from: CineKey, to: CineKey): CineCut {
+  if (to === "driving" || (from === "officeEntry" && CINE_LOCATION[to] === "analysis")) return "push";
+  if (from === "driving") return "whip";
+  return CINE_LOCATION[from] === CINE_LOCATION[to] ? "dissolve" : "dip";
+}
+
+/** Light and air that belong to the place, not to the picture. */
+export const CINE_AIR: Record<CineKey, "street" | "room" | null> = Object.fromEntries((Object.keys(CINE) as CineKey[]).map(k => {
+  const place = CINE_LOCATION[k];
+  return [k, k === "driving" || place === "ending" ? null : place === "car" || place === "parking" ? "street" : "room"];
+})) as Record<CineKey, "street" | "room" | null>;
+
 const cache = new Map<string, Promise<void>>();
 export function preload(src: string): Promise<void> {
   let p = cache.get(src);
