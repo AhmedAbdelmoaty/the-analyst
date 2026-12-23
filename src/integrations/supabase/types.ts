@@ -859,6 +859,31 @@ export type Database = {
         }
         Relationships: []
       }
+      video_views: {
+        Row: {
+          completed_at: string | null
+          id: string
+          started_at: string
+          user_id: string
+          video: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          id: string
+          started_at?: string
+          user_id: string
+          video: string
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          started_at?: string
+          user_id?: string
+          video?: string
+        }
+        Relationships: []
+      }
       visit_segments: {
         Row: {
           hits: number
@@ -1064,6 +1089,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_videos_summary: {
+        Args: { _from: string; _to: string }
+        Returns: Json
+      }
       analytics_excluded: { Args: { _uid: string }; Returns: boolean }
       analytics_round_matches: {
         Args: {
@@ -1088,6 +1117,10 @@ export type Database = {
         Returns: number
       }
       cairo_day_start: { Args: { _day: string }; Returns: string }
+      can_watch_annual_videos: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       event_admin_announce: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1250,6 +1283,10 @@ export type Database = {
           _step_label?: string
           _steps?: number
         }
+        Returns: boolean
+      }
+      report_video: {
+        Args: { _event: string; _video: string; _view_id: string }
         Returns: boolean
       }
       track_round_event: {
