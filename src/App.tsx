@@ -41,6 +41,7 @@ const AdminOverview = lazy(() => import('./features/admin/pages/OverviewPage'));
 const AdminUsers = lazy(() => import('./features/admin/pages/UsersPage'));
 const AdminUserProfile = lazy(() => import('./features/admin/pages/UserProfilePage'));
 const AdminGames = lazy(() => import('./features/admin/pages/GamesPage'));
+const AdminVideos = lazy(() => import('./features/admin/pages/VideosPage'));
 const AdminVisits = lazy(() => import('./features/admin/pages/VisitsPage'));
 const AdminFeedbackPage = lazy(() => import('./features/admin/pages/FeedbackPage'));
 const queryClient = new QueryClient();
@@ -100,6 +101,7 @@ const App = () => (
               <Route path="users" element={<AdminUsers />} />
               <Route path="users/:id" element={<AdminUserProfile />} />
               <Route path="games" element={<AdminGames />} />
+              <Route path="videos" element={<AdminVideos />} />
               <Route path="visits" element={<AdminVisits />} />
               <Route path="feedback" element={<AdminFeedbackPage />} />
             </Route>

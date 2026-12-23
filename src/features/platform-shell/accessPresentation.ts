@@ -3,7 +3,7 @@ import type { GameAccessSnapshot } from '@/features/entitlement/useGameAccess';
 import type { CatalogGame } from '@/features/discovery/catalog';
 import { getCatalogAction, type GameProgress } from '@/features/discovery/progress';
 
-export function cardAccess(game: CatalogGame, progress: GameProgress, snapshot: GameAccessSnapshot | null) {
+export function cardAccess(game: Pick<CatalogGame, 'tier'>, progress: GameProgress, snapshot: GameAccessSnapshot | null) {
   const decision = decideAccess(snapshot?.enforcement ?? null, game.tier, snapshot?.entitled ?? null);
   return {
     decision,

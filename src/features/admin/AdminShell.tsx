@@ -12,6 +12,7 @@ const NAV = [
   { to: "/admin", label: "نظرة عامة", end: true },
   { to: "/admin/users", label: "المستخدمون" },
   { to: "/admin/games", label: "الألعاب" },
+  { to: "/admin/videos", label: "الفيديوهات" },
   { to: "/admin/visits", label: "الزيارات" },
   { to: "/admin/feedback", label: "آراء اللاعبين" },
 ];

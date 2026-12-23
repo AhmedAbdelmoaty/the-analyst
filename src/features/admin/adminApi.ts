@@ -53,3 +53,6 @@ export type ExportStatus = {
 export const fetchExportStatus = () => call<ExportStatus>("admin_export_status");
 export const exportUsers = (kind: ExportKind, filters: UserFilters = {}) => call<ExportResult>("admin_export_users", { _kind: kind, _filters: filters });
 export const exportAgain = (id: string) => call<ExportResult>("admin_export_again", { _export_id: id });
+
+export type VideoSummary = { video: string; viewers: number; views: number; completed: number };
+export const fetchVideos = (from: string, to: string) => call<VideoSummary[]>("admin_videos_summary", { _from: from, _to: to });
