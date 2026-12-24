@@ -7,6 +7,8 @@ export type VideoQuality = "1080" | "720";
 export interface CatalogVideo {
   id: string;
   title: string;
+  /** The short name written on the cover; the full title shows in the player. */
+  cardTitle: string;
   description: string;
   category: string;
   /** Shown on the card, e.g. "1:10". */
@@ -24,6 +26,7 @@ export const VIDEO_CATALOG: CatalogVideo[] = [
   {
     id: "correlation-vs-causation",
     title: "الآيس كريم والغرق: ارتباط ولا سبب؟",
+    cardTitle: "الآيس كريم والغرق",
     description: "رقمين بيطلعوا وينزلوا مع بعض… هل واحد فيهم هو السبب فعلًا؟ دقيقة تخليك تبص للأرقام بعين تانية.",
     category: "الارتباط وفحص الأدلة",
     duration: "1:10",
@@ -35,6 +38,7 @@ export const VIDEO_CATALOG: CatalogVideo[] = [
   {
     id: "flaw-of-averages",
     title: "فخ المتوسط: لما الرقم يكدب عليك",
+    cardTitle: "فخ المتوسط",
     description: "متوسط المرتبات عالي… بس هل ده معناه إن الكل مرتاح؟ اعرف إمتى المتوسط يضلّلك وتبص على إيه بداله.",
     category: "تحليل البيانات",
     duration: "1:30",
@@ -46,6 +50,7 @@ export const VIDEO_CATALOG: CatalogVideo[] = [
   {
     id: "survivorship-bias",
     title: "تحيّز الناجين: فين الناس اللي مشيت؟",
+    cardTitle: "تحيّز الناجين",
     description: "90% من العملاء راضيين… ونص العملاء مشيوا. إزاي ده ممكن يحصل؟ اعرف مين اللي ناقص من بياناتك قبل ما تصدّق الرقم.",
     category: "تحليل البيانات",
     duration: "1:27",

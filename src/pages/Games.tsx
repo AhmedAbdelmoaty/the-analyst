@@ -18,6 +18,7 @@ import { cardAccess } from '@/features/platform-shell/accessPresentation';
 import { VIDEO_CATALOG, type CatalogVideo } from '@/features/videos/catalog';
 import { videoAccess } from '@/features/videos/access';
 import { getVideoProgress } from '@/features/videos/progress';
+import { mixVideos } from '@/features/videos/mix';
 import VideoCard from '@/features/videos/VideoCard';
 import VideoPlayer from '@/features/videos/VideoPlayer';
 import '@/features/videos/videos.css';
@@ -68,7 +69,8 @@ export default function Games() {
     else setPlaying(video);
   };
   const videoCards = VIDEO_CATALOG.map(video => <VideoCard key={video.id} video={video} access={videoAccess(video, isAdmin, snapshot)} progress={getVideoProgress(user?.id, video.id)} onChoose={() => openVideo(video)} />);
-  const videosHeading = <div className="hub-section-head"><div><p className="platform-kicker">فيديوهات قصيرة</p><h2>اتعلم في دقيقة</h2></div></div>;
+  const gameCards = GAME_CATALOG.map(game => <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => isGameComingSoon(game, isAdmin) ? toast("Coming Soon — قريباً جداً 🔒") : openGame(game)} />);
+  const cards = tab === 'games' ? gameCards : tab === 'videos' ? videoCards : mixVideos(gameCards, videoCards);
   return <div className="platform hub-world" dir="rtl"><div className="platform-container">
     <PlatformHeader><AdminLink className="platform-button primary" /><Link className="platform-button hub-plans-link" to="/plans">الخطط</Link><PlayerCenter snapshot={snapshot} /></PlatformHeader>
     <main>
@@ -78,9 +80,7 @@ export default function Games() {
       <div className="hub-tabs" role="tablist" aria-label="اعرض">
         {([['all', 'الكل'], ['games', 'الألعاب'], ['videos', 'الفيديوهات']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className="hub-tab" onClick={() => chooseTab(id)}>{label}</button>)}
       </div>
-      {tab !== 'videos' && <div className="hub-grid">{GAME_CATALOG.map(game => isGameComingSoon(game, isAdmin) ? <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => toast("Coming Soon — قريباً جداً 🔒")} /> : <GameCoverCard key={game.id} game={game} progress={progress[game.id]} snapshot={snapshot} onChoose={() => openGame(game)} />)}</div>}
-      {tab === 'all' && <section className="hub-videos" aria-label="فيديوهات قصيرة">{videosHeading}<div className="video-rail">{videoCards}</div></section>}
-      {tab === 'videos' && <section className="hub-videos is-library" aria-label="الفيديوهات"><div className="video-grid">{videoCards}</div></section>}
+      <div className="hub-grid">{cards}</div>
       {playing && <VideoPlayer video={playing} userId={user?.id} onClose={() => setPlaying(null)} />}
     </main>
   </div></div>;

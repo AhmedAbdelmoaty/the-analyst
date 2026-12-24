@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { VIDEO_CATALOG, videoFile } from "../src/features/videos/catalog.ts";
+import { mixVideos } from "../src/features/videos/mix.ts";
 import { getVideoProgress, resumeAt, saveVideoProgress } from "../src/features/videos/progress.ts";
 
 const store = new Map<string, string>();
@@ -37,4 +38,10 @@ test("watch progress resumes a partial view and marks a finished one", () => {
 test("video files are never precached by the service worker", () => {
   const config = readFileSync(resolve("vite.config.ts"), "utf8");
   assert.doesNotMatch(config, /mp4/);
+});
+
+test("the All tab puts one video after every three games and never drops a card", () => {
+  assert.deepEqual(mixVideos([1, 2, 3, 4, 5, 6, 7, 8, 9], ["a", "b", "c"]), [1, 2, 3, "a", 4, 5, 6, "b", 7, 8, 9, "c"]);
+  assert.deepEqual(mixVideos([1, 2], ["a", "b"]), [1, 2, "a", "b"]);
+  assert.deepEqual(mixVideos([1, 2, 3, 4], []), [1, 2, 3, 4]);
 });
